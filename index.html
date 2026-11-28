@@ -1,5 +1,4 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Paws &amp; Keys</title>
 <meta name="description" content="A typing adventure for kids with pets, critters, battles and a block world.">
 <meta name="theme-color" content="#CFEAFF">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -16,6 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<title>Paws &amp; Keys</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -304,7 +304,10 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .hands.big svg{width:150px}
 .modal .hands.big{display:flex}
 /* home */
-.tile.gymt{background:#BFEDE6}
+.tile.gymt{background:#BFEDE6} .tile.speedt{background:#FFE3B3}
+.tile.speedt .art{display:grid;place-items:end center;padding-bottom:8px}.speedchart{width:100%;height:auto;display:block}.speedchart.sm{width:150px;max-width:100%}
+.speedcard{max-width:760px;margin:0 auto;padding:18px 20px;display:flex;flex-direction:column;gap:10px}.speedcard h2{margin:0}.speedtbl td,.speedtbl th{padding:4px 10px;text-align:left}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin:0 3px 0 8px;vertical-align:-1px}
 .goal{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:8px 12px;align-content:center}
 .goal .gt{display:flex;justify-content:space-between;gap:8px}
 .goal .bar{grid-row:2}
@@ -519,59 +522,59 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 /* ===== Catalog, lessons, words ===== */
 const HAIR = [
   {id:'short',name:'Short',price:0},{id:'bob',name:'Bob',price:0},{id:'long',name:'Long',price:0},
-  {id:'ponytail',name:'Ponytail',price:40},{id:'pigtails',name:'Pigtails',price:40},{id:'spiky',name:'Spiky',price:40},
-  {id:'curly',name:'Curly Cloud',price:50},{id:'puff',name:'Top Puff',price:50},{id:'buns',name:'Space Buns',price:60},{id:'braids',name:'Braids',price:60}
+  {id:'ponytail',name:'Ponytail',price:80},{id:'pigtails',name:'Pigtails',price:80},{id:'spiky',name:'Spiky',price:80},
+  {id:'curly',name:'Curly Cloud',price:100},{id:'puff',name:'Top Puff',price:100},{id:'buns',name:'Space Buns',price:120},{id:'braids',name:'Braids',price:120}
 ];
 const HAIRCOL = [
   {id:'black',name:'Black',c:'#2B2730',price:0},{id:'brown',name:'Brown',c:'#6B4423',price:0},{id:'blonde',name:'Blonde',c:'#F2C14E',price:0},{id:'ginger',name:'Ginger',c:'#D4692B',price:0},
-  {id:'chestnut',name:'Chestnut',c:'#93582D',price:20},{id:'silver',name:'Silver',c:'#C8CDD6',price:30},{id:'pink',name:'Bubblegum',c:'#FF7EB3',price:40},
-  {id:'purple',name:'Grape',c:'#9D6BF0',price:40},{id:'blue',name:'Ocean',c:'#3FA2F7',price:40},{id:'mint',name:'Mint',c:'#3CCB9F',price:40},{id:'rainbow',name:'Rainbow',c:'rainbow',price:100}
+  {id:'chestnut',name:'Chestnut',c:'#93582D',price:40},{id:'silver',name:'Silver',c:'#C8CDD6',price:60},{id:'pink',name:'Bubblegum',c:'#FF7EB3',price:80},
+  {id:'purple',name:'Grape',c:'#9D6BF0',price:80},{id:'blue',name:'Ocean',c:'#3FA2F7',price:80},{id:'mint',name:'Mint',c:'#3CCB9F',price:80},{id:'rainbow',name:'Rainbow',c:'rainbow',price:200}
 ];
 const SKIN = [
   {id:'s1',name:'Tone 1',c:'#FFE3CC',price:0},{id:'s2',name:'Tone 2',c:'#F8CBA6',price:0},{id:'s3',name:'Tone 3',c:'#EDB68A',price:0},{id:'s4',name:'Tone 4',c:'#D9A06F',price:0},
   {id:'s5',name:'Tone 5',c:'#C1834F',price:0},{id:'s6',name:'Tone 6',c:'#9E6438',price:0},{id:'s7',name:'Tone 7',c:'#7A4A2A',price:0},{id:'s8',name:'Tone 8',c:'#573420',price:0}
 ];
-const EYES = [{id:'dots',name:'Bright',price:0},{id:'sparkly',name:'Sparkly',price:0},{id:'happy',name:'Happy',price:30},{id:'starry',name:'Starry',price:60}];
-const MOUTH = [{id:'smile',name:'Smile',price:0},{id:'grin',name:'Big Grin',price:0},{id:'tongue',name:'Silly',price:30},{id:'ooh',name:'Ooh!',price:30}];
+const EYES = [{id:'dots',name:'Bright',price:0},{id:'sparkly',name:'Sparkly',price:0},{id:'happy',name:'Happy',price:60},{id:'starry',name:'Starry',price:120}];
+const MOUTH = [{id:'smile',name:'Smile',price:0},{id:'grin',name:'Big Grin',price:0},{id:'tongue',name:'Silly',price:60},{id:'ooh',name:'Ooh!',price:60}];
 const OUTFIT = [
-  {id:'tee',name:'T-shirt',price:0},{id:'stripes',name:'Stripes',price:0},{id:'hoodie',name:'Hoodie',price:60},{id:'dress',name:'Dress',price:60},
-  {id:'overalls',name:'Overalls',price:70},{id:'jersey',name:'Team Jersey',price:70},{id:'star',name:'Star Sweater',price:80},{id:'hero',name:'Super Cape',price:120}
+  {id:'tee',name:'T-shirt',price:0},{id:'stripes',name:'Stripes',price:0},{id:'hoodie',name:'Hoodie',price:120},{id:'dress',name:'Dress',price:120},
+  {id:'overalls',name:'Overalls',price:140},{id:'jersey',name:'Team Jersey',price:140},{id:'star',name:'Star Sweater',price:160},{id:'hero',name:'Super Cape',price:240}
 ];
 const OUTCOL = [
   {id:'red',name:'Red',c:'#FF5C6C',price:0},{id:'orange',name:'Orange',c:'#FF9F43',price:0},{id:'yellow',name:'Yellow',c:'#FFD43B',price:0},{id:'green',name:'Green',c:'#51CF66',price:0},{id:'blue',name:'Blue',c:'#4C8DFF',price:0},
-  {id:'teal',name:'Teal',c:'#22B8CF',price:20},{id:'purple',name:'Purple',c:'#9775FA',price:20},{id:'pink',name:'Pink',c:'#F783AC',price:20},{id:'white',name:'Snow',c:'#F1F3F5',price:20},{id:'black',name:'Night',c:'#3B4256',price:20}
+  {id:'teal',name:'Teal',c:'#22B8CF',price:40},{id:'purple',name:'Purple',c:'#9775FA',price:40},{id:'pink',name:'Pink',c:'#F783AC',price:40},{id:'white',name:'Snow',c:'#F1F3F5',price:40},{id:'black',name:'Night',c:'#3B4256',price:40}
 ];
 const HAT = [
-  {id:'none',name:'No hat',price:0},{id:'bow',name:'Big Bow',price:40},{id:'cap',name:'Ball Cap',price:40},{id:'beanie',name:'Beanie',price:50},{id:'party',name:'Party Hat',price:50},
-  {id:'catears',name:'Cat Ears',price:60},{id:'bunnyears',name:'Bunny Ears',price:60},{id:'flowers',name:'Flower Crown',price:70},{id:'headphones',name:'Headphones',price:80},
-  {id:'wizard',name:'Wizard Hat',price:100},{id:'crown',name:'Crown',price:120}
+  {id:'none',name:'No hat',price:0},{id:'bow',name:'Big Bow',price:80},{id:'cap',name:'Ball Cap',price:80},{id:'beanie',name:'Beanie',price:100},{id:'party',name:'Party Hat',price:100},
+  {id:'catears',name:'Cat Ears',price:120},{id:'bunnyears',name:'Bunny Ears',price:120},{id:'flowers',name:'Flower Crown',price:140},{id:'headphones',name:'Headphones',price:160},
+  {id:'wizard',name:'Wizard Hat',price:200},{id:'crown',name:'Crown',price:240}
 ];
 const EXTRA = [
-  {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:40},{id:'clips',name:'Star Clips',price:40},
-  {id:'shades',name:'Heart Shades',price:50},{id:'paint',name:'Face Paint',price:60},{id:'scarf',name:'Cozy Scarf',price:60}
+  {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
+  {id:'shades',name:'Heart Shades',price:100},{id:'paint',name:'Face Paint',price:120},{id:'scarf',name:'Cozy Scarf',price:120}
 ];
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
   {id:'meadow',name:'Meadow',price:0,css:'radial-gradient(circle at 80% 20%,#FFE27A 0 9%,transparent 10%),linear-gradient(#CFF3FF,#F2FBFF 55%,#8ED89A 55%)'},
-  {id:'sunset',name:'Sunset',price:50,css:'radial-gradient(circle at 50% 70%,#FFD36E 0 14%,transparent 15%),linear-gradient(#FF9AA2,#FFC48C 55%,#F78DA7)'},
-  {id:'ocean',name:'Ocean',price:60,css:'radial-gradient(circle at 20% 80%,rgba(255,255,255,.5) 0 4%,transparent 5%),radial-gradient(circle at 70% 60%,rgba(255,255,255,.4) 0 3%,transparent 4%),linear-gradient(#7FD3FF,#2E86DE)'},
-  {id:'candy',name:'Candy Land',price:60,css:'repeating-linear-gradient(45deg,#FFD6E8 0 20px,#FFF0F7 20px 40px)'},
-  {id:'night',name:'Starry Night',price:70,css:'radial-gradient(circle at 20% 25%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 70% 15%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 85% 45%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 40% 40%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 78% 22%,#FFF3B0 0 7%,transparent 7.5%),linear-gradient(#1D2B64,#4B3F8C)'},
-  {id:'space',name:'Outer Space',price:80,css:'radial-gradient(circle at 25% 30%,#FF9F43 0 8%,transparent 8.5%),radial-gradient(circle at 80% 20%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 60% 50%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 15% 70%,#fff 0 .8%,transparent 1.3%),linear-gradient(#0B1340,#2B1B5A)'}
+  {id:'sunset',name:'Sunset',price:100,css:'radial-gradient(circle at 50% 70%,#FFD36E 0 14%,transparent 15%),linear-gradient(#FF9AA2,#FFC48C 55%,#F78DA7)'},
+  {id:'ocean',name:'Ocean',price:120,css:'radial-gradient(circle at 20% 80%,rgba(255,255,255,.5) 0 4%,transparent 5%),radial-gradient(circle at 70% 60%,rgba(255,255,255,.4) 0 3%,transparent 4%),linear-gradient(#7FD3FF,#2E86DE)'},
+  {id:'candy',name:'Candy Land',price:120,css:'repeating-linear-gradient(45deg,#FFD6E8 0 20px,#FFF0F7 20px 40px)'},
+  {id:'night',name:'Starry Night',price:140,css:'radial-gradient(circle at 20% 25%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 70% 15%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 85% 45%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 40% 40%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 78% 22%,#FFF3B0 0 7%,transparent 7.5%),linear-gradient(#1D2B64,#4B3F8C)'},
+  {id:'space',name:'Outer Space',price:160,css:'radial-gradient(circle at 25% 30%,#FF9F43 0 8%,transparent 8.5%),radial-gradient(circle at 80% 20%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 60% 50%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 15% 70%,#fff 0 .8%,transparent 1.3%),linear-gradient(#0B1340,#2B1B5A)'}
 ];
 const PETS = [
-  {id:'kitten',name:'Kitten',price:80,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:80,c:'#C68B59'},{id:'bunny',name:'Bunny',price:80,c:'#EDE7F2'},
-  {id:'hamster',name:'Hamster',price:100,c:'#F4C27A'},{id:'turtle',name:'Turtle',price:120,c:'#7BC47F'},{id:'fox',name:'Fox',price:120,c:'#F07C2B'},
-  {id:'panda',name:'Panda',price:150,c:'#FFFFFF'},{id:'owl',name:'Owl',price:150,c:'#A27B5C'},{id:'dragon',name:'Dragon',price:300,c:'#58C9A7'},{id:'unicorn',name:'Unicorn',price:300,c:'#FFFFFF'}
+  {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
+  {id:'hamster',name:'Hamster',price:200,c:'#F4C27A'},{id:'turtle',name:'Turtle',price:240,c:'#7BC47F'},{id:'fox',name:'Fox',price:240,c:'#F07C2B'},
+  {id:'panda',name:'Panda',price:300,c:'#FFFFFF'},{id:'owl',name:'Owl',price:300,c:'#A27B5C'},{id:'dragon',name:'Dragon',price:600,c:'#58C9A7'},{id:'unicorn',name:'Unicorn',price:600,c:'#FFFFFF'}
 ];
 const STARTER_PETS = ['kitten','puppy','bunny'];
 const PETCOL = [
-  {id:'natural',name:'Natural',c:null,price:0},{id:'pink',name:'Pink',c:'#FFB3D1',price:30},{id:'lilac',name:'Lilac',c:'#CDBBFF',price:30},{id:'sky',name:'Sky',c:'#9AD0FF',price:30},
-  {id:'mint',name:'Mint',c:'#A8E6CF',price:30},{id:'gold',name:'Golden',c:'#FFD166',price:40},{id:'midnight',name:'Midnight',c:'#5C6B9E',price:40},{id:'rainbow',name:'Rainbow',c:'rainbow',price:150}
+  {id:'natural',name:'Natural',c:null,price:0},{id:'pink',name:'Pink',c:'#FFB3D1',price:60},{id:'lilac',name:'Lilac',c:'#CDBBFF',price:60},{id:'sky',name:'Sky',c:'#9AD0FF',price:60},
+  {id:'mint',name:'Mint',c:'#A8E6CF',price:60},{id:'gold',name:'Golden',c:'#FFD166',price:80},{id:'midnight',name:'Midnight',c:'#5C6B9E',price:80},{id:'rainbow',name:'Rainbow',c:'rainbow',price:300}
 ];
 const PETACC = [
-  {id:'none',name:'Nothing',price:0},{id:'bow',name:'Bow',price:40},{id:'bandana',name:'Bandana',price:40},{id:'flower',name:'Flower',price:40},
-  {id:'specs',name:'Specs',price:50},{id:'tophat',name:'Top Hat',price:70},{id:'crown',name:'Tiny Crown',price:90}
+  {id:'none',name:'Nothing',price:0},{id:'bow',name:'Bow',price:80},{id:'bandana',name:'Bandana',price:80},{id:'flower',name:'Flower',price:80},
+  {id:'specs',name:'Specs',price:100},{id:'tophat',name:'Top Hat',price:140},{id:'crown',name:'Tiny Crown',price:180}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1225,6 +1228,7 @@ function fixPlayer(p){
     p.lessons = moved; p.v = 2;
   }
   if(p.gate===undefined) p.gate = {free:2};  // saves from before play rounds get 2 to start
+  if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   const d = blankPlayer(p.name||'Player');
   for(const k of Object.keys(d)){
     if(p[k]===undefined) p[k]=d[k];
@@ -1242,6 +1246,7 @@ function fixPlayer(p){
   if(typeof p.world.placed!=='number') p.world.placed = 0;
   if(!obj(p.gate) || typeof p.gate.free!=='number') p.gate = {free:0};
   if(!obj(p.pay)) p.pay = {day:'',n:0};
+  p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
   if(typeof p.evoSeen!=='number') p.evoSeen = 0;
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   if(!Array.isArray(p.pets)) p.pets = [];
@@ -1251,7 +1256,7 @@ function fixPlayer(p){
   return p;
 }
 function blankPlayer(name){
-  return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:30,
+  return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:40,
     avatar:{hair:'short',hairColor:'brown',skin:'s3',eyes:'dots',mouth:'smile',outfit:'tee',outfitColor:'blue',hat:'none',extra:'none',bg:'sky'},
     owned:[], pets:[], activePet:null, lessons:{}, stickers:{}, badges:{},
     games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0}},
@@ -1262,7 +1267,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false},
     critters:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}};
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
 }
 
 /* ---------- sound + voice ---------- */
@@ -1337,7 +1342,7 @@ const activePet = () => P.pets.find(x=>x.uid===P.activePet) || P.pets[0];
 const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(let i=0;i<LESSONS.length;i++) if(!lessonDone(i)) return i; return LESSONS.length-1; };
-const lessonUnlocked = i => i===0 || lessonDone(i-1);
+const lessonUnlocked = i => i===0 || lessonDone(i) || (lessonDone(i-1) && !(practicing() && P.path.lesson===i-1));
 const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
@@ -1397,6 +1402,35 @@ function addCoins(n){
   const c = $('#coinN'); if(c){ c.textContent = P.coins; const ch=$('#coinChip'); ch.classList.remove('coin-pop'); void ch.offsetWidth; ch.classList.add('coin-pop'); }
   if(n>0) sfx('coin');
 }
+/* ---------- typing speed history: one entry per lesson, [day, wpm, accuracy %, lesson] ---------- */
+const SPEED_GOALS = [5,8,10,12,15,18,20,25,30,35,40,45,50,60,70,80];
+function logSpeed(wpm, acc, idx){ if(!Array.isArray(P.wpmLog)) P.wpmLog = []; P.wpmLog.push([dayStr(), wpm, Math.round(acc*100), idx]); if(P.wpmLog.length>200) P.wpmLog = P.wpmLog.slice(-200); }
+function speedNow(p){ const r = (p.wpmLog||[]).slice(-3).map(e=>e[1]); return r.length ? Math.round(r.reduce((a,b)=>a+b,0)/r.length) : 0; }
+function speedBest(p){ return Math.max(p.stats.bestWpm||0, 0, ...(p.wpmLog||[]).map(e=>e[1])); }
+function speedGoal(p){ const b = speedBest(p); return SPEED_GOALS.find(g=>g>b) || b+10; }
+function speedGoalFrom(p){ const g = speedGoal(p), i = SPEED_GOALS.indexOf(g); return i>0 ? SPEED_GOALS[i-1] : (i===0 ? 0 : g-10); }
+function weekAvg(p, back){
+  const xs = (p.wpmLog||[]).filter(e=>e[0]).filter(e=>{ const d = daysBetween(e[0], dayStr()); return d>=7*back && d<7*(back+1); }).map(e=>e[1]);
+  return xs.length ? Math.round(xs.reduce((a,b)=>a+b,0)/xs.length) : null;
+}
+function speedChartSVG(p, n=20, small=false){
+  const log = (p.wpmLog||[]).slice(-n);
+  if(!log.length) return `<p class="note">${small?'No lessons yet':'Finish a lesson to see your speed here.'}</p>`;
+  const W = small ? 160 : 600, H = small ? 44 : 190, top = small ? 4 : 26, bot = small ? 4 : 30;
+  const goal = speedGoal(p), max = Math.max(goal, ...log.map(e=>e[1]))*1.1, gap = W/log.length;
+  const y = v => H - bot - (v/max)*(H-top-bot);
+  const bars = log.map((e,i)=>{ const x = i*gap + gap*.18, w = gap*.64, yy = y(e[1]); const col = e[2]>=97 ? 'var(--grass)' : e[2]>=90 ? 'var(--wave)' : 'var(--sun)';
+    return `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${(H-bot-yy).toFixed(1)}" rx="${small?1.5:5}" fill="${col}"><title>${e[1]} wpm, ${e[2]}% right${e[0]?', '+e[0]:''}</title></rect>`
+      + (small ? '' : `<text x="${(x+w/2).toFixed(1)}" y="${(yy-6).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${e[1]}</text>`); }).join('');
+  const gl = small ? '' : `<line x1="0" x2="${W}" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}" stroke="var(--berry)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-4}" y="${(y(goal)-6).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--berry-d)">Goal ${goal}</text>`;
+  const axis = small ? '' : `<line x1="0" x2="${W}" y1="${H-bot}" y2="${H-bot}" stroke="var(--ink2)" stroke-width="1.5"/><text x="2" y="${H-9}" font-size="12" fill="var(--ink2)">older</text><text x="${W-2}" y="${H-9}" text-anchor="end" font-size="12" fill="var(--ink2)">newest</text>`;
+  return `<svg class="speedchart${small?' sm':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Words a minute in the last ${log.length} lessons">${gl}${bars}${axis}</svg>`;
+}
+function speedMeterHTML(p){
+  const g = speedGoal(p), f = speedGoalFrom(p), b = speedBest(p), pct = Math.max(4, Math.min(100, Math.round((b-f)/Math.max(1,g-f)*100)));
+  return `<div class="meter" role="img" aria-label="Speed goal ${g} words a minute"><i style="width:${pct}%"></i><span>Best ${b} · goal ${g}</span></div>`;
+}
+
 function recordActivity(ms){
   const t = dayStr();
   P.stats.ms += ms||0;
@@ -1426,7 +1460,7 @@ function checkBadges(extra={}){
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
-  if(got.length){ addCoins(got.length*20); save(); }
+  if(got.length){ addCoins(got.length*10); save(); }
   return got;
 }
 
@@ -1450,7 +1484,7 @@ function openModal(html, handlers={}){
 function closeModal(){ if(MODAL){ MODAL.ov.remove(); MODAL=null; } }
 function badgeToasts(list, i=0){
   if(i>=list.length) return;
-  sfx('badge'); toast(`<span style="font-size:34px">${list[i].e}</span> New badge: ${esc(list[i].name)}! +20 ${ICON.coin.replace('<svg','<svg width="24" height="24"')}`, 2600);
+  sfx('badge'); toast(`<span style="font-size:34px">${list[i].e}</span> New badge: ${esc(list[i].name)}! +10 ${ICON.coin.replace('<svg','<svg width="24" height="24"')}`, 2600);
   setTimeout(()=>badgeToasts(list,i+1), 2700);
 }
 function petHearts(el){
@@ -1756,13 +1790,32 @@ SCREENS.create = () => {
     p.pets.push(pet); p.activePet = pet.uid;
     DB.players[p.id] = p; DB.order.push(p.id); DB.last = p.id; P = p; saveNow();
     try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
-    confetti(); sfx('win'); say('Welcome, '+p.name+'! You got 30 coins to start.');
+    confetti(); sfx('win'); say('Welcome, '+p.name+'! You got 40 coins to start.');
     go('home');
   };
   render();
 };
 
 /* ---- home ---- */
+SCREENS.speed = () => {
+  currentScreen='speed';
+  const now = speedNow(P), best = speedBest(P), wk = weekAvg(P,0), lw = weekAvg(P,1);
+  const recent = (P.wpmLog||[]).slice(-6).reverse();
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="card speedcard">
+    <h2>My typing speed</h2>
+    <div class="stats"><div class="stat"><b>${now}</b><span>words a minute now</span></div><div class="stat"><b>${best}</b><span>my best</span></div><div class="stat"><b>${speedGoal(P)}</b><span>next goal</span></div></div>
+    ${speedMeterHTML(P)}
+    ${speedChartSVG(P)}
+    <p class="note">Each bar is one lesson. <span class="lg" style="--c:var(--grass)"></span>97% right <span class="lg" style="--c:var(--wave)"></span>90% <span class="lg" style="--c:var(--sun)"></span>keep practicing</p>
+    ${wk!==null && lw!==null ? `<p><b>${wk>lw ? `You got faster this week: ${lw} → ${wk}!` : wk===lw ? `Steady this week at ${wk}.` : `This week ${wk}, last week ${lw}. Slow and right is the way to get fast!`}</b></p>` : ''}
+    ${recent.length ? `<div class="tbl-wrap"><table class="speedtbl"><thead><tr><th>Lesson</th><th>Speed</th><th>Right</th></tr></thead><tbody>${recent.map(e=>`<tr><td>${esc((LESSONS[e[3]]||{title:'Lesson'}).title)}</td><td>${e[1]} wpm</td><td>${e[2]}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="note">Speed counts only lessons. Getting it right first makes you fast later.</p>
+    <div class="acts"><button class="btn" data-act="home">Home</button><button class="btn big grass" data-act="step">${esc(stepLabel(nextStep()))}</button></div>
+  </div></div>`;
+  SCR.home = () => go('home'); SCR.step = () => goStep(nextStep());
+  say(`You type ${now} words a minute. Your next goal is ${speedGoal(P)}.`);
+};
+
 SCREENS.home = () => {
   currentScreen='home';
   const nl = nextLesson(), pet = activePet();
@@ -1779,6 +1832,7 @@ SCREENS.home = () => {
     <div class="tiles">
       ${nextStepCard()}
       <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done</p>${keysArt()}</button>
+      <button class="tile speedt" data-act="speed"><h3>My Speed</h3><p><b>${speedNow(P)}</b> words a minute</p><p>Next goal: <b>${speedGoal(P)}</b></p><span class="art">${speedChartSVG(P, 10, true)}</span></button>
       <button class="tile gymt" data-act="gym"><h3>Finger Gym</h3><p>${trickyFinger()?'Practice your '+esc(FINGER_NAME[trickyFinger()].toLowerCase()):'Quiz and drills for every finger'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">💪</span></button>
       ${roundsBar()}
       <button class="tile bubble${lk}" data-act="bubble"><h3>Bubble Pop</h3><p>Pop letters before they float away</p>${gameKeysHTML()}${bubbleArt()}${lkTag}</button>
@@ -1791,7 +1845,7 @@ SCREENS.home = () => {
       <button class="tile stickers" data-act="stickers"><h3>Stickers</h3><p>${Object.keys(P.stickers).length} of ${STICKERS.length} found</p><span class="art" style="font-size:62px;display:grid;place-items:center">🦖</span></button>
       <button class="tile badges" data-act="badges"><h3>Badges</h3><p>${BADGES.filter(b=>P.badges[b.id]).length} of ${BADGES.length}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🏅</span></button>
     </div></div></div>`;
-  SCR.gym=()=>go('gym'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
+  SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
@@ -1800,7 +1854,7 @@ SCREENS.home = () => {
   const evo = checkEvolution();
   if(!evo && P.daily.gift !== today){
     P.daily.gift = today; save();
-    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 10 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(10); }}); say('Daily gift! 10 coins'); }, 350);
+    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 5 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(5); }}); say('Daily gift! 5 coins'); }, 350);
   }
 };
 
@@ -1817,9 +1871,9 @@ function openChest(){
   P.daily.opened = today;
   const pool = STICKERS.map((s,i)=>i).filter(i=>!STICKERS[i][2]); const fresh = pool.filter(i=>!P.stickers[i]);
   const si = rnd(fresh.length ? fresh : pool); P.stickers[si] = (P.stickers[si]||0) + 1;
-  addCoins(25); saveNow(); sfx('win'); confetti();
-  openModal(`<div class="chest-pop">${ICON.chestOpen}</div><h2>Treasure!</h2><p style="font-size:48px;margin:0">${STICKERS[si][0]} ${ICON.coin.replace('<svg','<svg width="44" height="44" style="vertical-align:middle"')}</p><p>You got 25 coins and a <b>${esc(STICKERS[si][1])}</b> sticker!</p>${savedNote()}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, { ok: ()=>{ closeModal(); go('home'); } });
-  say('Treasure! 25 coins and a '+STICKERS[si][1]+' sticker!');
+  addCoins(15); saveNow(); sfx('win'); confetti();
+  openModal(`<div class="chest-pop">${ICON.chestOpen}</div><h2>Treasure!</h2><p style="font-size:48px;margin:0">${STICKERS[si][0]} ${ICON.coin.replace('<svg','<svg width="44" height="44" style="vertical-align:middle"')}</p><p>You got 15 coins and a <b>${esc(STICKERS[si][1])}</b> sticker!</p>${savedNote()}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, { ok: ()=>{ closeModal(); go('home'); } });
+  say('Treasure! 15 coins and a '+STICKERS[si][1]+' sticker!');
 }
 
 /* ---- lesson map ---- */
@@ -1832,7 +1886,7 @@ SCREENS.map = () => {
       return `<button class="node ${!un?'locked':''} ${i===nl&&!lessonDone(i)?'next':''}" data-act="lesson" data-i="${i}" ${un?'':'aria-disabled="true"'}>
         <span class="k">${un? (l.kind==='hands' ? '✋' : esc(l.keys? [...l.keys].join(' ') : (l.set? 'Aa' : 'abc'))) : ICON.lock.replace('<svg','<svg width="30" height="30"')}</span><span class="t">${esc(l.title)}</span>
         <span class="st">${[1,2,3].map(n=>n<=s?ICON.star:ICON.starOff).join('')}</span></button>`; }).join('')}</div></div>`).join('')}</div></div>`;
-  SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); toast('Finish the lesson before it to unlock this one!'); return; } go('lesson', i); };
+  SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); const msg = lessonDone(i-1) ? 'Master your new keys in a practice game to unlock this one!' : 'Finish the lesson before it to unlock this one!'; toast(msg); say(msg); return; } go('lesson', i); };
 };
 
 /* ---- lesson ---- */
@@ -1888,11 +1942,13 @@ SCREENS.lesson = idx => {
     const stars = acc>=.97 ? 3 : acc>=.9 ? 2 : 1;
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
     const firstTime = !prev.stars;
-    const bonus = Math.max(0, stars - prev.stars)*10;
+    const oldBest = speedBest(P), oldGoal = speedGoal(P);
+    logSpeed(wpm, acc, idx);
+    const bonus = Math.max(0, stars - prev.stars)*3;
     const improved = stars > (prev.stars||0);
-    const eyesBonus = eyes && !prev.eyes ? 10 : 0;   // once per lesson
+    const eyesBonus = eyes && !prev.eyes ? 5 : 0;   // once per lesson
     // replaying a lesson without doing better pays very little, so coins come from learning new keys
-    const coins = firstTime ? 10 + stars*5 + bonus + eyesBonus : improved ? 5 + bonus + eyesBonus : 2 + eyesBonus;
+    const coins = firstTime ? 10 + stars*4 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
     if(firstTime) grantRounds();
     if(L.keys && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:Math.max(stars,prev.stars), bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
@@ -1911,15 +1967,16 @@ SCREENS.lesson = idx => {
     openModal(`<h2>${stars===3?'Perfect!':stars===2?'Great job!':'You did it!'}</h2>
       <div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
-      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +10 coins</b></p>':''}${blk}
-      ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 2 coins. New lessons and more stars give lots more!</p>' : '')}
+      ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
+      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +5 coins</b></p>':''}${blk}
+      ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[FINGER[k]]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
       ${firstTime && hasNext ? `<p>New lesson unlocked: <b>${esc(LESSONS[idx+1].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
       ${practicing() && P.path.lesson===idx ? `<div class="pathnote"><p>Now practice ${keyChipsHTML(focusKeys())} in a game until you master them!</p>${meterHTML(P.path.m)}</div>` : ''}
       ${savedNote()}<div class="acts">${practicing() && P.path.lesson===idx
-        ? `<button class="btn" data-m="again">Try again</button><button class="btn" data-m="next">Skip to next lesson</button><button class="btn big grass" data-m="step" data-default>${esc(stepLabel(nextStep()))}</button>`
+        ? `<button class="btn" data-m="again">Try again</button><button class="btn big grass" data-m="step" data-default>${esc(stepLabel(nextStep()))}</button>`
         : `<button class="btn" data-m="map">Map</button><button class="btn" data-m="again">Try again</button>${hasNext?'<button class="btn big grass" data-m="next" data-default>Next lesson</button>':'<button class="btn big grass" data-m="home" data-default>Home</button>'}`}</div>`, {
       map:()=>go('map'), again:()=>go('lesson', idx), next:()=>go('lesson', idx+1), home:()=>go('home'), step:()=>goStep(nextStep())
     });
@@ -2041,7 +2098,7 @@ SCREENS.handshome = idx => {
       P.lessons[idx] = {stars:3, bestWpm:prev.bestWpm||0, bestAcc:Math.max(prev.bestAcc||0, S.ok/S.chars), plays:(prev.plays||0)+1};
       if(firstTime) P.stats.lessonsDone++;
       P.tech.handsHome++;
-      const coins = firstTime ? 40 : 2;
+      const coins = firstTime ? 20 : 1;
       if(firstTime) grantRounds();
       addCoins(coins);
       const blk = rewardBlocks(firstTime ? 4 : 0);
@@ -2118,7 +2175,7 @@ SCREENS.drill = f => {
   };
   const done = () => {
     keyHandler = null;
-    const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(8 + stars*4);
+    const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(4 + stars*2);
     P.tech.gymDone++; addCoins(coins);
     const goalMsg = recordActivity(45000), badges = checkBadges();
     sfx('win'); if(stars===3) confetti();
@@ -2164,7 +2221,7 @@ SCREENS.quiz = () => {
   };
   const end = () => {
     P.tech.quizPlays++; P.tech.quizBest = Math.max(P.tech.quizBest, score);
-    const coins = gymPay(score*2 + (score===10?10:0)); addCoins(coins);
+    const coins = gymPay(score + (score===10?5:0)); addCoins(coins);
     const goalMsg = recordActivity(40000), badges = checkBadges();
     sfx('win'); if(score===10) confetti();
     say(score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!`);
@@ -2202,7 +2259,7 @@ function playBubble(sp){
   const end = () => {
     cancelAnimationFrame(raf); keyHandler=null; kbHighlight(null);
     const pct = popped/total, stars = pct>=.9?3:pct>=.7?2:1;
-    const coins = Math.round(popped*sp.m/2) + stars*2;
+    const coins = Math.round(popped*sp.m/5) + stars;
     P.games.bubble.plays++; P.games.bubble.best = Math.max(P.games.bubble.best, popped);
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges({bubble: popped===total});
     sfx('win'); if(stars===3) confetti();
@@ -2234,7 +2291,7 @@ function playBubble(sp){
     const m = bubs.filter(b=>!b.dead && b.ch===ch).sort((a,b)=>a.y-b.y)[0];
     if(m){ m.dead=true; m.el.classList.add('popped'); setTimeout(()=>m.el.remove(),300); popped++; combo++; bestCombo=Math.max(bestCombo,combo);
       sfx('pop'); kbFlash(ch,true); $('#bp').textContent=popped; $('#combo').textContent = combo>=3 ? `Combo x${combo}!` : '';
-      if(combo>0 && combo%5===0) addCoins(1);
+      if(combo>0 && combo%10===0) addCoins(1);
     } else { sfx('miss'); kbFlash(ch,false); combo=0; $('#combo').textContent=''; }
   };
   SCR.bpause = () => { paused = true; openModal(`<h2>Paused</h2><div class="acts"><button class="btn" data-m="quit">Quit</button><button class="btn big grass" data-m="go" data-default>Keep playing</button></div>`, {quit:()=>go('home'), go:()=>{ closeModal(); paused=false; last=performance.now(); }}); };
@@ -2289,7 +2346,7 @@ SCREENS.dash = () => {
   const finish = () => {
     keyHandler=null; cancelAnimationFrame(raf);
     const win = !snailDone; const acc = chars? firstOK/chars : 1; const stars = acc>=.97?3:acc>=.9?2:1;
-    const coins = (win?20:10) + stars*3;
+    const coins = (win?8:4) + stars*2;
     P.games.dash.plays++; if(win) P.games.dash.wins++; P.stats.keys+=keys; P.stats.correct+=firstOK;
     addCoins(coins); const goal = recordActivity(Date.now()-started); const bd = checkBadges();
     sfx('win'); if(win) confetti();
@@ -2312,7 +2369,7 @@ SCREENS.dig = () => {
   const words = shuffle(gameWords()).slice(0,N); while(words.length<N) words.push(rnd(gameWords()));
   const loot = Array.from({length:N}, ()=>{
     if(Math.random()<.6){ const rare = Math.random()<.18; const pool = STICKERS.map((s,i)=>i).filter(i=>!!STICKERS[i][2]===rare); return {t:'s', i:rnd(pool)}; }
-    return {t:'c', n:4+Math.floor(Math.random()*7)};
+    return {t:'c', n:2+Math.floor(Math.random()*3)};
   });
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="dig-grid" id="grid">${loot.map((_,i)=>`<div class="tilesand${i===0?' next':''}" data-t="${i}"></div>`).join('')}</div>
@@ -2337,11 +2394,11 @@ SCREENS.dig = () => {
   };
   const finish = () => {
     keyHandler=null; P.games.dig.plays++; P.stats.keys+=keys; P.stats.correct+=firstOK;
-    addCoins(coins+5); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
+    addCoins(coins+2); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx('win'); confetti();
     const pr = practiceResult(keys ? firstOK/keys : 1);
     openModal(`<h2>Treasure!</h2><p style="font-size:44px">${found.map(i=>STICKERS[i][0]).join(' ')||'🪙'}</p>
-      <div class="stats"><div class="stat"><b>${found.length}</b><span>stickers</span></div><div class="stat"><b>+${coins+5}</b><span>coins</span></div></div>
+      <div class="stats"><div class="stat"><b>${found.length}</b><span>stickers</span></div><div class="stat"><b>+${coins+2}</b><span>coins</span></div></div>
       ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'dig', 'Dig again', '<button class="btn" data-m="book">Sticker book</button>')}`,
       {book:()=>go('stickers'), again:()=>go('dig'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
@@ -2469,6 +2526,9 @@ SCREENS.grown = () => {
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p></div>
+    <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th></tr></thead><tbody>
+      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
+      <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p></div>
     <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Technique</th></tr></thead><tbody>
       ${list.map(p=>{ const pc = f => { const x=p.fingers&&p.fingers[f]; if(!x||x.ok+x.miss<15) return '<td class="note">-</td>'; const v=Math.round(x.ok/(x.ok+x.miss)*100); return `<td${v<85?' style="color:var(--berry-d);font-weight:700"':''}>${v}%</td>`; };
         const tk = Object.entries(p.keyMiss||{}).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,3).map(e=>esc(e[0])).join(' ') || '-';
@@ -2717,7 +2777,7 @@ SCREENS.catch = () => {
     keyHandler = null;
     const acc = chars ? firstOK/chars : 1;
     P.games.catch.plays++; P.games.catch.caught += caught.length; P.stats.keys += keys; P.stats.correct += firstOK;
-    const coins = 5 + caught.length*6 + fresh.length*5;
+    const coins = 2 + caught.length*2 + fresh.length*3;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx('win');
     const pr = practiceResult(acc);
@@ -2838,7 +2898,7 @@ function playBattle(partner){
     P.stats.keys += keys; P.stats.correct += firstOK;
     let isNew = false;
     if(result==='win'){ isNew = befriend(foeC); anim('#fFoe','beaten'); sfx('catch'); confetti(); }
-    const coins = result==='win' ? 15 + 5*foe.rare : 5;
+    const coins = result==='win' ? 6 + 2*foe.rare : 2;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx(result==='win'?'win':'line');
     const pr = practiceResult(acc);

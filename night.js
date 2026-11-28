@@ -222,10 +222,10 @@
       let coins = 0, gift = {};
       if(won){
         P.world.nights++;
-        coins = 5 + 2*kills;
+        coins = 3 + kills;
         const tier = blockTier(), pool = BLOCKS.filter(b => b.tier <= tier);
         for(let i=0;i<Math.max(3, kills);i++){ const b = pool[Math.floor(Math.random()*pool.length)]; gift[b.id] = (gift[b.id]||0) + 1; P.blocks[b.id] = (P.blocks[b.id]||0) + 1; }
-      } else coins = kills;
+      } else coins = Math.floor(kills/2);
       if(coins) addCoins(coins);
       const goal = recordActivity(Date.now() - nightStart);
       const bd = checkBadges(); save();
