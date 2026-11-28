@@ -169,7 +169,7 @@
     P.games.online = P.games.online || {plays:0, wins:0};
     P.games.online.plays++; if(win) P.games.online.wins++;
     P.stats.keys += b.keys; P.stats.correct += b.firstOK;
-    const coins = result === 'dropped' ? 0 : win ? 8 : 3;
+    const coins = result === 'dropped' ? 0 : win ? 13 : 5;
     if(coins) addCoins(coins);
     const goal = result === 'dropped' ? null : recordActivity(Date.now() - b.start);
     const bd = checkBadges(); save();

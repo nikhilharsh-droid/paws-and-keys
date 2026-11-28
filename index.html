@@ -515,6 +515,38 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 @keyframes evoin{0%{transform:scale(.3);filter:brightness(3)}60%{transform:scale(1.15);filter:brightness(1.4)}100%{transform:scale(1)}}
 .forms{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.wild,.fighter .fart,.evo-b,.dmg,.fbub{animation:none!important}}
+
+/* ===== polish pass: soft scene, depth, gentle motion ===== */
+:root{--paper2:#F3F8FF;--lift:0 16px 28px -14px rgba(34,48,90,.38)}
+body::before{background:
+  url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20260%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20150%20C%20180%2070%20360%2070%20540%20130%20S%20900%20210%201080%20140%20S%201360%2060%201440%20100%20V260%20H0Z%22%20fill%3D%22%23C8EED3%22%2F%3E%3Cpath%20d%3D%22M0%20200%20C%20220%20140%20420%20150%20620%20190%20S%201000%20250%201200%20190%20S%201400%20150%201440%20170%20V260%20H0Z%22%20fill%3D%22%23AEE3BE%22%2F%3E%3Cpath%20d%3D%22M0%20238%20C%20300%20210%20560%20222%20820%20236%20S%201240%20214%201440%20228%20V260%20H0Z%22%20fill%3D%22%2397D8AA%22%2F%3E%3C%2Fsvg%3E") bottom center / 100% clamp(120px,22vh,240px) no-repeat,
+  url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20260%22%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.85%22%3E%3Cellipse%20cx%3D%22120%22%20cy%3D%2280%22%20rx%3D%2270%22%20ry%3D%2226%22%2F%3E%3Cellipse%20cx%3D%22160%22%20cy%3D%2262%22%20rx%3D%2244%22%20ry%3D%2230%22%2F%3E%3Cellipse%20cx%3D%2296%22%20cy%3D%2268%22%20rx%3D%2234%22%20ry%3D%2222%22%2F%3E%3Cellipse%20cx%3D%22640%22%20cy%3D%22150%22%20rx%3D%2290%22%20ry%3D%2230%22%2F%3E%3Cellipse%20cx%3D%22690%22%20cy%3D%22128%22%20rx%3D%2254%22%20ry%3D%2236%22%2F%3E%3Cellipse%20cx%3D%22610%22%20cy%3D%22134%22%20rx%3D%2240%22%20ry%3D%2226%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%3E%3Cellipse%20cx%3D%22380%22%20cy%3D%2240%22%20rx%3D%2248%22%20ry%3D%2216%22%2F%3E%3Cellipse%20cx%3D%22404%22%20cy%3D%2230%22%20rx%3D%2228%22%20ry%3D%2218%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") top center / min(1200px,140vw) auto no-repeat,
+  radial-gradient(900px 420px at 88% -8%, #FFF3C9 0%, rgba(255,243,201,0) 62%),
+  linear-gradient(180deg,#BEE2FF 0%,#D7EEFF 48%,#E8F7EE 100%)}
+.card{box-shadow:0 6px 0 var(--shadow),var(--lift)}
+.tile{box-shadow:0 6px 0 var(--line),var(--lift);transition:transform .16s cubic-bezier(.3,1.4,.5,1),box-shadow .16s}
+.tile::after{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;border-radius:inherit;mix-blend-mode:soft-light}
+.tile:hover{transform:translateY(-4px) rotate(-.4deg)}
+.tile:nth-child(even):hover{transform:translateY(-4px) rotate(.4deg)}
+.tile h3{text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.btn{box-shadow:0 5px 0 var(--line),inset 0 3px 0 rgba(255,255,255,.5)}
+.btn.small{box-shadow:0 4px 0 var(--line),inset 0 2px 0 rgba(255,255,255,.5)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line),inset 0 2px 0 rgba(0,0,0,.08)}
+.btn.grass,.btn.berry,.btn.wave,.btn.grape{text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.chip,.topbar .who{box-shadow:0 4px 0 var(--shadow)}
+.node{box-shadow:0 5px 0 var(--line),inset 0 3px 0 rgba(255,255,255,.6),0 12px 20px -12px rgba(34,48,90,.4)}
+.node.next{box-shadow:0 5px 0 var(--line),0 0 0 6px rgba(255,200,61,.35),0 12px 20px -12px rgba(34,48,90,.4)}
+.stat{box-shadow:inset 0 3px 0 rgba(255,255,255,.7)}
+.overlay{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.overlay .modal{animation:pkpop .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pkpop{from{transform:scale(.86) translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.speedgoal{margin:4px 0 0;font-family:var(--display);font-weight:700;font-size:20px;background:#FFF3C9;border:3px solid var(--line);border-radius:999px;padding:4px 16px;display:inline-block}
+.speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
+.speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
+.speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
+.lblbtn span.hubic{display:inline}
+@media (prefers-reduced-motion: reduce){.tile:hover,.tile:nth-child(even):hover,.btn:hover{transform:none}.overlay .modal{animation:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1229,6 +1261,8 @@ function fixPlayer(p){
   }
   if(p.gate===undefined) p.gate = {free:2};  // saves from before play rounds get 2 to start
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
+  if(!p.settings) p.settings = {};
+  if(!['gentle','standard'].includes(p.settings.speedLevel)) p.settings.speedLevel = 'gentle';
   const d = blankPlayer(p.name||'Player');
   for(const k of Object.keys(d)){
     if(p[k]===undefined) p[k]=d[k];
@@ -1265,7 +1299,7 @@ function blankPlayer(name){
     path:{lesson:-1,m:0,plays:0},
     fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{},
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
-    settings:{sound:true,voice:true,size:'short',eyesUp:false},
+    settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, evoSeen:0,
     gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
 }
@@ -1339,7 +1373,9 @@ const sayKey = ch => KEY_SAY[ch] || ch.toUpperCase();
 
 /* ---------- player helpers ---------- */
 const activePet = () => P.pets.find(x=>x.uid===P.activePet) || P.pets[0];
-const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);
+const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);  // a lesson earns stars only once its speed goal is met
+// each lesson asks for a little more speed; Gentle suits a beginner, Standard an older kid. Set per kid in Grown-ups.
+function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(let i=0;i<LESSONS.length;i++) if(!lessonDone(i)) return i; return LESSONS.length-1; };
 const lessonUnlocked = i => i===0 || lessonDone(i) || (lessonDone(i-1) && !(practicing() && P.path.lesson===i-1));
@@ -1460,7 +1496,7 @@ function checkBadges(extra={}){
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
-  if(got.length){ addCoins(got.length*10); save(); }
+  if(got.length){ addCoins(got.length*15); save(); }
   return got;
 }
 
@@ -1484,7 +1520,7 @@ function openModal(html, handlers={}){
 function closeModal(){ if(MODAL){ MODAL.ov.remove(); MODAL=null; } }
 function badgeToasts(list, i=0){
   if(i>=list.length) return;
-  sfx('badge'); toast(`<span style="font-size:34px">${list[i].e}</span> New badge: ${esc(list[i].name)}! +10 ${ICON.coin.replace('<svg','<svg width="24" height="24"')}`, 2600);
+  sfx('badge'); toast(`<span style="font-size:34px">${list[i].e}</span> New badge: ${esc(list[i].name)}! +15 ${ICON.coin.replace('<svg','<svg width="24" height="24"')}`, 2600);
   setTimeout(()=>badgeToasts(list,i+1), 2700);
 }
 function petHearts(el){
@@ -1854,7 +1890,7 @@ SCREENS.home = () => {
   const evo = checkEvolution();
   if(!evo && P.daily.gift !== today){
     P.daily.gift = today; save();
-    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 5 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(5); }}); say('Daily gift! 5 coins'); }, 350);
+    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 7 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(7); }}); say('Daily gift! 7 coins'); }, 350);
   }
 };
 
@@ -1941,18 +1977,20 @@ SCREENS.lesson = idx => {
     const mins = Math.max(S.ms, 1500)/60000, wpm = Math.round((S.chars/5)/mins);
     const stars = acc>=.97 ? 3 : acc>=.9 ? 2 : 1;
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
-    const firstTime = !prev.stars;
+    const target = lessonTarget(idx), fast = wpm >= target;
+    const passedBefore = lessonDone(idx), passed = passedBefore || fast;
+    const firstTime = !passedBefore && fast;
     const oldBest = speedBest(P), oldGoal = speedGoal(P);
     logSpeed(wpm, acc, idx);
-    const bonus = Math.max(0, stars - prev.stars)*3;
-    const improved = stars > (prev.stars||0);
-    const eyesBonus = eyes && !prev.eyes ? 5 : 0;   // once per lesson
+    const bonus = Math.max(0, stars - (prev.stars||0))*7;
+    const improved = passedBefore && stars > (prev.stars||0);
+    const eyesBonus = eyes && !prev.eyes && passed ? 7 : 0;   // once per lesson
     // replaying a lesson without doing better pays very little, so coins come from learning new keys
-    const coins = firstTime ? 10 + stars*4 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
+    const coins = firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
     if(firstTime) grantRounds();
     if(L.keys && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
-    P.lessons[idx] = {stars:Math.max(stars,prev.stars), bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
-    if(eyes || prev.eyes) P.lessons[idx].eyes = 1;
+    P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
+    if((eyes && passed) || prev.eyes) P.lessons[idx].eyes = 1;
     const blk = rewardBlocks(firstTime ? 4 : improved ? 2 : 0);
     P.stats.keys += S.keys; P.stats.correct += S.firstOK; if(firstTime) P.stats.lessonsDone++;
     P.stats.bestWpm = Math.max(P.stats.bestWpm, wpm); P.stats.recentWpm = [...P.stats.recentWpm, wpm].slice(-10);
@@ -1960,6 +1998,17 @@ SCREENS.lesson = idx => {
     addCoins(coins);
     const goalMsg = recordActivity(Date.now()-S.start);
     const badges = checkBadges({sharp: S.firstOK===S.chars});
+    if(!passed){
+      sfx('pet');
+      say(`So close! You typed ${wpm} words a minute. Try again to reach ${target}.`);
+      openModal(`<h2>So close!</h2>
+        <div class="speedmeter" role="img" aria-label="${wpm} of ${target} words a minute"><i style="width:${Math.min(100,Math.round(wpm/target*100))}%"></i><span>${wpm} of ${target} words a minute</span></div>
+        <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coin</span></div></div>
+        <p>Reach <b>${target} words a minute</b> to finish this lesson. Keep your fingers on home and let them flow!</p>
+        ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), again:()=>go('lesson', idx) });
+      setTimeout(()=>badgeToasts(badges), 900);
+      return;
+    }
     sfx('win'); if(stars===3) confetti();
     const hasNext = idx < LESSONS.length-1;
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
@@ -1968,10 +2017,10 @@ SCREENS.lesson = idx => {
       <div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
-      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +5 coins</b></p>':''}${blk}
+      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
       ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[FINGER[k]]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
-      ${firstTime && hasNext ? `<p>New lesson unlocked: <b>${esc(LESSONS[idx+1].title)}</b></p>`:''}
+      ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[idx+1].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
       ${practicing() && P.path.lesson===idx ? `<div class="pathnote"><p>Now practice ${keyChipsHTML(focusKeys())} in a game until you master them!</p>${meterHTML(P.path.m)}</div>` : ''}
@@ -2019,7 +2068,7 @@ SCREENS.lesson = idx => {
         cheer(rnd(CHEERS)); kbHighlight(null); await T0.wait(350);
       }
       $$('.kchip').forEach(c=>c.classList.remove('on'));
-      setIntro(home_back_msg(), `<div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
+      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
       say('Now type the lines. Fingers back home after every reach. Press the space bar to start.');
       await waitKey(' ');
       if(T0.alive()) begin();
@@ -2098,7 +2147,7 @@ SCREENS.handshome = idx => {
       P.lessons[idx] = {stars:3, bestWpm:prev.bestWpm||0, bestAcc:Math.max(prev.bestAcc||0, S.ok/S.chars), plays:(prev.plays||0)+1};
       if(firstTime) P.stats.lessonsDone++;
       P.tech.handsHome++;
-      const coins = firstTime ? 20 : 1;
+      const coins = firstTime ? 25 : 1;
       if(firstTime) grantRounds();
       addCoins(coins);
       const blk = rewardBlocks(firstTime ? 4 : 0);
@@ -2175,7 +2224,7 @@ SCREENS.drill = f => {
   };
   const done = () => {
     keyHandler = null;
-    const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(4 + stars*2);
+    const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(5 + stars*3);
     P.tech.gymDone++; addCoins(coins);
     const goalMsg = recordActivity(45000), badges = checkBadges();
     sfx('win'); if(stars===3) confetti();
@@ -2221,7 +2270,7 @@ SCREENS.quiz = () => {
   };
   const end = () => {
     P.tech.quizPlays++; P.tech.quizBest = Math.max(P.tech.quizBest, score);
-    const coins = gymPay(score + (score===10?5:0)); addCoins(coins);
+    const coins = gymPay(Math.round(score*4/3) + (score===10?7:0)); addCoins(coins);
     const goalMsg = recordActivity(40000), badges = checkBadges();
     sfx('win'); if(score===10) confetti();
     say(score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!`);
@@ -2259,7 +2308,7 @@ function playBubble(sp){
   const end = () => {
     cancelAnimationFrame(raf); keyHandler=null; kbHighlight(null);
     const pct = popped/total, stars = pct>=.9?3:pct>=.7?2:1;
-    const coins = Math.round(popped*sp.m/5) + stars;
+    const coins = Math.round(popped*sp.m/3) + stars;
     P.games.bubble.plays++; P.games.bubble.best = Math.max(P.games.bubble.best, popped);
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges({bubble: popped===total});
     sfx('win'); if(stars===3) confetti();
@@ -2291,7 +2340,7 @@ function playBubble(sp){
     const m = bubs.filter(b=>!b.dead && b.ch===ch).sort((a,b)=>a.y-b.y)[0];
     if(m){ m.dead=true; m.el.classList.add('popped'); setTimeout(()=>m.el.remove(),300); popped++; combo++; bestCombo=Math.max(bestCombo,combo);
       sfx('pop'); kbFlash(ch,true); $('#bp').textContent=popped; $('#combo').textContent = combo>=3 ? `Combo x${combo}!` : '';
-      if(combo>0 && combo%10===0) addCoins(1);
+      if(combo>0 && combo%8===0) addCoins(1);
     } else { sfx('miss'); kbFlash(ch,false); combo=0; $('#combo').textContent=''; }
   };
   SCR.bpause = () => { paused = true; openModal(`<h2>Paused</h2><div class="acts"><button class="btn" data-m="quit">Quit</button><button class="btn big grass" data-m="go" data-default>Keep playing</button></div>`, {quit:()=>go('home'), go:()=>{ closeModal(); paused=false; last=performance.now(); }}); };
@@ -2346,7 +2395,7 @@ SCREENS.dash = () => {
   const finish = () => {
     keyHandler=null; cancelAnimationFrame(raf);
     const win = !snailDone; const acc = chars? firstOK/chars : 1; const stars = acc>=.97?3:acc>=.9?2:1;
-    const coins = (win?8:4) + stars*2;
+    const coins = (win?13:7) + stars*2;
     P.games.dash.plays++; if(win) P.games.dash.wins++; P.stats.keys+=keys; P.stats.correct+=firstOK;
     addCoins(coins); const goal = recordActivity(Date.now()-started); const bd = checkBadges();
     sfx('win'); if(win) confetti();
@@ -2369,7 +2418,7 @@ SCREENS.dig = () => {
   const words = shuffle(gameWords()).slice(0,N); while(words.length<N) words.push(rnd(gameWords()));
   const loot = Array.from({length:N}, ()=>{
     if(Math.random()<.6){ const rare = Math.random()<.18; const pool = STICKERS.map((s,i)=>i).filter(i=>!!STICKERS[i][2]===rare); return {t:'s', i:rnd(pool)}; }
-    return {t:'c', n:2+Math.floor(Math.random()*3)};
+    return {t:'c', n:3+Math.floor(Math.random()*5)};
   });
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="dig-grid" id="grid">${loot.map((_,i)=>`<div class="tilesand${i===0?' next':''}" data-t="${i}"></div>`).join('')}</div>
@@ -2394,7 +2443,7 @@ SCREENS.dig = () => {
   };
   const finish = () => {
     keyHandler=null; P.games.dig.plays++; P.stats.keys+=keys; P.stats.correct+=firstOK;
-    addCoins(coins+2); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
+    addCoins(coins+3); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx('win'); confetti();
     const pr = practiceResult(keys ? firstOK/keys : 1);
     openModal(`<h2>Treasure!</h2><p style="font-size:44px">${found.map(i=>STICKERS[i][0]).join(' ')||'🪙'}</p>
@@ -2526,9 +2575,9 @@ SCREENS.grown = () => {
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p></div>
-    <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th></tr></thead><tbody>
-      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
-      <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p></div>
+    <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th></tr></thead><tbody>
+      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
+      <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p></div>
     <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Technique</th></tr></thead><tbody>
       ${list.map(p=>{ const pc = f => { const x=p.fingers&&p.fingers[f]; if(!x||x.ok+x.miss<15) return '<td class="note">-</td>'; const v=Math.round(x.ok/(x.ok+x.miss)*100); return `<td${v<85?' style="color:var(--berry-d);font-weight:700"':''}>${v}%</td>`; };
         const tk = Object.entries(p.keyMiss||{}).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,3).map(e=>esc(e[0])).join(' ') || '-';
@@ -2560,6 +2609,7 @@ SCREENS.grown = () => {
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
   SCR.gall = () => showCode('Backup code for everyone', list);
   SCR.grounds = b => { const p = DB.players[b.dataset.id]; p.gate.free = (p.gate.free||0) + 3; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.gspeed = b => { const p = DB.players[b.dataset.id]; p.settings.speedLevel = b.dataset.l==='standard' ? 'standard' : 'gentle'; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gcoins = b => { const p = DB.players[b.dataset.id]; p.coins += 50; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gdel = b => {
     const p = DB.players[b.dataset.id];
@@ -2777,7 +2827,7 @@ SCREENS.catch = () => {
     keyHandler = null;
     const acc = chars ? firstOK/chars : 1;
     P.games.catch.plays++; P.games.catch.caught += caught.length; P.stats.keys += keys; P.stats.correct += firstOK;
-    const coins = 2 + caught.length*2 + fresh.length*3;
+    const coins = 3 + caught.length*4 + fresh.length*3;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx('win');
     const pr = practiceResult(acc);
@@ -2898,7 +2948,7 @@ function playBattle(partner){
     P.stats.keys += keys; P.stats.correct += firstOK;
     let isNew = false;
     if(result==='win'){ isNew = befriend(foeC); anim('#fFoe','beaten'); sfx('catch'); confetti(); }
-    const coins = result==='win' ? 6 + 2*foe.rare : 2;
+    const coins = result==='win' ? 10 + 3*foe.rare : 3;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx(result==='win'?'win':'line');
     const pr = practiceResult(acc);
