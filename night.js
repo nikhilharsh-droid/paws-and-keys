@@ -52,7 +52,10 @@
   const css = document.createElement('style');
   css.textContent = `
   .worldcard{position:relative}
-  .nightlayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .nightlayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .worldcard.hasbar{flex-direction:column}
+  .worldcard.hasbar .world{flex:1;min-height:0}
+  .nbar{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 8px 2px}
   .nightlayer .mob{pointer-events:auto;cursor:pointer}
   .nightlayer .mob.hurt .art{animation:mobhurt .3s}
   .nightlayer .mob.dead{transition:opacity .45s,transform .45s;opacity:0}
@@ -61,13 +64,14 @@
   .nightlayer .bubble text{font-family:var(--kid);font-weight:700;font-size:12px;fill:${ink}}
   .nightlayer .bubble.on rect{fill:var(--sun)}
   .nightlayer .zap{stroke:#FFE066;stroke-width:3;fill:none;filter:drop-shadow(0 0 4px #FFE066);animation:zap .4s forwards}
-  .nhud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:2}
+  .nhud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .nhud>*{pointer-events:auto}
   .nhud .pill{background:var(--paper);border:3px solid var(--line);border-radius:999px;padding:4px 12px;font-family:var(--display);font-weight:800;font-size:17px;display:flex;gap:6px;align-items:center}
   .nhud .btn{min-height:40px;font-size:16px;padding:4px 12px}
-  .ntype{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:4px 14px;display:flex;gap:10px;align-items:center;z-index:2;box-shadow:0 4px 0 var(--shadow)}
+  .ntype{background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:4px 14px;display:flex;gap:10px;align-items:center;z-index:2;box-shadow:0 4px 0 var(--shadow)}
   .ntype .lbl{font-weight:600;font-size:14px;color:var(--ink2)}
   .ntype .line{font-size:clamp(24px,3.4vw,34px);letter-spacing:1px}
+  @media (max-width:760px){.nbar{gap:5px;padding:6px 6px 0}.nhud{gap:5px}.nhud .pill{font-size:13px;padding:2px 8px;border-width:2px;gap:3px}.nhud .btn{min-height:32px;font-size:13px;padding:2px 8px}.ntype{padding:2px 10px;border-width:2px;box-shadow:none}.ntype .lbl{font-size:12px}.ntype .line{font-size:20px}}
   @keyframes mobhurt{0%,100%{transform:none}30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
   @keyframes flap{to{transform:scaleY(.6)}}
   @keyframes zap{from{opacity:1}to{opacity:0}}
@@ -89,10 +93,15 @@
         <rect id="ndark" x="-400" y="-400" width="${W*CELL+800}" height="${H*CELL+800}" fill="#0B1240" opacity="0" style="transition:opacity 2s"/>
         <g id="nsky" opacity="0" style="transition:opacity 2s"></g>
         <g id="nglow"></g><g id="nhome"></g><g id="nmobs"></g><g id="nfx"></g>
-      </svg>
-      <div class="nhud" id="nhud"></div>
-      <div class="ntype" id="ntype" hidden><span class="lbl">Type to zap:</span><div class="line" id="nline"></div></div>`);
+      </svg>`);
+    // the counter sits in its own strip above the world so it never covers the blocks
+    card.insertAdjacentHTML('afterbegin', `<div class="nbar"><div class="nhud" id="nhud"></div>
+      <div class="ntype" id="ntype" hidden><span class="lbl">Type to zap:</span><div class="line" id="nline"></div></div></div>`);
+    card.classList.add('hasbar');
     const $n = id => document.getElementById(id);
+    // keep the night layer exactly over the world picture
+    const fitLayer = () => { const n = $n('nsvg'); if(!n || !wsvg.isConnected) return; const c = card.getBoundingClientRect(), w = wsvg.getBoundingClientRect(); n.style.top = (w.top - c.top - card.clientTop)+'px'; n.style.height = w.height+'px'; };
+    fitLayer(); try{ new ResizeObserver(fitLayer).observe(wsvg); }catch(e){ window.addEventListener('resize', fitLayer); }
     // stars and moon
     let sky = `<circle cx="${W*CELL-40}" cy="34" r="16" fill="#FFF6C9"/><circle cx="${W*CELL-33}" cy="29" r="14" fill="#0B1240" opacity=".9"/>`;
     for(let i=0;i<26;i++) sky += `<circle cx="${(i*97)%(W*CELL)}" cy="${(i*53)%(H*CELL*0.45)}" r="${i%3?1:1.6}" fill="#fff" opacity="${.5+(i%4)*.12}"/>`;
