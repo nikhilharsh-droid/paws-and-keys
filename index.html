@@ -160,6 +160,10 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 @keyframes pulse{50%{box-shadow:0 0 0 4px #fff,0 0 0 12px var(--fc,var(--sun))}}
 .key.hit{background:#C8F7D7} .key.miss{background:#FFD0DE}
 .key.dim{opacity:.35}
+.key.shift{flex:1.7;max-width:96px;font-size:clamp(15px,2.2vh,20px)}
+.key.shift.held{background:var(--sun)}
+.kb.numrow{gap:4px;padding:8px 10px}.kb.numrow .r{gap:5px}.kb.numrow .key{height:clamp(28px,4.8vh,44px)}
+.dots.none{display:none}
 .hands{display:flex;gap:40px;justify-content:center}
 .hands svg{width:150px;height:auto}
 .hands .f{stroke:var(--line);stroke-width:3}
@@ -641,7 +645,15 @@ const STICKERS = [
 
 /* fingers: lp lr lm li | ri rm rr rp | th */
 const FINGER = {q:'lp',a:'lp',z:'lp',w:'lr',s:'lr',x:'lr',e:'lm',d:'lm',c:'lm',r:'li',f:'li',v:'li',t:'li',g:'li',b:'li',
-  y:'ri',h:'ri',n:'ri',u:'ri',j:'ri',m:'ri',i:'rm',k:'rm',',':'rm',o:'rr',l:'rr','.':'rr',p:'rp',';':'rp','/':'rp',' ':'th'};
+  y:'ri',h:'ri',n:'ri',u:'ri',j:'ri',m:'ri',i:'rm',k:'rm',',':'rm',o:'rr',l:'rr','.':'rr',p:'rp',';':'rp','/':'rp',"'":'rp',' ':'th',
+  '1':'lp','2':'lr','3':'lm','4':'li','5':'li','6':'ri','7':'ri','8':'rm','9':'rr','0':'rp'};
+// shifted marks and the key they live on
+const SHIFT_BASE = {'?':'/','!':'1','"':"'",':':';'};
+const baseKey = ch => ch==null ? ch : (SHIFT_BASE[ch] || ch.toLowerCase());
+const isShifted = ch => !!ch && (!!SHIFT_BASE[ch] || (ch!==ch.toLowerCase()));
+const fingerOf = ch => FINGER[baseKey(ch)];
+// Shift goes on the other hand from the key: left-hand keys use right Shift
+const shiftSide = ch => { const f = fingerOf(ch); return f && f[0]==='l' ? 'R' : 'L'; };
 const FINGER_NAME = {lp:'Left pinky',lr:'Left ring finger',lm:'Left middle finger',li:'Left pointer finger',ri:'Right pointer finger',rm:'Right middle finger',rr:'Right ring finger',rp:'Right pinky',th:'Thumb'};
 const FINGER_COL = {lp:'var(--f-pinky)',lr:'var(--f-ring)',lm:'var(--f-middle)',li:'var(--f-index)',ri:'var(--f-index)',rm:'var(--f-middle)',rr:'var(--f-ring)',rp:'var(--f-pinky)',th:'var(--f-thumb)'};
 const KB_ROWS = ['qwertyuiop','asdfghjkl;','zxcvbnm,./'];
@@ -654,7 +666,7 @@ const POSTURE = [
   {e:'👀',t:'Eyes on the screen',d:'Look at the screen, not at your hands.'}
 ];
 const TECH_TIPS = ['Eyes on the screen!','Fingers back home!','Soft, quick taps!','Sit up tall!','Use the right finger!','Wrists up, like a butterfly!','Thumbs on the space bar!'];
-const KEY_SAY = {';':'semicolon',',':'comma','.':'period','/':'slash',' ':'space'};
+const KEY_SAY = {';':'semicolon',',':'comma','.':'period','/':'slash',' ':'space',"'":'apostrophe','?':'question mark','!':'exclamation mark'};
 
 const LESSONS = [
   {stage:0,title:'Hands Home',keys:'',kind:'hands',tip:'Learn where your hands and fingers live on the keyboard.'},
@@ -679,9 +691,26 @@ const LESSONS = [
   {stage:3,title:'Animals',keys:'',set:'animals',tip:'Type the animal names.'},
   {stage:3,title:'Short Sentences',keys:'',set:'short',tip:'Little sentences. Remember the space between words.'},
   {stage:3,title:'Silly Sentences',keys:'',set:'silly',tip:'These ones are silly!'},
-  {stage:3,title:'Super Sentences',keys:'',set:'super',tip:'Longer sentences for super typers.'}
+  {stage:3,title:'Super Sentences',keys:'',set:'super',tip:'Longer sentences for super typers.'},
+  // more lessons after the letters: capitals, numbers, marks and stories. goal = [Gentle, Standard] words a minute
+  {stage:4,title:'Right Shift',keys:'F',label:'⇧ Aa',gen:'capsL',goal:[9,15],tip:'Big letters! Hold Shift with your right pinky, tap a left-hand letter, then let go.'},
+  {stage:4,title:'Left Shift',keys:'J',label:'Aa ⇧',gen:'capsR',goal:[9,15],tip:'For right-hand letters, hold Shift with your left pinky. Always use the Shift on the other side!'},
+  {stage:4,title:'Names',keys:'',set:'names',fill:1,label:'Mia',goal:[10,16],tip:'Names always start with a big letter.'},
+  {stage:4,title:'Big Sentences',keys:'',set:'caps',label:'Aa.',goal:[11,17],tip:'Sentences start with a big letter. I is always big!'},
+  {stage:5,title:'1 2 3 4 5',keys:'12345',gen:'digits',goal:[8,13],tip:'Your left fingers reach up to the number row, then hop back home.'},
+  {stage:5,title:'6 7 8 9 0',keys:'67890',gen:'digits',goal:[8,13],tip:'Now your right fingers reach up for the numbers.'},
+  {stage:5,title:'Number Sentences',keys:'',set:'nums',label:'1 2 3',goal:[10,16],tip:'Words and numbers together!'},
+  {stage:6,title:'Question Mark',keys:'?',set:'ask',goal:[11,17],tip:'Hold Shift with your left pinky, then tap the slash key with your right pinky. Now you can ask!'},
+  {stage:6,title:'Apostrophe',keys:"'",set:'apos',goal:[11,17],tip:"Your right pinky reaches one key to the right of ; for the apostrophe, like in I'm and it's."},
+  {stage:6,title:'Exclamation Mark',keys:'!',set:'wow',goal:[11,18],tip:'Hold Shift with your right pinky, then tap 1 with your left pinky. Wow!'},
+  {stage:6,title:'All the Marks',keys:'',set:'marks',label:"? ' !",goal:[12,19],tip:'Questions, shouts and short words, all mixed up.'},
+  {stage:7,title:'Tiny Stories',keys:'',story:3,acc:.95,label:'📖',goal:[13,21],tip:'A little story, one sentence at a time.'},
+  {stage:7,title:'Big Stories',keys:'',story:6,acc:.95,label:'📚',goal:[14,23],tip:'A longer story with six sentences. Steady fingers!'},
+  {stage:7,title:'Speed Check',keys:'',timed:60,acc:.95,label:'⏱️',goal:[15,25],tip:'Type a story for one minute. Steady wins!'}
 ];
-const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'}];
+// the letter lessons end here: games stay letters-only and unlimited games and the Keyboard Champ badge come from finishing these
+const CORE_LAST = 22;
+const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'}];
 function knownKeysFor(idx){
   let s=''; for(let i=0;i<=idx&&i<LESSONS.length;i++) s+=LESSONS[i].keys; return s;
 }
@@ -702,8 +731,33 @@ const SETS = {
   animals:['cat','dog','fish','bird','frog','duck','pig','cow','hen','fox','owl','bat','bee','ant','bear','deer','goat','lamb','mouse','horse','zebra','tiger','lion','panda','koala','snake','whale','shark','crab','seal','sheep','camel','llama','otter','puppy','kitten','bunny','turtle'],
   short:['i like my cat.','the sun is hot.','we can run fast.','my dog can jump.','i see a red bus.','the fish can swim.','a big bug sat.','we play all day.','i love pizza.','the sky is blue.','my hat is green.','we hug a lot.','i can read.','the bee is buzzy.','a cat naps.','i have a pet.'],
   silly:['the pig can fly a kite.','my cat has a tall hat.','a duck ate my socks.','the frog sang a song.','my dog wants a cookie.','a fox wore pink boots.','the moon ate a pie.','a bear rode a bike.','the cow went to the zoo.','my sock can dance.','an owl said moo.','the fish has a car.'],
+  names:['Sam','Mia','Leo','Ava','Kai','Ben','Zoe','Max','Ivy','Raj','Lily','Omar','Nora','Theo','Ruby','Hugo','Jade','Finn','Priya','Anil','Rosa','Yusuf','Ella','Kenji','Coco','Rex','Pip','Tess'],
+  caps:['I like my cat.','The sun is up.','We can jump high.','My dog is Max.','I see a big red bus.','Mia has a pet frog.','The moon is round.','Leo can ride a bike.','We love to read.','I am a good typer.','Zoe ate a green apple.','The fox ran home.','Kai and I play tag.','Ruby can sing.'],
+  nums:['I have 2 cats.','We saw 5 ducks.','10 frogs sat on a log.','I ate 6 grapes.','We need 7 eggs.','Count 1 2 3 4 5.','I read 20 pages.','The bus is number 9.','Add 3 and 4 to get 7.','Our team has 8 kids.','There are 12 eggs.','My kite flew 30 feet.','We got 4 gold stars.','Bus 56 goes to the zoo.'],
+  ask:['Can you swim?','Is it hot?','Who is there?','Do you like cake?','What is that?','Where is my hat?','Can a pig fly?','Is the cat asleep?','Why is the sky blue?','How old is the moon?','Do you want to play?','Is it time to go?'],
+  apos:["I'm happy.","It's sunny.","I can't stop.","Don't run.","We're here.","It's my turn.","That's my dog.","I'll be back.","You're fast.","Let's play.","Max's hat is red.","I've got it."],
+  wow:['Wow!','Yay! We won!','Look out!','I did it!','Go team!','That was fun!','Yum! Pizza!','Hooray!','Stop the bus!','You can do it!','We made it!','It snowed!'],
+  marks:["Can't we play?","Wow! It's a frog!","Is it Max's hat?","Yes! I'm ready.","Who's there?","Don't go! It's fun!","Can you count to 10?","Let's go! It's time.","Isn't it big?","I'm 1 of 3 kids!"],
   super:['the quick fox jumps over the lazy dog.','my friends and i like to play outside.','we went to the park and saw a big duck.','the little bunny hopped into the garden.','i can type fast with all my fingers.','a happy whale sang a song in the sea.','after lunch we read a book about space.','the dragon flew over the tall green hills.']
 };
+// stories: each is typed one sentence at a time
+const STORIES3 = [
+  ['Kip the cat sat on a mat.','A bug buzzed by his nose.','Kip sneezed and the bug flew away!'],
+  ['Mia found a shiny shell.','She held it up to her ear.','It sounded like the sea.'],
+  ['The robot liked to dance.','It spun around on one wheel.','Then it fell down and laughed.'],
+  ['Ben made a paper boat.','He set it on the pond.','A duck gave it a ride!'],
+  ['It was a windy day.','My kite went up so high.','It looked like a bird!'],
+  ['The frog had a red hat.','The hat fell in the pond.','Now a fish wears it!'],
+  ['Can a snail race?','Sid the snail thinks so.','He won, 3 days later!']
+];
+const STORIES6 = [
+  ['Zoe and her dog went to the park.','The dog saw a big red ball.','He ran and ran to get it.','The ball rolled into a pond.','Splash! The dog jumped in.','Now Zoe has a wet, happy dog.'],
+  ['Leo wanted to build a tall tower.','He stacked 10 blocks, one by one.','The tower got taller and taller.','Then his cat jumped on the table.','Crash! The blocks fell down.','Leo laughed and started again.'],
+  ['A little owl could not sleep.','It counted 1 star, then 2 stars.','Soon it had counted 50 stars.','The moon smiled down at the owl.','At last, the owl closed its eyes.','Good night, little owl!'],
+  ['Our class has a pet fish named Bubbles.','Bubbles is orange and very fast.','Every day we feed Bubbles at 9.','Once, Bubbles hid in a plant.','We looked and looked for him.',"He was there all along!"],
+  ['Do you know what a dragon eats?','This dragon eats pancakes!','He likes them with jam on top.','One day, the jam ran out.',"The dragon was so sad he cried.",'So I made him some more jam!'],
+  ['Ava had 3 seeds and a pot.','She gave them water every day.',"At first, nothing grew.","Then, one day, she saw a sprout!",'It grew into a giant sunflower.',"It's taller than Ava now!"]
+];
 const CHEERS = ['Great job!','You rock!','Keep going!','Super!','Wow!','Nice one!','Awesome!','Yay!'];
 
 const BADGES = [
@@ -712,7 +766,11 @@ const BADGES = [
   {id:'home',e:'🏠',name:'Home Row Hero',hint:'Finish all Home Row lessons'},
   {id:'top',e:'⛰️',name:'Top Row Star',hint:'Finish all Top Row lessons'},
   {id:'bottom',e:'🌊',name:'Bottom Row Boss',hint:'Finish all Bottom Row lessons'},
-  {id:'champ',e:'🏆',name:'Keyboard Champ',hint:'Finish every lesson'},
+  {id:'champ',e:'🏆',name:'Keyboard Champ',hint:'Finish every letter lesson'},
+  {id:'bigletters',e:'🔠',name:'Big Letter Boss',hint:'Finish all Big Letters lessons'},
+  {id:'numbers',e:'🔢',name:'Number Ninja',hint:'Finish all Number Row lessons'},
+  {id:'marks',e:'❓',name:'Mark Maker',hint:'Finish all Marks lessons'},
+  {id:'stories',e:'📖',name:'Story Typer',hint:'Finish the Speed Check'},
   {id:'stars25',e:'🌟',name:'Star Collector',hint:'Earn 25 stars'},
   {id:'keys500',e:'⌨️',name:'500 Keys',hint:'Type 500 keys'},
   {id:'keys5000',e:'🚀',name:'Super Typer',hint:'Type 5,000 keys'},
@@ -1521,13 +1579,16 @@ function speak(t){
   }catch(e){}
 }
 function say(t){ if(P && !P.settings.voice) return; speak(t); }
-const sayKey = ch => KEY_SAY[ch] || ch.toUpperCase();
+const sayKey = ch => KEY_SAY[ch] || (ch!==ch.toLowerCase() ? 'capital '+ch : ch.toUpperCase());
+let capsOn = false, tapShift = false;
+const SHIFTED = {'/':'?','1':'!',"'":'"',';':':'};
+const shiftedOf = k => SHIFTED[k] || k.toUpperCase();
 
 /* ---------- player helpers ---------- */
 const activePet = () => P.pets.find(x=>x.uid===P.activePet) || P.pets[0];
 const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);  // a lesson earns stars only once its speed goal is met
 // each lesson asks for a little more speed; Gentle suits a beginner, Standard an older kid. Set per kid in Grown-ups.
-function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
+function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(let i=0;i<LESSONS.length;i++) if(!lessonDone(i)) return i; return LESSONS.length-1; };
 const lessonUnlocked = i => i===0 || lessonDone(i) || (lessonDone(i-1) && !(practicing() && P.path.lesson===i-1));
@@ -1546,13 +1607,13 @@ function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
 function nextStep(){
   if(practicing()) return {kind:'game', game:GAME_ORDER[P.path.plays % GAME_ORDER.length]};
-  if(lessonDone(LESSONS.length-1)) return {kind:'free'};
-  return {kind:'lesson', idx:nextLesson()};
+  const n = nextLesson(); if(lessonDone(n)) return {kind:'free'};
+  return {kind:'lesson', idx:n};
 }
 const goStep = s => s.kind==='lesson' ? go('lesson', s.idx) : s.kind==='game' ? go(s.game) : go('home');
 function stepLabel(s){ return s.kind==='lesson' ? 'Next lesson: '+LESSONS[s.idx].title : s.kind==='game' ? 'Practice: '+GAME_NAME[s.game] : 'Home'; }
 function meterHTML(m){ return `<div class="meter" role="img" aria-label="Mastery ${m} percent"><i style="width:${m}%"></i><span>${m>=100?'Mastered!':'Mastery '+m+'%'}</span></div>`; }
-function keyChipsHTML(keys){ return keys.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[FINGER[k]]}">${esc(k)}</span>`).join(' '); }
+function keyChipsHTML(keys){ return keys.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' '); }
 // call when a game ends; acc is 0..1
 function practiceResult(acc){
   const was = practicing();
@@ -1574,7 +1635,7 @@ function gameActs(pr, again, againLabel, homeBtn){
 }
 function nextStepCard(){
   const s = nextStep(); if(s.kind==='free') return '';
-  if(s.kind==='lesson') return `<button class="card nextstep" data-act="step"><span class="ns-ic">${LESSONS[s.idx].kind==='hands'?'✋':'⌨️'}</span><span class="ns-tx"><small>Next step</small><b>Lesson: ${esc(LESSONS[s.idx].title)}</b>${P.path && P.path.m>=100 && P.path.lesson===s.idx-1 ? `<span>You mastered ${keyChipsHTML(focusKeysOf(P.path.lesson))}. Time to learn more!</span>` : (LESSONS[s.idx].kind==='hands' ? '<span>Learn where your fingers live on the keyboard.</span>' : LESSONS[s.idx].keys ? '<span>Learn new keys, then practice them in a game.</span>' : '<span>Type real words and sentences.</span>')}</span><span class="btn big grass ns-go">Go</span></button>`;
+  if(s.kind==='lesson') return `<button class="card nextstep" data-act="step"><span class="ns-ic">${LESSONS[s.idx].kind==='hands'?'✋':'⌨️'}</span><span class="ns-tx"><small>Next step</small><b>Lesson: ${esc(LESSONS[s.idx].title)}</b>${P.path && P.path.m>=100 && P.path.lesson===s.idx-1 ? `<span>You mastered ${keyChipsHTML(focusKeysOf(P.path.lesson))}. Time to learn more!</span>` : (LESSONS[s.idx].kind==='hands' ? '<span>Learn where your fingers live on the keyboard.</span>' : s.idx > CORE_LAST ? `<span>${esc(STAGES[LESSONS[s.idx].stage].name)}: level up your typing.</span>` : LESSONS[s.idx].keys ? '<span>Learn new keys, then practice them in a game.</span>' : '<span>Type real words and sentences.</span>')}</span><span class="btn big grass ns-go">Go</span></button>`;
   return `<button class="card nextstep game" data-act="step"><span class="ns-ic">🎮</span><span class="ns-tx"><small>Next step</small><b>Practice ${keyChipsHTML(focusKeys())} in ${GAME_NAME[s.game]}</b>${meterHTML(P.path.m)}</span><span class="btn big grass ns-go">Play</span></button>`;
 }
 function focusKeysOf(i){ return [...(LESSONS[i].keys||'').replace(/[^a-z]/g,'')]; }
@@ -1637,7 +1698,8 @@ function checkBadges(extra={}){
   const stageDone = st => LESSONS.every((l,i)=>l.stage!==st || lessonDone(i));
   const conds = {
     first: s.lessonsDone>=1, perfect: Object.values(P.lessons).some(l=>l.stars>=3),
-    home: stageDone(0), top: stageDone(1), bottom: stageDone(2), champ: LESSONS.every((l,i)=>lessonDone(i)),
+    home: stageDone(0), top: stageDone(1), bottom: stageDone(2), champ: LESSONS.every((l,i)=>i>CORE_LAST || lessonDone(i)),
+    bigletters: stageDone(4), numbers: stageDone(5), marks: stageDone(6), stories: lessonDone(LESSONS.length-1),
     stars25: totalStars()>=25, keys500: s.keys>=500, keys5000: s.keys>=5000, speed15: s.bestWpm>=15,
     sharp: !!extra.sharp, streak3: P.streak.count>=3, streak7: P.streak.count>=7,
     bubble: !!extra.bubble, racer: P.games.dash.wins>=1, digger: Object.keys(P.stickers).length>=10,
@@ -1717,7 +1779,12 @@ const ACT = {
 };
 document.addEventListener('click', e=>{
   const k = e.target.closest('[data-key]');
-  if(k && keyHandler && !MODAL){ keyHandler(k.dataset.key); return; }
+  if(k && keyHandler && !MODAL){
+    const dk = k.dataset.key;
+    if(dk==='⇧L' || dk==='⇧R'){ tapShift = !tapShift; $$('.key.shift').forEach(x=>x.classList.toggle('held', tapShift)); return; }
+    const raw = tapShift ? shiftedOf(dk) : dk; if(tapShift){ tapShift=false; $$('.key.shift').forEach(x=>x.classList.remove('held')); }
+    keyHandler(raw.toLowerCase(), raw); return;
+  }
   const b = e.target.closest('[data-act]'); if(!b || (MODAL && !MODAL.ov.contains(b))) return;
   const a = b.dataset.act; (SCR[a] || ACT[a])?.(b, e);
   if(keyHandler && !MODAL && document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -1730,7 +1797,8 @@ document.addEventListener('keydown', e=>{
   if(MODAL || !keyHandler) return;
   let k = e.key; if(k==='Spacebar') k=' ';
   if(!k || k.length!==1) return;
-  e.preventDefault(); keyHandler(k.toLowerCase());
+  try{ capsOn = !!(e.getModifierState && e.getModifierState('CapsLock')); }catch(_){}
+  e.preventDefault(); keyHandler(k.toLowerCase(), k);
 });
 
 function openSettings(){
@@ -1786,9 +1854,15 @@ function showCode(title, players){
 
 /* ---------- keyboard component ---------- */
 function keyboardHTML(known, hands=true, cls=''){
-  const kn = known ? new Set(known) : null;
-  const key = ch => `<button class="key${ch==='f'||ch==='j'?' bump':''}${kn && !kn.has(ch)?' dim':''}" data-key="${esc(ch)}" style="--fc:${FINGER_COL[FINGER[ch]]}" tabindex="-1">${esc(ch)}</button>`;
-  return `<div class="kb-area"><div class="finger-hint" id="fhint"></div><div class="kb ${cls}">${KB_ROWS.map((r,i)=>`<div class="r" style="padding-left:${i*22}px">${[...r].map(key).join('')}</div>`).join('')}
+  const kn = known ? new Set([...known].map(baseKey)) : null;
+  const all = known ? [...known] : [];
+  // number row, apostrophe and Shift keys show only once a player is learning them
+  const num = all.some(c=>/[0-9!]/.test(c)), shift = all.some(c=>c!==' ' && isShifted(c)), apos = all.some(c=>c==="'"||c==='"');
+  const rows = [...(num?['1234567890']:[]), KB_ROWS[0], KB_ROWS[1]+(apos?"'":''), KB_ROWS[2]];
+  const key = ch => `<button class="key${ch==='f'||ch==='j'?' bump':''}${kn && !kn.has(ch)?' dim':''}" data-key="${esc(ch)}" style="--fc:${FINGER_COL[fingerOf(ch)]}" tabindex="-1">${esc(ch)}</button>`;
+  const sk = d => `<button class="key shift" data-key="⇧${d}" style="--fc:${FINGER_COL[d==='L'?'lp':'rp']}" tabindex="-1">⇧</button>`;
+  const row = (r,i) => { const last = i===rows.length-1 && shift; return `<div class="r" style="padding-left:${last?0:i*22}px">${last?sk('L'):''}${[...r].map(key).join('')}${last?sk('R'):''}</div>`; };
+  return `<div class="kb-area"><div class="finger-hint" id="fhint"></div><div class="kb ${cls}${num?' numrow':''}">${rows.map(row).join('')}
     <div class="r"><button class="key wide" data-key=" " style="--fc:${FINGER_COL.th}" tabindex="-1">space</button></div>
     <div class="fdots" aria-hidden="true">${[...FINGER_ORDER,'th'].map(f=>`<i class="fdot" data-f="${f}" style="--fc:${FINGER_COL[f]}"></i>`).join('')}</div></div>
     ${hands?`<div class="hands" id="hands">${handsSVG(null)}</div>`:''}</div>`;
@@ -1811,30 +1885,32 @@ function layoutDots(){
 }
 window.addEventListener('resize', ()=>layoutDots());
 try{ document.fonts && document.fonts.ready.then(()=>layoutDots()); }catch(e){}
-function moveFinger(f, at, on=true){
-  $$('.fdot').forEach(d=>{ const mine = d.dataset.f===f; d.dataset.at = mine && at ? at : ''; d.classList.toggle('on', !!(mine && on)); });
+function moveFinger(f, at, on=true, f2=null, at2=null){
+  $$('.fdot').forEach(d=>{ const mine = d.dataset.f===f, two = f2 && d.dataset.f===f2; d.dataset.at = mine && at ? at : two ? at2 : ''; d.classList.toggle('on', !!((mine||two) && on)); });
   layoutDots();
 }
 function kbHighlight(ch){
   $$('.key.next').forEach(k=>k.classList.remove('next'));
   const h = $('#fhint'), hands = $('#hands');
   if(ch==null){ if(h) h.innerHTML=''; if(hands) hands.innerHTML=handsSVG(null); moveFinger(null); return; }
-  const k = $(`.key[data-key="${CSS.escape(ch)}"]`); if(k) k.classList.add('next');
-  const f = FINGER[ch];
-  if(h) h.innerHTML = f ? `<span class="sw" style="background:${FINGER_COL[f]}"></span>${FINGER_NAME[f]}${f!=='th' && HOME_KEY[f]!==ch ? ` <span class="reach">reaches from ${esc(HOME_KEY[f].toUpperCase())}</span>` : ''}` : '';
+  const b = baseKey(ch), sh = isShifted(ch);
+  const k = $(`.key[data-key="${CSS.escape(b)}"]`); if(k) k.classList.add('next');
+  const f = fingerOf(ch), side = sh ? shiftSide(ch) : null, sp = side==='L' ? 'lp' : 'rp';
+  if(sh){ const sk = $(`.key[data-key="⇧${side}"]`); if(sk) sk.classList.add('next'); }
+  if(h) h.innerHTML = f ? `<span class="sw" style="background:${FINGER_COL[f]}"></span>${FINGER_NAME[f]}${f!=='th' && HOME_KEY[f]!==b ? ` <span class="reach">reaches from ${esc(HOME_KEY[f].toUpperCase())}</span>` : ''}${sh ? ` <span class="reach">+ ${esc(FINGER_NAME[sp].toLowerCase())} holds Shift</span>` : ''}` : '';
   if(hands) hands.innerHTML = handsSVG(f);
-  moveFinger(f, ch===' '?null:ch);
+  moveFinger(f, ch===' '?null:b, true, sh ? sp : null, sh ? '⇧'+side : null);
 }
 function kbFlash(ch, ok){
-  const k = $(`.key[data-key="${CSS.escape(ch)}"]`); if(!k) return;
+  const k = $(`.key[data-key="${CSS.escape(baseKey(ch))}"]`); if(!k) return;
   k.classList.remove('hit','miss'); void k.offsetWidth; k.classList.add(ok?'hit':'miss'); setTimeout(()=>k.classList.remove('hit','miss'), 220);
 }
 
 /* ---------- typing engine ---------- */
 function recFinger(ch, ok){
-  if(!P) return; const f = FINGER[ch]; if(!f) return;
+  if(!P) return; const f = fingerOf(ch); if(!f) return;
   const x = P.fingers[f] || (P.fingers[f] = {ok:0,miss:0}); ok ? x.ok++ : x.miss++;
-  if(!ok && ch!==' ') P.keyMiss[ch] = (P.keyMiss[ch]||0)+1;
+  if(!ok && ch!==' '){ const b = baseKey(ch); P.keyMiss[b] = (P.keyMiss[b]||0)+1; }
 }
 const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x.ok/(x.ok+x.miss) : null; };
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
@@ -1842,15 +1918,17 @@ function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]
 const eyesUpUnlocked = () => LESSONS.every((l,i)=>l.stage!==0 || lessonDone(i));
 function sleeper(){ let alive = true; cleanups.push(()=>{ alive=false; }); return { alive:()=>alive, wait: ms => new Promise((res,rej)=>setTimeout(()=>alive?res():rej('stop'), ms)) }; }
 function waitKey(want, onWrong){
-  return new Promise(res=>{ keyHandler = ch => { if(ch===want){ keyHandler=null; kbFlash(ch,true); sfx('key'); res(); } else { kbFlash(ch,false); sfx('miss'); onWrong && onWrong(ch); } }; });
+  return new Promise(res=>{ keyHandler = (ch, raw) => { if(want!==want.toLowerCase() && raw!=null) ch = raw; if(ch===want){ keyHandler=null; kbFlash(ch,true); sfx('key'); res(); } else { kbFlash(ch,false); sfx('miss'); onWrong && onWrong(ch); } }; });
 }
 function makeTyper(el, text, cb){
   const T = {text, pos:0, errAt:new Set(), keys:0, firstOK:0, activeMs:0, last:0};
+  const caseful = text !== text.toLowerCase();
   el.innerHTML = [...text].map((ch,i)=>`<span class="c${ch===' '?' sp':''}">${ch===' '?' ':esc(ch)}</span>`).join('');
   const sp = el.children;
   const setCur = () => { if(sp[T.pos]) sp[T.pos].classList.add('cur'); kbHighlight(text[T.pos]); };
   setCur();
-  T.key = ch => {
+  T.key = (ch, raw) => {
+    if(caseful && raw!=null) ch = raw;
     const now = performance.now();
     if(T.last) T.activeMs += Math.min(now - T.last, 3000);
     T.last = now; T.keys++;
@@ -1883,9 +1961,34 @@ function lessonLines(idx){
   const punct = [...known].filter(c=>c===','||c==='.');
   const words = WORDS.filter(w=>[...w].every(c=>letters.includes(c)));
   const lines = [];
+  if(L.story) return [...rnd(L.story===3 ? STORIES3 : STORIES6)];
+  if(L.timed) return shuffle(STORIES6).flat();
+  if(L.gen==='capsL' || L.gen==='capsR'){
+    // capitals: letters typed by one hand, with Shift held by the other hand's pinky
+    const hand = L.gen==='capsL' ? 'l' : 'r';
+    const mine = [...'abcdefghijklmnopqrstuvwxyz'].filter(c=>FINGER[c][0]===hand);
+    const home = mine.filter(c=>HOME_KEY[FINGER[c]]===c || c==='g' || c==='h');
+    const cap = w => w[0].toUpperCase()+w.slice(1);
+    const capWords = WORDS.filter(w=>w.length>1 && mine.includes(w[0]));
+    lines.push(fillTo(len, ()=>{ const c=rnd(home); return c.toUpperCase()+c+c; }));
+    lines.push(fillTo(len, ()=>{ const c=rnd(mine); return c.toUpperCase()+c; }));
+    for(let k=2;k<n;k++) lines.push(fillTo(len, ()=>Math.random()<.7 ? cap(rnd(capWords)) : rnd(words)));
+    return lines;
+  }
+  if(L.gen==='digits'){
+    const nk = [...L.keys], cnt = ['cats','dogs','eggs','kids','pigs','frogs','cups','hats','bugs','stars'];
+    lines.push(fillTo(len, (()=>{ let i=0; return ()=>nk[(i++)%nk.length].repeat(3); })()));
+    lines.push(fillTo(len, ()=>{ const d=rnd(nk), h=HOME_KEY[FINGER[d]]; return h+d+h; }));
+    const digs = [...new Set(known.replace(/[^0-9]/g,''))];
+    for(let k=2;k<n;k++){
+      if(k===n-1) lines.push(fillTo(len, ()=>rnd(nk)+' '+rnd(cnt)));
+      else lines.push(fillTo(len, ()=>{ let w=''; const m=2+Math.floor(Math.random()*2); for(let i=0;i<m;i++) w += Math.random()<.6 ? rnd(nk) : rnd(digs); return w; }));
+    }
+    return lines;
+  }
   if(L.set){
     const pool = shuffle(SETS[L.set]);
-    if(L.set==='animals'){ let i=0; for(let k=0;k<n;k++) lines.push(fillTo(len, ()=>pool[(i++)%pool.length])); }
+    if(L.set==='animals' || L.fill){ let i=0; for(let k=0;k<n;k++) lines.push(fillTo(len, ()=>pool[(i++)%pool.length])); }
     else for(let k=0;k<n;k++) lines.push(pool[k % pool.length]);
     return lines;
   }
@@ -1901,8 +2004,8 @@ function lessonLines(idx){
   const nk = [...L.keys];
   const group = (pool, w) => { let s=''; const m = 2+Math.floor(Math.random()*2); for(let i=0;i<m;i++) s += Math.random()<w ? rnd(nk) : rnd(pool); return s; };
   lines.push(fillTo(len, (()=>{ let i=0; return ()=>nk[(i++)%nk.length].repeat(3); })()));
-  const reach = nk.filter(k=>HOME_KEY[FINGER[k]]!==k);
-  if(reach.length) lines.push(fillTo(len, ()=>{ const k=rnd(reach), h=HOME_KEY[FINGER[k]]; return h+k+h; }));
+  const reach = nk.filter(k=>HOME_KEY[fingerOf(k)]!==k);
+  if(reach.length) lines.push(fillTo(len, ()=>{ const k=rnd(reach), h=HOME_KEY[fingerOf(k)]; return h+k+h; }));
   else lines.push(fillTo(len, ()=>group(nk, 1)));
   const pool = [...new Set([...known])].filter(c=>c!==' ');
   const newWords = words.filter(w=>nk.some(c=>w.includes(c)));
@@ -2072,8 +2175,9 @@ SCREENS.map = () => {
     <div class="card island" style="background:${st.col}"><h2>${st.name}</h2><div class="nodes">${LESSONS.map((l,i)=>{ if(l.stage!==si) return '';
       const un = lessonUnlocked(i), s = (P.lessons[i]&&P.lessons[i].stars)||0;
       return `<button class="node ${!un?'locked':''} ${i===nl&&!lessonDone(i)?'next':''}" data-act="lesson" data-i="${i}" ${un?'':'aria-disabled="true"'}>
-        <span class="k">${un? (l.kind==='hands' ? '✋' : esc(l.keys? [...l.keys].join(' ') : (l.set? 'Aa' : 'abc'))) : ICON.lock.replace('<svg','<svg width="30" height="30"')}</span><span class="t">${esc(l.title)}</span>
+        <span class="k">${un? (l.kind==='hands' ? '✋' : esc(l.label || (l.keys? [...l.keys].join(' ') : (l.set? 'Aa' : 'abc')))) : ICON.lock.replace('<svg','<svg width="30" height="30"')}</span><span class="t">${esc(l.title)}</span>
         <span class="st">${[1,2,3].map(n=>n<=s?ICON.star:ICON.starOff).join('')}</span></button>`; }).join('')}</div></div>`).join('')}</div></div>`;
+  { const nx = $('.node.next'); if(nx && nl > 6) try{ nx.scrollIntoView({block:'center'}); }catch(e){} }  // show where the next lesson is on a long map
   SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); const msg = lessonDone(i-1) ? 'Master your new keys in a practice game to unlock this one!' : 'Finish the lesson before it to unlock this one!'; toast(msg); say(msg); return; } go('lesson', i); };
 };
 
@@ -2090,7 +2194,7 @@ SCREENS.lesson = idx => {
     <div class="prompt-wrap">
       <div class="card prompt"><div class="lbl">${esc(STAGES[L.stage].name)}: ${esc(L.title)}</div>
         <div class="intro" id="intro"></div>
-        <div class="line" id="line" hidden></div><div class="dots" id="ldots" hidden>${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
+        <div class="line" id="line" hidden></div><div class="dots${L.timed?' none':''}" id="ldots" hidden>${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
       <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">${esc(rnd(TECH_TIPS))}</div>${avatarSVG(P.avatar)}${petSVG(pet)}</div>
     </div>
     ${keyboardHTML(known)}
@@ -2102,34 +2206,49 @@ SCREENS.lesson = idx => {
     $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
     if(li>0) cheer(TECH_TIPS[(tipI++)%TECH_TIPS.length]);
     typer = makeTyper(lineEl, lines[li], {
-      onCorrect: T => { kb.classList.remove('peek'); run++; if(run && run%12===0) cheer(run%24===0 ? TECH_TIPS[(tipI++)%TECH_TIPS.length] : rnd(CHEERS)); },
+      onCorrect: T => { if(L.timed && !S.t0) S.t0 = Date.now(); kb.classList.remove('peek'); run++; if(run && run%12===0) cheer(run%24===0 ? TECH_TIPS[(tipI++)%TECH_TIPS.length] : rnd(CHEERS)); },
       onWrong: (T, exp, ch) => {
-        run=0; S.miss[exp] = (S.miss[exp]||0)+1; kb.classList.add('peek');
-        const fe = FINGER[exp], fc = FINGER[ch];
-        const m = exp===' ' ? 'Thumb on the space bar!' : (fc && fe && fc!==fe) ? `${sayKey(exp)} uses your ${FINGER_NAME[fe].toLowerCase()}!` : `Find the ${sayKey(exp)} key!`;
+        if(L.timed && !S.t0) S.t0 = Date.now(); run=0; S.miss[exp] = (S.miss[exp]||0)+1; kb.classList.add('peek');
+        const fe = fingerOf(exp), fc = fingerOf(ch);
+        const m = capsOn && /[a-z]/i.test(exp) ? 'Caps Lock is on! Turn it off and use Shift for big letters.' : exp===' ' ? 'Thumb on the space bar!' :
+          baseKey(ch)===baseKey(exp) && isShifted(exp) ? `Hold Shift with your ${shiftSide(exp)==='L'?'left':'right'} pinky for ${sayKey(exp)}!` :
+          baseKey(ch)===baseKey(exp) && isShifted(ch) ? 'No Shift for this one!' : (fc && fe && fc!==fe) ? `${sayKey(exp)} uses your ${FINGER_NAME[fe].toLowerCase()}!` : `Find the ${sayKey(exp)} key!`;
         talk.textContent = m; if(T.errAt.size<=3) say(m);
       },
       onDone: T => {
         S.keys+=T.keys; S.firstOK+=T.firstOK; S.chars+=T.text.length; S.ms+=T.activeMs;
         li++; sfx('line'); $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
-        if(li < lines.length){ cheer(rnd(CHEERS)); keyHandler=null; setTimeout(()=>{ if(currentScreen==='lesson'){ startLine(); keyHandler = k=>typer.key(k); } }, 350); }
-        else finish();
+        if(li < lines.length){ cheer(rnd(CHEERS)); keyHandler=null; setTimeout(()=>{ if(currentScreen==='lesson'){ startLine(); keyHandler = (k,r)=>typer.key(k,r); } }, 350); }
+        else { clearInterval(clock); finish(); }
       }
     });
   };
+  let clock = 0;
+  const lbl = $('.prompt .lbl');
+  const tick = () => {
+    if(!L.timed || currentScreen!=='lesson' || !S.t0) return;
+    const left = Math.max(0, L.timed - Math.floor((Date.now()-S.t0)/1000));
+    lbl.textContent = `${STAGES[L.stage].name}: ${L.title} · ⏱️ ${left}s`;
+    if(left<=0 && typer && keyHandler){
+      clearInterval(clock); S.timeUp = true;
+      S.keys+=typer.keys; S.firstOK+=typer.firstOK; S.chars+=typer.pos; S.ms+=typer.activeMs; kbHighlight(null); finish();
+    }
+  };
+  if(L.timed){ clock = setInterval(tick, 250); cleanups.push(()=>clearInterval(clock)); }
   const begin = () => {
     keyHandler = null; intro.hidden = true; lineEl.hidden = false; $('#ldots').hidden = false;
+    if(L.timed) lbl.textContent = `${STAGES[L.stage].name}: ${L.title} · ⏱️ ${L.timed}s`;
     kb.classList.toggle('eyesup', eyes);
     if(eyes) say('Eyes up! Keep your eyes on the screen.');
-    startLine(); keyHandler = k=>typer.key(k);
+    startLine(); keyHandler = (k,r)=>typer.key(k,r);
   };
   const finish = () => {
     keyHandler = null;
     const acc = S.chars ? S.firstOK/S.chars : 1;
-    const mins = Math.max(S.ms, 1500)/60000, wpm = Math.round((S.chars/5)/mins);
+    const mins = (L.timed && S.timeUp ? L.timed*1000 : Math.max(S.ms, 1500))/60000, wpm = Math.round((S.chars/5)/mins);
     const stars = acc>=.97 ? 3 : acc>=.9 ? 2 : 1;
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
-    const target = lessonTarget(idx), fast = wpm >= target;
+    const target = lessonTarget(idx), needAcc = L.acc || 0, accOK = acc >= needAcc, fast = wpm >= target && accOK;
     const passedBefore = lessonDone(idx), passed = passedBefore || fast;
     const firstTime = !passedBefore && fast;
     const oldBest = speedBest(P), oldGoal = speedGoal(P);
@@ -2140,7 +2259,7 @@ SCREENS.lesson = idx => {
     // replaying a lesson without doing better pays very little, so coins come from learning new keys
     const coins = firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
     if(firstTime) grantRounds();
-    if(L.keys && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
+    if(L.keys && idx<=CORE_LAST && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
     if((eyes && passed) || prev.eyes) P.lessons[idx].eyes = 1;
     const blk = rewardBlocks(firstTime ? 4 : improved ? 2 : 0);
@@ -2152,11 +2271,11 @@ SCREENS.lesson = idx => {
     const badges = checkBadges({sharp: S.firstOK===S.chars});
     if(!passed){
       sfx('pet');
-      say(`So close! You typed ${wpm} words a minute. Try again to reach ${target}.`);
+      say(wpm < target ? `So close! You typed ${wpm} words a minute. Try again to reach ${target}.` : `So close! You got ${Math.round(acc*100)} percent right. Try again to get ${Math.round(needAcc*100)} percent.`);
       openModal(`<h2>So close!</h2>
         <div class="speedmeter" role="img" aria-label="${wpm} of ${target} words a minute"><i style="width:${Math.min(100,Math.round(wpm/target*100))}%"></i><span>${wpm} of ${target} words a minute</span></div>
         <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coin</span></div></div>
-        <p>Reach <b>${target} words a minute</b> to finish this lesson. Keep your fingers on home and let them flow!</p>
+        <p>${wpm < target ? `Reach <b>${target} words a minute</b>${needAcc ? ` with <b>${Math.round(needAcc*100)}% right</b>` : ''} to finish this lesson. Keep your fingers on home and let them flow!` : `Fast enough! Now get <b>${Math.round(needAcc*100)}% right</b> to finish. Slow down a little and aim for right on the first try.`}</p>
         ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), again:()=>go('lesson', idx) });
       setTimeout(()=>badgeToasts(badges), 900);
       return;
@@ -2171,7 +2290,7 @@ SCREENS.lesson = idx => {
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
       ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
       ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
-      ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[FINGER[k]]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
+      ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
       ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[idx+1].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
@@ -2189,10 +2308,10 @@ SCREENS.lesson = idx => {
   const eyesBtn = () => eyesUpUnlocked() ? `<button class="btn small ${eyes?'grape':''}" data-act="eyes">🙈 Eyes Up mode: ${eyes?'On':'Off'}</button>` : '';
   SCR.eyes = b => { eyes = !eyes; b.outerHTML = eyesBtn(); sfx('key'); if(eyes) say('Eyes Up mode hides the letters. Try not to peek at your hands. Bonus coins!'); };
   SCR.lstart = () => begin();
-  const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[FINGER[k]]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
+  const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[fingerOf(k)]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   const setIntro = (msg, extra='') => { intro.innerHTML = `${nk.length?`<div class="chips">${keyChips}</div>`:''}<p class="istep">${msg}</p>${extra}`; };
   if(!nk.length){
-    setIntro(esc(L.tip), `<div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
+    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
     say(L.tip + ' Press the space bar to start.');
     waitKey(' ').then(()=>{ if(T0.alive()) begin(); });
     return;
@@ -2200,10 +2319,16 @@ SCREENS.lesson = idx => {
   (async () => {
     try{
       for(const k of nk){
-        const f = FINGER[k], home = HOME_KEY[f], fname = FINGER_NAME[f].toLowerCase();
+        const f = fingerOf(k), home = HOME_KEY[f], fname = FINGER_NAME[f].toLowerCase(), b = baseKey(k), disp = k===k.toLowerCase() ? k.toUpperCase() : k;
         $$('.kchip').forEach(c=>c.classList.toggle('on', c.dataset.k===k));
         const hands = $('#hands'); if(hands) hands.innerHTML = handsSVG(f);
-        if(home===k){
+        if(isShifted(k)){
+          const side = shiftSide(k), sp = side==='L' ? 'lp' : 'rp', spn = FINGER_NAME[sp].toLowerCase();
+          setIntro(`Hold <b>Shift</b> with your <b>${esc(spn)}</b>, tap <b>${esc(b.toUpperCase())}</b> with your <b>${esc(fname)}</b>, then let go. That makes ${/[A-Z]/.test(disp) ? `a big <b>${esc(disp)}</b>` : `${/^[aeiou]/.test(KEY_SAY[k]||'') ? 'an' : 'a'} <b>${esc(KEY_SAY[k]||disp)}</b>`}.`);
+          say('Hold Shift with your '+spn+', tap '+sayKey(b)+' with your '+fname+', then let go.');
+          await T0.wait(900);
+          for(let n=0;n<2;n++){ moveFinger(f, b, true, sp, '⇧'+side); await T0.wait(900); moveFinger(f, null, true); await T0.wait(700); }
+        } else if(home===k){
           setIntro(`<b>${esc(k.toUpperCase())}</b> is home for your <b>${esc(fname)}</b>. It rests there.`);
           say(sayKey(k)+' is home for your '+fname+'.');
           moveFinger(f, null, true); await T0.wait(1600);
@@ -2214,13 +2339,13 @@ SCREENS.lesson = idx => {
           for(let n=0;n<2;n++){ moveFinger(f, k, true); await T0.wait(800); moveFinger(f, null, true); await T0.wait(700); }
         }
         kbHighlight(k);
-        setIntro(`Your turn! Press <b>${esc(k.toUpperCase())}</b> with your <b>${esc(fname)}</b>.`);
+        setIntro(isShifted(k) ? `Your turn! Hold Shift and press <b>${esc(b.toUpperCase())}</b>.` : `Your turn! Press <b>${esc(disp)}</b> with your <b>${esc(fname)}</b>.`);
         say('Your turn! Press '+sayKey(k)+'.');
-        await waitKey(k, ch => { cheer(FINGER[ch]===f ? `Find ${sayKey(k)}!` : `Use your ${fname}!`); });
+        await waitKey(k, ch => { cheer(isShifted(k) && baseKey(ch)===b ? 'Hold Shift with your other pinky!' : fingerOf(ch)===f ? `Find ${sayKey(k)}!` : `Use your ${fname}!`); });
         cheer(rnd(CHEERS)); kbHighlight(null); await T0.wait(350);
       }
       $$('.kchip').forEach(c=>c.classList.remove('on'));
-      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
+      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
       say('Now type the lines. Fingers back home after every reach. Press the space bar to start.');
       await waitKey(' ');
       if(T0.alive()) begin();
@@ -2290,7 +2415,7 @@ SCREENS.handshome = idx => {
       const lineEl = $('#line'); lineEl.hidden = false;
       const S = {chars:0, ok:0};
       await new Promise(res=>{
-        const t = makeTyper(lineEl, 'asdf jkl; asdf jkl;', { onDone: T => { S.chars=T.text.length; S.ok=T.firstOK; res(); }, onWrong:(T,exp)=>{ talk.textContent = `${sayKey(exp)} uses your ${FINGER_NAME[FINGER[exp]].toLowerCase()}!`; } });
+        const t = makeTyper(lineEl, 'asdf jkl; asdf jkl;', { onDone: T => { S.chars=T.text.length; S.ok=T.firstOK; res(); }, onWrong:(T,exp)=>{ talk.textContent = `${sayKey(exp)} uses your ${FINGER_NAME[fingerOf(exp)].toLowerCase()}!`; } });
         keyHandler = k => t.key(k);
       });
       keyHandler = null;
@@ -2320,7 +2445,7 @@ SCREENS.handshome = idx => {
 // drills and quizzes pay full coins twice a day, then 1 coin, so coins come from new lessons
 function gymPay(full){ const t = dayStr(); if(P.pay.day!==t){ P.pay.day=t; P.pay.n=0; } P.pay.n++; return P.pay.n<=2 ? full : 1; }
 function knownNow(){ const last = LESSONS.length-1; if(lessonDone(last)) return knownKeysFor(last); const n = nextLesson(); return n>0 ? knownKeysFor(n-1) : ''; }
-function fingerKeys(f, known){ return Object.keys(FINGER).filter(k=>FINGER[k]===f && known.includes(k)); }
+function fingerKeys(f, known){ return Object.keys(FINGER).filter(k=>fingerOf(k)===f && known.includes(k)); }
 SCREENS.gym = () => {
   currentScreen='gym';
   const known = knownNow(), tf = trickyFinger(), tk = trickyKeys();
@@ -2332,7 +2457,7 @@ SCREENS.gym = () => {
       <small>${ok ? (a==null ? 'keys: '+esc(keys.join(' ')) : Math.round(a*100)+'% right') : 'learn it in lessons'}</small>${f===tf?'<em>Practice me!</em>':''}</button>`;
   };
   app.innerHTML = topbar() + `<div class="main wrap"><div class="gym">
-    <div class="card gcoach"><div class="hands big">${handsSVG(tf, {color:!tf})}</div><div><h2>Finger Gym</h2><p>${coach}</p>${tk.length?`<p>Tricky keys: ${tk.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[FINGER[k]]}">${esc(k)}</span>`).join(' ')}</p>`:''}</div></div>
+    <div class="card gcoach"><div class="hands big">${handsSVG(tf, {color:!tf})}</div><div><h2>Finger Gym</h2><p>${coach}</p>${tk.length?`<p>Tricky keys: ${tk.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p>`:''}</div></div>
     <div class="gcards">
       <button class="tile quizt" data-act="quiz"><h3>Which finger?</h3><p>Tap the finger that presses each key.${P.tech.quizBest?` Best: ${P.tech.quizBest} of 10`:''}</p><span class="art" style="font-size:56px;display:grid;place-items:center">🧠</span></button>
       <button class="tile hht" data-act="hh"><h3>Hands Home</h3><p>Practice where your hands and fingers rest.</p><span class="art" style="font-size:56px;display:grid;place-items:center">🖐️</span></button>
@@ -2372,7 +2497,7 @@ SCREENS.drill = f => {
       S.chars += T.text.length; S.ok += T.firstOK; li++; sfx('line');
       if(li < lines.length){ keyHandler=null; setTimeout(()=>{ if(currentScreen==='drill'){ startLine(); keyHandler=k=>typer.key(k); } }, 300); }
       else done();
-    }, onWrong:(T,exp)=>{ $('#talk').textContent = `${sayKey(exp)} uses your ${FINGER_NAME[FINGER[exp]].toLowerCase()}!`; } });
+    }, onWrong:(T,exp)=>{ $('#talk').textContent = `${sayKey(exp)} uses your ${FINGER_NAME[fingerOf(exp)].toLowerCase()}!`; } });
   };
   const done = () => {
     keyHandler = null;
@@ -2403,7 +2528,7 @@ SCREENS.quiz = () => {
   const ask = () => {
     locked = false; const k = Q[qi];
     $('#qn').textContent = `Question ${qi+1} of 10 · ${score} right`;
-    const chip = $('#qk'); chip.textContent = k===' ' ? 'space' : k; chip.style.setProperty('--fc', FINGER_COL[FINGER[k]]); chip.classList.toggle('wide', k===' ');
+    const chip = $('#qk'); chip.textContent = k===' ' ? 'space' : k; chip.style.setProperty('--fc', FINGER_COL[fingerOf(k)]); chip.classList.toggle('wide', k===' ');
     $('#qmsg').innerHTML = 'Which finger presses this key? <b>Tap the finger!</b>';
     $('#qhands').innerHTML = handsSVG(null, {pick:true});
     $$('.key.next').forEach(x=>x.classList.remove('next')); const ke = $(`.key[data-key="${CSS.escape(k)}"]`); if(ke) ke.classList.add('next');
@@ -2411,7 +2536,7 @@ SCREENS.quiz = () => {
   };
   SCR.qpick = async b => {
     if(locked) return; locked = true;
-    const k = Q[qi], right = FINGER[k], pick = b.dataset.f;
+    const k = Q[qi], right = fingerOf(k), pick = b.dataset.f;
     const fname = right==='th' ? 'thumb' : FINGER_NAME[right].toLowerCase();
     $('#qhands').innerHTML = handsSVG(right, {});
     if(pick===right){ score++; sfx('coin'); $('#qmsg').innerHTML = `Yes! Your <b>${esc(fname)}</b>.`; say('Yes! Your '+fname+'.'); }
@@ -2453,7 +2578,7 @@ function playBubble(sp){
   const spawn = () => {
     const W = area.clientWidth, H = area.clientHeight;
     let ch = rnd(letters); if(bubs.some(b=>b.ch===ch) && letters.length>3) ch = rnd(letters);
-    const el = document.createElement('div'); el.className='bub'; el.textContent=ch; el.style.setProperty('--bc', FINGER_COL[FINGER[ch]]);
+    const el = document.createElement('div'); el.className='bub'; el.textContent=ch; el.style.setProperty('--bc', FINGER_COL[fingerOf(ch)]);
     const b = {ch, el, x: 20 + Math.random()*Math.max(10, W-130), y: H+10, ph: Math.random()*6, v: sp.v*(.85+Math.random()*.3), dead:false};
     el.style.transform = `translate(${b.x}px,${b.y}px)`; area.appendChild(el); bubs.push(b); spawned++;
   };
@@ -2723,7 +2848,7 @@ SCREENS.grown = () => {
   app.innerHTML = `<div class="topbar wrap"><button class="btn" data-act="gback">${ICON.back.replace('<svg','<svg width="26" height="26"')} Back</button><h2 style="font-size:30px">Grown-ups</h2></div>
   <div class="main wrap"><div class="grown">
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
-      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[LESSONS.length-1]&&p.lessons[LESSONS.length-1].stars ? 'unlimited' : (p.gate?p.gate.free:0)}</td>
+      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? 'unlimited' : (p.gate?p.gate.free:0)}</td>
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p></div>
@@ -2824,7 +2949,7 @@ function checkEvolution(){
 
 /* ---------- play rounds: games are earned by doing lessons ---------- */
 const GATED_GAMES = ['bubble','dash','dig','catch','battle'];
-const allLessonsDone = () => lessonDone(LESSONS.length-1);
+const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 const gameAllowed = () => allLessonsDone() || practicing() || (P.gate && P.gate.free > 0);
 const ROUNDS_PER_LESSON = 3;
 function grantRounds(){ P.gate.free = Math.min(9, (P.gate.free||0) + ROUNDS_PER_LESSON); }
