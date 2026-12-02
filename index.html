@@ -515,7 +515,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bpanel{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;background:linear-gradient(#FFFFFF,#F3F7FF)}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--display);font-size:21px}
 .bcount{background:var(--ink);color:#fff;border-radius:999px;font-size:15px;font-weight:800;padding:2px 12px;min-width:34px;text-align:center}
-.btabs{display:flex;gap:6px;flex-wrap:wrap;background:#E7EEFB;border-radius:16px;padding:5px}
+.btabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#E7EEFB;border-radius:16px;padding:5px}
 .btabs .tab{flex:1;min-height:40px;border:0;border-radius:12px;background:transparent;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink2);padding:4px 8px;cursor:pointer;box-shadow:none;white-space:nowrap}
 .btabs .tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(34,48,90,.18)}
 .btabs .tab.bera.on{background:var(--berry);color:#fff}
@@ -532,6 +532,27 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bpick.locked small{font-size:11px;color:var(--ink2)}
 .bi{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .bi svg{width:100%;height:100%;overflow:visible}
+.bpal.crafting{grid-template-columns:1fr;gap:12px}
+.recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:3px solid var(--line);border-radius:16px;background:linear-gradient(#FFFFFF,#EEF3FC);padding:8px 10px;box-shadow:0 4px 0 rgba(34,48,90,.15)}
+.rrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.ring{display:flex;flex-direction:column;align-items:center;min-width:54px;gap:2px}
+.ring small{font-size:11px;font-weight:700;line-height:1.1;text-align:center}
+.ring.miss svg{filter:grayscale(.85);opacity:.4}
+.ring.miss small{color:var(--berry)}
+.rplus,.rarrow{font-family:var(--display);font-weight:800;font-size:20px;color:var(--ink2)}
+.rout{background:#FFF6CF;border-radius:12px;padding:3px 6px}
+.rmake{min-height:44px;font-size:17px;margin-left:auto}
+.rmake[aria-disabled="true"]{opacity:.5;box-shadow:none}
+.recipe.cant{background:#F7F9FD}
+.recipe.locked{background:repeating-linear-gradient(-45deg,#EEF1F8 0 8px,#E3E8F3 8px 16px);border-style:dashed;box-shadow:none}
+.recipe.locked .rrow svg{filter:grayscale(1);opacity:.35}
+.rlock{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink2)}
+.rlock svg{width:18px;height:18px}
+.recipe.made{animation:rmade .55s ease}
+@keyframes rmade{40%{transform:scale(1.04);background:#FFF1A6}}
+.btabs .tab.newdot{position:relative}
+.btabs .tab.newdot::after{content:'';position:absolute;top:5px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--berry);border:2px solid #fff}
+@media (prefers-reduced-motion: reduce){.recipe.made{animation:none}}
 .bn{position:absolute;top:-9px;right:-7px;background:var(--ink);color:#fff;border:2px solid #fff;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px;min-width:24px;line-height:18px}
 .bpick.on .bn{background:var(--sun-d)}
 .bpanel .note{font-size:13px;color:var(--ink2);margin:0}
@@ -1192,12 +1213,27 @@ function formOverlay(stage, u){
 const BLOCKS = [
   {id:'g',name:'Grassy',c:'#A9773F',tier:1},{id:'d',name:'Mud',c:'#A8743F',tier:1},{id:'s',name:'Pebble',c:'#AEB8CC',tier:1},
   {id:'w',name:'Plank',c:'#E0A866',tier:1},{id:'l',name:'Leafy',c:'#4CC46A',tier:1},{id:'a',name:'Sand',c:'#F4D58A',tier:1},
+  {id:'o',name:'Log',c:'#A06E40',tier:1},
   {id:'h',name:'Splash',c:'#5BB8FF',tier:2},{id:'c',name:'Cloud',c:'#FFFFFF',tier:2},{id:'b',name:'Brick',c:'#EE7A6A',tier:2},
   {id:'i',name:'Glass',c:'#DDF3FF',tier:2},{id:'f',name:'Flower',c:'#FF8FB1',tier:2},{id:'n',name:'Snow',c:'#F4FAFF',tier:2},
-  {id:'p',name:'Candy',c:'#FFB3D6',tier:3},{id:'t',name:'Lantern',c:'#FFD43B',tier:3},
-  {id:'x',name:'Star',c:'#FFC83D',tier:4},{id:'y',name:'Crystal',c:'#B197FC',tier:4}
+  {id:'k',name:'Clay',c:'#E2834A',tier:2},
+  {id:'p',name:'Candy',c:'#FFB3D6',tier:3},{id:'t',name:'Lantern',c:'#FFD43B',tier:3},{id:'u',name:'Coral',c:'#FF8A78',tier:3},
+  {id:'x',name:'Star',c:'#FFC83D',tier:4},{id:'y',name:'Crystal',c:'#B197FC',tier:4},{id:'z',name:'Moon Rock',c:'#C7CCDD',tier:4},
+  // made only at the crafting bench (never handed out as rewards)
+  {id:'m',name:'Mossy',c:'#98A3BC',tier:1,craft:1},{id:'e',name:'Hay',c:'#F2C24E',tier:1,craft:1},
+  {id:'q',name:'Pumpkin',c:'#FF9A3C',tier:2,craft:1},{id:'j',name:'Jelly',c:'#6FDC96',tier:3,craft:1},
+  {id:'v',name:'Lava',c:'#FF7A1F',tier:3,craft:1},{id:'M',name:'Ice Cream',c:'#FFF0D6',tier:3,craft:1},
+  {id:'G',name:'Gold',c:'#F7C531',tier:4,craft:1},{id:'r',name:'Rainbow',c:'#FFFFFF',tier:4,craft:1}
 ];
 const blockById = id => BLOCKS.find(b=>b.id===id);
+// crafting bench: one of each block in `in` makes `n` of `out`. A recipe opens with the hardest block it uses.
+const RECIPES = [
+  {in:['o'], out:'w', n:3}, {in:['s','l'], out:'m', n:2}, {in:['l','a'], out:'e', n:2},
+  {in:['d','a'], out:'b', n:2}, {in:['d','l','f'], out:'q', n:2}, {in:['a','t'], out:'i', n:3},
+  {in:['p','h'], out:'j', n:2}, {in:['b','t'], out:'v', n:2}, {in:['p','n'], out:'M', n:2},
+  {in:['x','a','s'], out:'G', n:3}, {in:['x','y','c'], out:'r', n:3}
+];
+RECIPES.forEach(r=>{ r.tier = Math.max(blockById(r.out).tier, ...r.in.map(id=>blockById(id).tier)); });
 /* ---- Block Builder art: chunky toy blocks that join up with their neighbours ----
    Each cell is drawn in passes across the whole world (glow, shadow, outline, fill, detail, sprites),
    so same-kind blocks next to each other melt into one shape with a single outline. Original art. */
@@ -1218,10 +1254,22 @@ const BLOOK = {
   p:{fill:'#FF9ECB', hi:'#FFCDE4', lo:'#E06BA3'},
   t:{fill:'#7A5A3A', hi:'#A47B52', lo:'#57402A', glow:1},
   x:{fill:'#FFC53D', hi:'#FFE38A', lo:'#DB950F'},
-  y:{fill:'#A88BFA', hi:'#D3C4FF', lo:'#7A5BDF'}
+  y:{fill:'#A88BFA', hi:'#D3C4FF', lo:'#7A5BDF'},
+  o:{fill:'#A06E40', hi:'#C99460', lo:'#714A28'},
+  k:{fill:'#E2834A', hi:'#F6AE7C', lo:'#B45A27'},
+  u:{fill:'#FF8A78', hi:'#FFB8AA', lo:'#D85E4E'},
+  z:{fill:'#C7CCDD', hi:'#EEF1FA', lo:'#8E95AE'},
+  m:{fill:'#98A3BC', hi:'#A8E3A0', lo:'#727D97'},
+  e:{fill:'#F2C24E', hi:'#FFE08A', lo:'#C99524'},
+  q:{fill:'#FF9A3C', hi:'#FFC27A', lo:'#D96E14'},
+  j:{fill:'#6FDC96', hi:'#C9F7D9', lo:'#33AE68', op:.85},
+  v:{fill:'#FF7A1F', hi:'#FFD166', lo:'#C9400F', glow:1},
+  M:{fill:'#FFF0D6', hi:'#FFD0E2', lo:'#E5C79A'},
+  G:{fill:'#F7C531', hi:'#FFE98A', lo:'#C9921A'},
+  r:{fill:'#FFFFFF', hi:'#FFFFFF', lo:'#C9B8FF'}
 };
 // blocks that let grass, snow caps and light through from above
-const SEE_THROUGH = '.fci';
+const SEE_THROUGH = '.fcij';
 function rrPath(x, y, w, h, r){
   const [a,b,c,d] = r, f = n => +n.toFixed(2);
   return `M${f(x+a)},${f(y)}H${f(x+w-b)}${b?`A${b},${b} 0 0 1 ${f(x+w)},${f(y+b)}`:''}V${f(y+h-c)}${c?`A${c},${c} 0 0 1 ${f(x+w-c)},${f(y+h)}`:''}H${f(x+d)}${d?`A${d},${d} 0 0 1 ${f(x)},${f(y+h-d)}`:''}V${f(y+a)}${a?`A${a},${a} 0 0 1 ${f(x+a)},${f(y)}`:''}Z`;
@@ -1324,6 +1372,58 @@ function texture(id, X, Y, n, gx, gy){
     }
     case 'p': return t(`<g stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".9"><path d="M3.5,11 L11,3.5 M3.5,20 L20,3.5 M12,20.5 L20.5,12"/></g><ellipse cx="8" cy="7" rx="3" ry="1.6" fill="#fff" opacity=".55" transform="rotate(-35 8 7)"/>`);
     case 't': return t(`<rect x="4.6" y="4.2" width="14.8" height="15.6" rx="3.4" fill="#FFD35C" stroke="${BINK}" stroke-width="1.2"/><rect x="6.8" y="6.4" width="10.4" height="11.2" rx="2.4" fill="#FFF6CF"/><path d="M12,8 q3.2,3.6 0,7.6 q-3.2,-4 0,-7.6 z" fill="#FFB020"/><path d="M12,10.6 q1.4,1.8 0,3.6 q-1.4,-1.8 0,-3.6 z" fill="#FFF3B0"/><path d="M4.6,9.2h14.8 M4.6,14.8h14.8 M12,4.2v2.2 M12,17.6v2.2" stroke="#C98A1E" stroke-width=".9" opacity=".6"/>`);
+    case 'o': {
+      let s = [5,10,15,19].map((xx,k)=>`<path d="M${(xx+R(k)*1.5).toFixed(1)},${n.jU?0:5} q${(R(k+4)*2-1).toFixed(1)},7 0,${n.jU&&n.jD?24:n.jU||n.jD?19:15}" fill="none" stroke="#714A28" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>`).join('');
+      if(R(9) > .5) s += `<ellipse cx="${(8+R(10)*8).toFixed(1)}" cy="${(10+R(11)*5).toFixed(1)}" rx="2.1" ry="2.7" fill="#7B5230" stroke="#5A3A1F" stroke-width=".8"/>`;
+      return t(s);
+    }
+    case 'k': return t(`<path d="M${n.jL?0:2.5},9 H${n.jR?24:21.5} M${n.jL?0:2.5},15.5 H${n.jR?24:21.5}" stroke="#F6AE7C" stroke-width="1.6" opacity=".75"/>` + dot(6+R(1)*12, 12.3, .9, '#B45A27') + dot(5+R(2)*14, 18.5, .8, '#B45A27'));
+    case 'u': return t([[7,8],[15,7],[11,14],[18,15],[7,18]].map(([cx,cy],k)=>dot(cx+R(k)*2-1, cy+R(k+5)*2-1, 1.6, '#C84E3E', .85)).join('') + dot(13,10,1,'#FFD0C6') + dot(4.5,13,.8,'#FFD0C6'));
+    case 'z': {
+      const cr = (cx,cy,rr) => `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr}" fill="#A9AFC6"/><path d="M${(cx-rr*.8).toFixed(1)},${(cy-rr*.3).toFixed(1)} a${rr},${rr} 0 0 1 ${(rr*1.4).toFixed(1)},-${(rr*.4).toFixed(1)}" fill="none" stroke="#F4F6FC" stroke-width=".9"/>`;
+      return t(cr(8+R(1)*3, 9+R(2)*3, 3) + cr(16+R(3)*2, 15+R(4)*2, 2.3) + cr(7, 18, 1.4) + `<path d="M18.5,5 l.6,1.3 l1.3,.6 l-1.3,.6 l-.6,1.3 l-.6,-1.3 l-1.3,-.6 l1.3,-.6 z" fill="#fff"/>`);
+    }
+    case 'm': {
+      let s = `<path d="M5,12 q3,-2 6,0 M13,17 q3,-2 6,0" fill="none" stroke="#727D97" stroke-width="1.1" stroke-linecap="round"/>` + dot(15+R(1)*4, 9, 1, '#727D97');
+      s += [[4+R(2)*3,14],[17,20],[9+R(3)*4,19]].map(([cx,cy])=>`<ellipse cx="${cx.toFixed(1)}" cy="${cy}" rx="2.8" ry="1.8" fill="#5FBF5A"/>`).join('');
+      if(!n.jU){
+        const x0 = n.jL ? -.6 : .9, x1 = n.jR ? 24.6 : 23.1;
+        s += `<path d="${rrPath(x0, .9, x1-x0, 5, [n.r[0]?5.5:0, n.r[1]?5.5:0, 0, 0])}" fill="#5FBF5A"/>` +
+          [5,11,17].map(bx=>`<path d="M${(bx+R(bx)*2).toFixed(1)},5.5 q1,${(3+R(bx+1)*3).toFixed(1)} 2,0 z" fill="#5FBF5A"/>`).join('');
+      }
+      return t(s);
+    }
+    case 'e': {
+      let s = '';
+      for(let k=0;k<7;k++){ const xx = 3+R(k)*17, yy = 4+R(k+9)*14; s += `<path d="M${xx.toFixed(1)},${yy.toFixed(1)} l${(R(k+20)*4-2).toFixed(1)},4" stroke="#C99524" stroke-width="1" stroke-linecap="round"/>`; }
+      return t(s + `<path d="M${n.jL?0:2},12 H${n.jR?24:22}" stroke="#B8562E" stroke-width="2"/>`);
+    }
+    case 'q': {
+      const face = !n.jL && !n.jR && R(5) > .5;
+      let s = face ? `<path d="M7.6,11.2 l1.8,-2.6 l1.8,2.6z M12.8,11.2 l1.8,-2.6 l1.8,2.6z" fill="#7A3A0A"/><path d="M8,15 q4,3.6 8,0" stroke="#7A3A0A" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+                   : `<path d="M8.5,${n.jU?0:5} q-3,7 0,${n.jU||n.jD?17:15} M15.5,${n.jU?0:5} q3,7 0,${n.jU||n.jD?17:15}" stroke="#D96E14" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      if(!n.jU) s += `<path d="M12,3.5 q.6,-3 3,-4.2" stroke="#3E8E3A" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14,-.4 q4,-2.2 5.6,1 q-3.6,1.6 -5.6,-1z" fill="#5DCB6A" stroke="#2F8F49" stroke-width=".8"/>`;
+      return t(s);
+    }
+    case 'j': return t(dot(7+R(1)*3, 15+R(2)*3, 1.4, '#fff', .7) + dot(16+R(3)*3, 11+R(4)*4, 1, '#fff', .7) + dot(11, 19, .8, '#fff', .6) + `<path d="M5,7.5 q2,-2 5,-2" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/>`);
+    case 'v': return t(`<path d="M${(3+R(1)*3).toFixed(1)},${(9+R(2)*3).toFixed(1)} q3,-3 6,0 t6,0" fill="none" stroke="#FFD166" stroke-width="2.2" stroke-linecap="round"/><path d="M${(6+R(3)*4).toFixed(1)},${(16+R(4)*2).toFixed(1)} q3,-2.5 6,0" fill="none" stroke="#FFE59A" stroke-width="1.8" stroke-linecap="round"/>` + dot(17+R(5)*3, 18, 1.4, '#9C2F0A', .8) + dot(6, 6+R(6)*2, 1.1, '#9C2F0A', .7));
+    case 'M': {
+      const sp = ['#FF6B9A','#4DABF7','#69DB7C','#FFD43B','#B197FC'];
+      let s = '';
+      for(let k=0;k<5;k++){ const xx = 4+R(k)*15, yy = (n.jU?4:10)+R(k+7)*(n.jU?14:8), a = Math.round(R(k+14)*180); s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="3.2" height="1.3" rx=".65" fill="${sp[k]}" transform="rotate(${a} ${(xx+1.6).toFixed(1)} ${(yy+.65).toFixed(1)})"/>`; }
+      if(!n.jU){
+        const x0 = n.jL ? -.6 : .9, x1 = n.jR ? 24.6 : 23.1;
+        s = `<path d="${rrPath(x0, .9, x1-x0, 5.6, [n.r[0]?5.5:0, n.r[1]?5.5:0, 0, 0])}" fill="#FF9EC4"/>` +
+          [4,10,16].map((bx,k)=>`<path d="M${(bx+R(k+30)*2).toFixed(1)},6 q1.4,${(2.5+R(k+33)*3).toFixed(1)} 2.8,0 z" fill="#FF9EC4"/>`).join('') + s;
+      }
+      return t(s);
+    }
+    case 'G': return t(`<g stroke="#FFF7C9" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M5,13 L13,5 M9,19 L19,9"/></g>` + `<path d="M${(16+R(1)*3).toFixed(1)},4.5 l.7,1.5 l1.5,.7 l-1.5,.7 l-.7,1.5 l-.7,-1.5 l-1.5,-.7 l1.5,-.7 z" fill="#fff"/>`);
+    case 'r': {
+      const cols = ['#FF6B6B','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC'];
+      const x0 = n.jL ? 0 : 2.4, x1 = n.jR ? 24 : 21.6, y0 = n.jU ? 0 : 3.2, y1 = n.jD ? 24 : 20.8, h = (y1-y0)/6;
+      return t(cols.map((c,k)=>`<rect x="${x0}" y="${(y0+k*h).toFixed(2)}" width="${(x1-x0).toFixed(2)}" height="${(h+.3).toFixed(2)}" fill="${c}"/>`).join('') + `<path d="M6,7 q2,-2 5,-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/>`);
+    }
     case 'x': return t(STAR(12,12.6,7.2,'#FFF1A6',BINK) + dot(5.5,5.5,1.2,'#fff',.9) + `<path d="M19,17.5 l.8,1.6 l1.6,.8 l-1.6,.8 l-.8,1.6 l-.8,-1.6 l-1.6,-.8 l1.6,-.8 z" fill="#fff" opacity=".9"/>`);
     case 'y': return t(`<path d="M12,3.8 L18.6,10 L12,20.6 L5.4,10 Z" fill="#E6DCFF" stroke="${BINK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.4,10 H18.6 M12,3.8 L9.8,10 L12,20.6 L14.2,10 Z" fill="none" stroke="#9479EE" stroke-width=".9"/><path d="M8.5,8.4 l2,-2.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`);
   }
@@ -1512,6 +1612,7 @@ function fixPlayer(p){
   if(!Array.isArray(p.world.c)) p.world.c = [];
   p.world.c = p.world.c.filter(f=>Array.isArray(f) && f.length===3 && typeof f[0]==='number' && typeof f[1]==='number' && typeof f[2]==='string').slice(0,12);
   if(typeof p.world.placed!=='number') p.world.placed = 0;
+  if(typeof p.world.crafted!=='number') p.world.crafted = 0;
   if(!obj(p.gate) || typeof p.gate.free!=='number') p.gate = {free:0};
   if(!obj(p.pay)) p.pay = {day:'',n:0};
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
@@ -3082,7 +3183,7 @@ const TIER_WHY = ['', '', 'the Home Row', 'the Top Row', 'the Bottom Row'];
 const blocksFor = acc => 2 + (acc>=.9 ? 2 : acc>=.75 ? 1 : 0);
 function rewardBlocks(n){
   if(!n || n<=0) return '';
-  const t = blockTier(), pool = BLOCKS.filter(b=>b.tier<=t), next = BLOCKS.filter(b=>b.tier===t+1);
+  const t = blockTier(), pool = BLOCKS.filter(b=>!b.craft && b.tier<=t), next = BLOCKS.filter(b=>!b.craft && b.tier===t+1);
   const got = [];
   for(let i=0;i<n;i++){
     const b = (next.length && Math.random()<.06) ? rnd(next) : rnd(pool);
@@ -3369,19 +3470,29 @@ SCREENS.build = () => {
       ? (cells[c.i]!=='.' ? `<rect x="${X+1}" y="${Y+1}" width="22" height="22" rx="5" fill="#FF5D8F" fill-opacity=".25" stroke="#D93C6E" stroke-width="2" stroke-dasharray="4 3"/>` : '')
       : `<g opacity=".55">${drawBlocks([[c.x,c.y,tool]], (x,y)=> (x===c.x&&y===c.y) ? tool : '.')}</g><rect x="${X+.5}" y="${Y+.5}" width="23" height="23" rx="5.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   };
+  const craftList = () => RECIPES.map((r,i)=>{
+    const out = blockById(r.out), locked = r.tier > tier, can = !locked && r.in.every(id=>(P.blocks[id]||0) > 0);
+    const ing = r.in.map(id=>{ const has = (P.blocks[id]||0) > 0;
+      return `<span class="ring ${has?'':'miss'}">${blockIcon(id,36)}<small>${esc(blockById(id).name)}</small></span>`; }).join('<span class="rplus" aria-hidden="true">+</span>');
+    return `<div class="recipe ${locked?'locked':can?'':'cant'}"><div class="rrow">${ing}<span class="rarrow" aria-hidden="true">➜</span><span class="ring rout">${blockIcon(r.out,44)}<small>${r.n} ${esc(out.name)}</small></span></div>` +
+      (locked ? `<span class="rlock">${ICON.lock} Finish ${esc(TIER_WHY[r.tier])}</span>` : `<button class="btn ${can?'grass':''} rmake" data-act="craft" data-r="${i}"${can?'':' aria-disabled="true"'}>🔨 Make</button>`) + `</div>`;
+  }).join('');
   const palette = () => {
+    if(tab==='craft') return craftList();
     if(tab==='friends') return friendsList().map(f=>{ const on = P.world.c.some(c=>c[2]===f.id); return `<button class="bpick ${tool==='f:'+f.id?'on':''}" data-act="btool" data-t="f:${f.id}"><span class="bi">${f.art}</span><small>${esc(f.name)}${on?' ✓':''}</small></button>`; }).join('');
     return BLOCKS.map(b=>{ const n = P.blocks[b.id]||0, locked = b.tier>tier && !n;
       return `<button class="bpick ${tool===b.id?'on':''} ${locked?'locked':!n?'empty':''}" data-act="btool" data-t="${b.id}" ${locked?`title="Finish ${TIER_WHY[b.tier]}"`:''} aria-pressed="${tool===b.id}"><span class="bi">${locked ? ICON.lock : blockIcon(b.id, 44)}</span><small>${locked ? esc(TIER_WHY[b.tier].replace('the ','')) : esc(b.name)}</small>${locked?'':`<span class="bn">${n}</span>`}</button>`; }).join('');
   };
-  const side = () => { $('#bpal').innerHTML = palette(); $('#bcount').textContent = blockCount(); };
+  const NOTE0 = 'Tap a block, then tap the world to place it. The eraser gives blocks back. Earn more blocks by finishing lessons and games!';
+  const side = () => { const pal = $('#bpal'); pal.innerHTML = palette(); pal.classList.toggle('crafting', tab==='craft'); $('#bcount').textContent = blockCount();
+    $('#bnote').textContent = tab==='craft' ? 'Each recipe uses one of each block it shows. Tap Make to mix them into new blocks!' : NOTE0; };
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="builder">
     <div class="card worldcard"><svg id="wsvg" class="world" viewBox="0 0 ${WORLD_W*24} ${WORLD_H*24}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your block world"></svg></div>
     <div class="card bpanel">
       <div class="bhead"><b>Your blocks</b><span class="bcount" id="bcount"></span></div>
-      <div class="btabs"><button class="tab ${tab==='blocks'?'on':''}" data-act="btab" data-k="blocks">🧱 Blocks</button><button class="tab" data-act="btab" data-k="friends">🐾 Friends</button><button class="tab bera ${tool==='erase'?'on':''}" data-act="btool" data-t="erase">🧽 Eraser</button></div>
+      <div class="btabs"><button class="tab ${tab==='blocks'?'on':''}" data-act="btab" data-k="blocks">🧱 Blocks</button><button class="tab" data-act="btab" data-k="friends">🐾 Friends</button><button class="tab ${P.world.craftSeen?'':'newdot'}" data-act="btab" data-k="craft">🔨 Craft</button><button class="tab bera ${tool==='erase'?'on':''}" data-act="btool" data-t="erase">🧽 Eraser</button></div>
       <div class="bpal" id="bpal"></div>
-      <p class="note">Tap a block, then tap the world to place it. The eraser gives blocks back. Earn more blocks by finishing lessons and games!</p>
+      <p class="note" id="bnote"></p>
     </div></div></div>`;
   const svg = $('#wsvg');
   const cellAt = e => { const r = svg.getBoundingClientRect(); const vb = svg.viewBox.baseVal; const s = Math.min(r.width/vb.width, r.height/vb.height); const ox = (r.width - vb.width*s)/2, oy = r.height - vb.height*s;
@@ -3414,8 +3525,20 @@ SCREENS.build = () => {
   svg.addEventListener('pointerleave', ()=>ghost(null));
   const stop = () => { if(painting){ painting=false; const bd = checkBadges(); if(bd.length) badgeToasts(bd); } };
   svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-  SCR.btab = b => { tab = b.dataset.k; if(tab==='blocks' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side(); };
-  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
+  SCR.btab = b => { tab = b.dataset.k; if(tab!=='friends' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side();
+    if(tab==='craft'){ $('.bpanel .tab[data-k="craft"]').classList.remove('newdot'); if(!P.world.craftSeen){ P.world.craftSeen = 1; save(); say('Welcome to the crafting bench! Mix blocks you have to make new kinds of blocks.'); } } };
+  SCR.craft = b => {
+    const i = +b.dataset.r, r = RECIPES[i]; if(!r || r.tier > tier) return;
+    const miss = r.in.filter(id=>!((P.blocks[id]||0) > 0));
+    if(miss.length){ sfx('miss'); toast(`You need ${miss.map(id=>blockById(id).name).join(' and ')} first!`); return; }
+    r.in.forEach(id=>{ P.blocks[id]--; });
+    P.blocks[r.out] = (P.blocks[r.out]||0) + r.n; P.world.crafted = (P.world.crafted||0) + 1; save();
+    const o = blockById(r.out); sfx('catch'); say(`You made ${r.n} ${o.name} blocks!`);
+    toast(`${blockIcon(r.out,34)} You made ${r.n} ${esc(o.name)} blocks!`, 1800);
+    side(); const card = $$('#bpal .recipe')[i]; if(card) card.classList.add('made');
+  };
+  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); if(bl.craft && bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); SCR.btab({dataset:{k:'craft'}}); return; }
+      toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
     tool = tool===t ? null : t; sfx('key'); $('.bera').classList.toggle('on', tool==='erase'); $('#wsvg').classList.toggle('tooling', !!tool); side(); };
   draw(); side();
   if(!P.world.gift){
