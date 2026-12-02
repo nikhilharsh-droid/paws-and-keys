@@ -532,7 +532,54 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bpick.locked small{font-size:11px;color:var(--ink2)}
 .bi{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .bi svg{width:100%;height:100%;overflow:visible}
-.bpal.crafting{grid-template-columns:1fr;gap:12px}
+.overlay .modal.bench{max-width:980px;width:100%;text-align:left;align-items:stretch;gap:10px;padding:16px 18px;max-height:calc(100dvh - 32px);overflow:hidden}
+.benchhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.benchhead h2{font-size:30px;margin:0}
+.bclose{min-height:44px;min-width:44px;padding:4px 12px;font-size:20px}
+.benchwrap{display:grid;grid-template-columns:200px 1fr;gap:14px;min-height:0;flex:1}
+.benchmain{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.ctabs{grid-template-columns:repeat(2,1fr)}
+.ctabs .cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--grass);color:#fff;font-size:13px;margin-left:4px}
+.ctabs .cnt.zero{background:#B9C2D6}
+.bench p.rmore{font-size:14px}
+.benchlist{overflow:auto;min-height:0;padding:4px 4px 8px;display:flex;flex-direction:column;gap:10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bench .recipe{position:relative;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:10px}
+.bench .rtop{display:flex;gap:10px;align-items:center}
+.bench .rout svg{display:block}
+.bench .rname{display:flex;flex-direction:column;min-width:0}
+.bench .rname b{font-family:var(--display);font-size:17px;line-height:1.15}
+.bench .rname small{font-size:13px;font-weight:700;color:var(--ink2)}
+.bench .rrow{gap:2px;justify-content:flex-start}
+.bench .ring{position:relative;min-width:50px}
+.bench .rx{position:absolute;top:-4px;right:2px;font-style:normal;font-size:12px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:0 5px}
+.bench .rmake{align-self:stretch;min-height:44px}
+.bench .rlock{font-size:13px}
+.recipe.shut .rout svg{filter:brightness(0);opacity:.28}
+.rnew{position:absolute;top:-8px;right:-6px;background:var(--berry);color:#fff;font-family:var(--display);font-weight:800;font-size:13px;border-radius:999px;padding:2px 8px;border:2px solid #fff;transform:rotate(6deg)}
+.bench .mygear{flex-direction:column;align-items:center;align-self:start;text-align:center;gap:8px}
+.bench .gtitle{font-family:var(--display);font-size:19px}
+.bench .gav{width:150px}.bench .gav svg{width:150px}
+.bench .gslots{flex-direction:column;flex:none;align-self:stretch;align-items:stretch}
+.bench .gslot{flex-direction:row;gap:6px;max-width:none;width:auto;flex:none;box-sizing:border-box;padding:3px 8px}
+.bench .gslot small{font-size:12px;text-align:left}
+.bench .gperks{font-size:12px;font-weight:700;color:var(--ink2)}
+@media (max-width:680px){
+  .overlay .modal.bench{padding:12px;max-height:calc(100dvh - 20px);overflow:auto}
+  .benchhead h2{font-size:24px}
+  .benchwrap{grid-template-columns:1fr;gap:10px}
+  .benchlist{overflow:visible}
+  .bench .mygear{display:grid;grid-template-columns:96px 1fr;grid-template-areas:"av t" "av p" "s s";text-align:left;align-items:center;gap:4px 10px}
+  .bench .gtitle{grid-area:t}.bench .gav{grid-area:av;width:96px}.bench .gav svg{width:96px}.bench .gperks{grid-area:p}
+  .bench .gslots{grid-area:s;flex-direction:row}
+  .bench .gslot{flex-direction:column;padding:3px 2px}.bench .gslot small{text-align:center;font-size:10px}
+  .rgrid{grid-template-columns:1fr}
+  .bench .recipe{display:grid;grid-template-columns:1fr auto;grid-template-areas:"top top" "row act";align-items:center;gap:6px 8px;padding:8px 10px}
+  .bench .rtop{grid-area:top}.bench .rrow{grid-area:row}.bench .rmake,.bench .rlock{grid-area:act}
+  .bench .rlock{grid-column:1/-1;grid-row:3}
+  .bench .rout svg{width:42px;height:42px}
+  .bench .rmake{align-self:center;min-width:96px}
+}
 .rhead{margin:6px 2px -4px;font-family:var(--display);font-size:18px}
 .rmore{margin:0 4px;font-size:13px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
 .rmore svg{width:16px;height:16px;flex:none}
@@ -3813,46 +3860,70 @@ SCREENS.build = () => {
   const missing = r => { const m = need(r); return Object.keys(m).filter(id=>(P.blocks[id]||0) < m[id]); };
   const gearPerk = g => g.slot==='w' ? `⚡ Typed zaps +${g.zap}` : g.slot==='s' ? `❤️ +${g.hearts} heart${g.hearts>1?'s':''}` : `🐢 Monsters ${Math.round(g.slow*100)}% slower`;
   const usable = r => recipeOpen(r) && r.tier <= tier;
+  // ---- crafting bench: a pop-up window over the builder ----
+  let ctab = 'gear', fresh = {};
   const recipeCard = r => {
     const goal = recipeGoal(r), shut = !!goal && goal.have < goal.need, locked = !shut && r.tier > tier;
     const g = r.gear ? gearById(r.gear) : null, own = !!(g && P.gear.own[g.id]), worn = !!(g && P.gear.eq[g.slot]===g.id);
-    const can = !shut && !locked && !own && !missing(r).length, seen = {};
-    const ing = r.in.map(id=>{ const k = (seen[id] = (seen[id]||0) + 1), has = shut || locked || (P.blocks[id]||0) >= k;
-      return `<span class="ring ${has?'':'miss'}">${blockIcon(id,36)}<small>${esc(blockById(id).name)}</small></span>`; }).join('<span class="rplus" aria-hidden="true">+</span>');
+    const can = !shut && !locked && !own && !missing(r).length, m = need(r);
+    const ing = Object.keys(m).map(id=>{ const has = shut || locked || (P.blocks[id]||0) >= m[id];
+      return `<span class="ring ${has?'':'miss'}" title="${esc(blockById(id).name)}">${blockIcon(id,34)}${m[id]>1?`<i class="rx">×${m[id]}</i>`:''}<small>${esc(blockById(id).name)}</small></span>`; }).join('<span class="rplus" aria-hidden="true">+</span>');
     let act;
-    if(shut) act = `<span class="rlock">${ICON.lock} ${esc(goal.text)} <span class="rprog" aria-hidden="true"><i style="width:${Math.round(goal.have/goal.need*100)}%"></i></span><b>${goal.have}/${goal.need}</b></span>`;
+    if(shut) act = `<span class="rlock">${ICON.lock} ${esc(goal.text)}<span class="rprog" aria-hidden="true"><i style="width:${Math.round(goal.have/goal.need*100)}%"></i></span><b>${goal.have}/${goal.need}</b></span>`;
     else if(locked) act = `<span class="rlock">${ICON.lock} Finish ${esc(TIER_WHY[r.tier])}</span>`;
     else if(own) act = `<button class="btn ${worn?'':'grass'} rmake" data-act="wear" data-g="${g.id}">${worn ? 'Take off' : g.slot==='h' ? 'Wear it' : 'Hold it'}</button>`;
     else act = `<button class="btn ${can?'grass':''} rmake" data-act="craft" data-r="${r.id}"${can?'':' aria-disabled="true"'}>🔨 Make</button>`;
-    return `<div class="recipe ${shut?'shut':locked?'locked':can||own?'':'cant'}${worn?' worn':''}" data-rid="${r.id}"><div class="rrow">${ing}<span class="rarrow" aria-hidden="true">➜</span><span class="ring rout">${recipeIcon(r,44)}<small>${g ? esc(g.name) : r.n+' '+esc(blockById(r.out).name)}</small></span></div>${g ? `<span class="rperk">${gearPerk(g)}</span>` : ''}${act}</div>`;
+    const sub = g ? gearPerk(g) : `Makes ${r.n} blocks`;
+    return `<div class="recipe ${shut?'shut':locked?'locked':can||own?'':'cant'}${worn?' worn':''}" data-rid="${r.id}">${fresh[r.id]?'<span class="rnew">New!</span>':''}
+      <div class="rtop"><span class="rout">${recipeIcon(r,52)}</span><span class="rname"><b>${esc(recipeName(r))}</b><small>${sub}</small></span></div>
+      <div class="rrow">${ing}</div>${act}</div>`;
   };
   // recipes ready to use first, then the three locked ones closest to opening, then a count of the rest
   const near = r => { const g = recipeGoal(r); return (r.tier > tier ? -1 : 0) + (g ? g.have / g.need : 1); };
   const sortR = list => { const shut = list.filter(r=>!usable(r)).sort((a,b)=>near(b)-near(a)), more = shut.length - 3;
-    return list.filter(usable).map(recipeCard).join('') + shut.slice(0, 3).map(recipeCard).join('') +
+    return `<div class="rgrid">` + list.filter(usable).map(recipeCard).join('') + shut.slice(0, 3).map(recipeCard).join('') + `</div>` +
       (more > 0 ? `<p class="rmore">${ICON.lock} ${more} more to unlock. Keep playing to find them!</p>` : ''); };
   const myGear = () => {
-    const st = gearStats(), perks = [st.zap ? `⚡ zaps +${st.zap}` : '', st.hearts ? `❤️ +${st.hearts}` : '', st.slow ? `🐢 monsters ${Math.round(st.slow*100)}% slower` : ''].filter(Boolean);
+    const st = gearStats(), perks = [st.zap ? `⚡ Zaps +${st.zap}` : '', st.hearts ? `❤️ +${st.hearts} heart${st.hearts>1?'s':''}` : '', st.slow ? `🐢 Monsters ${Math.round(st.slow*100)}% slower` : ''].filter(Boolean);
     const slots = GEAR_SLOTS.map(sl=>{ const g = gearById(P.gear.eq[sl.k]); return `<span class="gslot ${g?'on':''}">${g ? gearSVG(g.id,34) : '<span class="gq" aria-hidden="true">?</span>'}<small>${g ? esc(g.name) : sl.name}</small></span>`; }).join('');
-    return `<div class="mygear"><div class="gav">${gearAvatarSVG(P.avatar, P.gear.eq, 'gearav')}</div><div class="ginfo"><b>My gear</b><small>${perks.length ? perks.join('<br>') + '<br>in Night Watch' : 'Craft gear to get stronger in Night Watch!'}</small></div><div class="gslots">${slots}</div></div>`;
+    return `<div class="mygear"><b class="gtitle">My gear</b><div class="gav">${gearAvatarSVG(P.avatar, P.gear.eq, 'gearav')}</div><div class="gslots">${slots}</div><small class="gperks">${perks.length ? perks.join('<br>') + '<br>in Night Watch' : 'Make gear to get stronger in Night Watch!'}</small></div>`;
   };
-  const craftList = () => myGear() + `<h4 class="rhead">⚔️ Gear</h4>` + sortR(RECIPES.filter(r=>r.gear)) +
-    `<h4 class="rhead">🧱 Blocks</h4>` + sortR(RECIPES.filter(r=>!r.gear));
-  const announce = () => {
-    const fresh = newRecipes(); if(!fresh.length) return;
-    setTimeout(()=>{ sfx('badge'); say(fresh.length > 1 ? `You unlocked ${fresh.length} new recipes!` : `You unlocked a new recipe: ${recipeName(fresh[0])}!`);
-      openModal(`<h2>New recipe${fresh.length>1?'s':''}!</h2><div class="newrec">${fresh.map(r=>`<span class="ring">${recipeIcon(r,60)}<small>${esc(recipeName(r))}</small></span>`).join('')}</div><p>Find ${fresh.length>1?'them':'it'} at the crafting bench.</p><div class="acts"><button class="btn" data-m="no">Later</button><button class="btn big grass" data-m="go" data-default>🔨 Go craft</button></div>`,
-        {no:closeModal, go:()=>{ closeModal(); SCR.btab({dataset:{k:'craft'}}); }}); }, 450);
+  const benchCount = k => RECIPES.filter(r=>(k==='gear') === !!r.gear && usable(r)).length;
+  const hasNew = k => k !== ctab && RECIPES.some(r=>fresh[r.id] && (k==='gear') === !!r.gear);
+  const benchBody = () => `<div class="benchhead"><h2>🔨 Crafting bench</h2><button class="btn bclose" data-m="close" aria-label="Close">✕</button></div>
+    <div class="benchwrap">${myGear()}<div class="benchmain">
+      <div class="btabs ctabs" role="tablist"><button class="tab ${ctab==='gear'?'on':''} ${hasNew('gear')?'newdot':''}" data-act="ctab" data-k="gear" role="tab" aria-selected="${ctab==='gear'}">⚔️ Gear <span class="cnt ${benchCount('gear')?'':'zero'}">${benchCount('gear')}</span></button><button class="tab ${ctab==='blocks'?'on':''} ${hasNew('blocks')?'newdot':''}" data-act="ctab" data-k="blocks" role="tab" aria-selected="${ctab==='blocks'}">🧱 Blocks <span class="cnt ${benchCount('blocks')?'':'zero'}">${benchCount('blocks')}</span></button></div>
+      <div class="benchlist">${sortR(RECIPES.filter(r=>ctab==='gear' ? r.gear : !r.gear))}</div>
+    </div></div>`;
+  const benchOpen = () => !!(MODAL && MODAL.ov.querySelector('.bench'));
+  const redrawBench = () => { if(!benchOpen()) return; const m = MODAL.ov.querySelector('.bench'), list = m.querySelector('.benchlist'), y = list ? list.scrollTop : 0;
+    m.innerHTML = benchBody(); const l2 = m.querySelector('.benchlist'); if(l2) l2.scrollTop = y; };
+  const openBench = k => {
+    if(k) ctab = k;
+    const ov = openModal(benchBody(), {close:()=>{ fresh = {}; closeModal(); side(); }});
+    const m = ov.querySelector('.modal'); m.classList.add('bench');
+    ov.addEventListener('click', e=>{ if(e.target===ov){ fresh = {}; closeModal(); side(); } });
+    $('.bpanel .tab[data-k="craft"]')?.classList.remove('newdot');
+    if(!P.world.craftSeen){ P.world.craftSeen = 1; save(); say('Welcome to the crafting bench! Mix blocks to make new blocks and gear for yourself.'); }
+  };
+  // new recipes: inside the bench they get a New! sticker; elsewhere a pop-up invites the kid to the bench
+  const announce = (inBench) => {
+    const got = newRecipes(); if(!got.length) return;
+    got.forEach(r=>{ fresh[r.id] = 1; });
+    const msg = got.length > 1 ? `You unlocked ${got.length} new recipes!` : `You unlocked a new recipe: ${recipeName(got[0])}!`;
+    if(inBench){ setTimeout(()=>{ sfx('badge'); say(msg); toast(`${recipeIcon(got[0],34)} ${esc(msg)}`, 2400);
+      redrawBench(); }, 700); return; }
+    setTimeout(()=>{ sfx('badge'); say(msg);
+      openModal(`<h2>New recipe${got.length>1?'s':''}!</h2><div class="newrec">${got.map(r=>`<span class="ring">${recipeIcon(r,60)}<small>${esc(recipeName(r))}</small></span>`).join('')}</div><p>Find ${got.length>1?'them':'it'} at the crafting bench.</p><div class="acts"><button class="btn" data-m="no">Later</button><button class="btn big grass" data-m="go" data-default>🔨 Go craft</button></div>`,
+        {no:closeModal, go:()=>{ closeModal(); openBench(got.some(r=>r.gear) ? 'gear' : 'blocks'); }}); }, 450);
   };
   const palette = () => {
-    if(tab==='craft') return craftList();
     if(tab==='friends') return friendsList().map(f=>{ const on = P.world.c.some(c=>c[2]===f.id); return `<button class="bpick ${tool==='f:'+f.id?'on':''}" data-act="btool" data-t="f:${f.id}"><span class="bi">${f.art}</span><small>${esc(f.name)}${on?' ✓':''}</small></button>`; }).join('');
     return BLOCKS.map(b=>{ const n = P.blocks[b.id]||0, locked = b.tier>tier && !n;
       return `<button class="bpick ${tool===b.id?'on':''} ${locked?'locked':!n?'empty':''}" data-act="btool" data-t="${b.id}" ${locked?`title="Finish ${TIER_WHY[b.tier]}"`:''} aria-pressed="${tool===b.id}"><span class="bi">${locked ? ICON.lock : blockIcon(b.id, 44)}</span><small>${locked ? esc(TIER_WHY[b.tier].replace('the ','')) : esc(b.name)}</small>${locked?'':`<span class="bn">${n}</span>`}</button>`; }).join('');
   };
   const NOTE0 = 'Tap a block, then tap the world to place it. The eraser gives blocks back. Earn more blocks by finishing lessons and games!';
-  const side = () => { const pal = $('#bpal'); pal.innerHTML = palette(); pal.classList.toggle('crafting', tab==='craft'); $('#bcount').textContent = blockCount();
-    $('#bnote').textContent = tab==='craft' ? 'Each recipe uses one of each block it shows. Tap Make to mix them into new blocks!' : NOTE0; };
+  const side = () => { const pal = $('#bpal'); pal.innerHTML = palette(); $('#bcount').textContent = blockCount(); $('#bnote').textContent = NOTE0; };
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="builder">
     <div class="card worldcard"><svg id="wsvg" class="world" viewBox="0 0 ${WORLD_W*24} ${WORLD_H*24}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your block world"></svg></div>
     <div class="card bpanel">
@@ -3892,8 +3963,9 @@ SCREENS.build = () => {
   svg.addEventListener('pointerleave', ()=>ghost(null));
   const stop = () => { if(painting){ painting=false; const bd = checkBadges(); if(bd.length) badgeToasts(bd); } };
   svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-  SCR.btab = b => { tab = b.dataset.k; if(tab!=='friends' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side();
-    if(tab==='craft'){ $('.bpanel .tab[data-k="craft"]').classList.remove('newdot'); if(!P.world.craftSeen){ P.world.craftSeen = 1; save(); say('Welcome to the crafting bench! Mix blocks you have to make new kinds of blocks.'); } } };
+  SCR.btab = b => { if(b.dataset.k==='craft'){ sfx('key'); openBench(); return; }
+    tab = b.dataset.k; if(tab!=='friends' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side(); };
+  SCR.ctab = b => { ctab = b.dataset.k; sfx('key'); redrawBench(); };
   SCR.craft = b => {
     const r = RECIPES.find(x=>x.id===b.dataset.r); if(!r || !usable(r) || (r.gear && P.gear.own[r.gear])) return;
     const short = missing(r), m = need(r);
@@ -3909,18 +3981,18 @@ SCREENS.build = () => {
       P.blocks[r.out] = (P.blocks[r.out]||0) + r.n; sfx('catch'); say(`You made ${r.n} ${name} blocks!`);
       toast(`${blockIcon(r.out,34)} You made ${r.n} ${esc(name)} blocks!`, 1800);
     }
-    save(); side(); const card = $(`#bpal .recipe[data-rid="${r.id}"]`); if(card) card.classList.add('made');
-    announce();
+    save(); side(); redrawBench(); const card = MODAL && MODAL.ov.querySelector(`.recipe[data-rid="${r.id}"]`); if(card) card.classList.add('made');
+    announce(benchOpen());
   };
   SCR.wear = b => {
     const g = gearById(b.dataset.g); if(!g || !P.gear.own[g.id]) return;
     if(P.gear.eq[g.slot]===g.id){ delete P.gear.eq[g.slot]; sfx('pop'); }
     else { P.gear.eq[g.slot] = g.id; sfx('pet'); say(g.slot==='h' ? `You are wearing the ${g.name}.` : `You are holding the ${g.name}.`); }
-    save(); side();
+    save(); side(); redrawBench();
   };
   SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); if(bl.craft){ const r = RECIPES.find(x=>x.out===t), goal = r && recipeGoal(r);
         if(goal && goal.have < goal.need){ toast(`${goal.text} to unlock ${bl.name}!`); return; }
-        if(bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); SCR.btab({dataset:{k:'craft'}}); return; } }
+        if(bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); openBench('blocks'); return; } }
       toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
     tool = tool===t ? null : t; sfx('key'); $('.bera').classList.toggle('on', tool==='erase'); $('#wsvg').classList.toggle('tooling', !!tool); side(); };
   draw(); side();
