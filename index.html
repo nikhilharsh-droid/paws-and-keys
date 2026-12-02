@@ -573,6 +573,20 @@ body::before{background:
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
 .lblbtn span.hubic{display:inline}
+.timerbtn .tic,.lblbtn.timerbtn span.tic{display:inline;font-size:26px;line-height:1}
+.timerbtn.on{background:#FFF3C9}
+.timerbtn .tt,.lblbtn.timerbtn span.tt{display:inline;font-variant-numeric:tabular-nums;font-size:20px}
+.timerbtn.low{background:#FFD6DF;animation:tpulse 1s ease-in-out infinite}
+@keyframes tpulse{50%{transform:scale(1.06)}}
+.timesup{font-size:96px;line-height:1;animation:twiggle 1s ease-in-out 3}
+.timesup.small{font-size:64px;animation:none}
+@keyframes twiggle{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.tpick{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tmin{display:flex;flex-direction:column;align-items:center;min-width:110px;padding:12px 18px;background:var(--sun)}
+.tmin b{font-family:var(--display);font-size:44px;line-height:1}
+.tmin span{font-size:17px}
+.modal p.big{font-size:22px;margin:0}
+@media (prefers-reduced-motion: reduce){.timerbtn.low,.timesup{animation:none}}
 @media (prefers-reduced-motion: reduce){.tile:hover,.tile:nth-child(even):hover,.btn:hover{transform:none}.overlay .modal{animation:none}}
 </style>
 </head><body>
@@ -1745,6 +1759,76 @@ function petHearts(el){
   sfx('pet');
 }
 
+/* ---------- play timer (the kids set it themselves) ---------- */
+// One timer per computer, kept in this browser so a reload keeps counting. It is not part of any player's save.
+const TIMER_KEY = 'pawsandkeys.timer', TIMER_MINS = [10, 15, 20];
+let TIMER = null, timerTick = 0;
+try{ const t = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null'); if(t && t.end > 0) TIMER = t; }catch(e){}
+if(TIMER && Date.now() - TIMER.end > 120000){ TIMER = null; try{ localStorage.removeItem(TIMER_KEY); }catch(e){} }  // an old timer from another day: drop it quietly
+function timerLeft(){ return TIMER ? Math.max(0, TIMER.end - Date.now()) : 0; }
+function timerText(ms){ const s = Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function timerStore(){ try{ TIMER ? localStorage.setItem(TIMER_KEY, JSON.stringify(TIMER)) : localStorage.removeItem(TIMER_KEY); }catch(e){} }
+function timerBtnHTML(){
+  return TIMER ? `<span class="tic" aria-hidden="true">⏰</span><span class="tt">${timerText(timerLeft())}</span>` : `<span class="tic" aria-hidden="true">⏰</span><span>Timer</span>`;
+}
+function timerPaint(){
+  const b = document.getElementById('timerBtn'); if(!b) return;
+  b.innerHTML = timerBtnHTML();
+  b.classList.toggle('on', !!TIMER); b.classList.toggle('low', !!TIMER && timerLeft() <= 60000);
+}
+function timerChime(){ [784,659,784,659,1047].forEach((f,i)=>tone(f,.22,'triangle',.09,i*.2)); }
+function timerRun(){
+  clearInterval(timerTick); timerTick = 0;
+  if(!TIMER) return timerPaint();
+  timerTick = setInterval(()=>{
+    const left = timerLeft();
+    if(left <= 60000 && !TIMER.warned){
+      TIMER.warned = 1; timerStore();
+      toast('<span style="font-size:30px">⏰</span> One minute left!', 3200); speak('One minute left!');
+    }
+    if(left <= 0) return timerDone();
+    timerPaint();
+  }, 500);
+  timerPaint();
+}
+function timerStart(mins){
+  TIMER = {end: Date.now() + mins*60000, mins, warned: mins<=1 ? 1 : 0}; timerStore(); closeModal(); timerRun();
+  sfx('coin'); say(`Timer on. You have ${mins} minutes to play. Have fun!`);
+  toast(`<span style="font-size:30px">⏰</span> ${mins} minutes. Have fun!`, 2400);
+}
+function timerStop(){ TIMER = null; timerStore(); timerRun(); }
+function timerDone(){
+  const name = P ? P.name : '';
+  TIMER = null; timerStore(); timerRun();
+  if(P){ saveNow(); if(busyScreen()) go('home'); }  // stop the game in progress; what's done so far is kept
+  timerChime();
+  setTimeout(()=>speak(`Time's up${name ? ', '+name : ''}! Great playing today. Your progress is saved.`), 1100);
+  openModal(`<div class="timesup" aria-hidden="true">⏰</div>
+    <h2>Time's up!</h2>
+    <p class="big">Great playing${name ? ', <b>'+esc(name)+'</b>' : ''}! Your progress is saved.</p>
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button></div>`,
+    {ok: ()=>{ closeModal(); if(P && currentScreen!=='home') go('home'); }});
+}
+function openTimer(){
+  if(TIMER){
+    openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
+      <h2><span class="tnum">${timerText(timerLeft())}</span> left</h2>
+      <p class="big">I'll tell you when time's up.</p>
+      <div class="acts"><button class="btn big grass" data-m="keep" data-default>Keep playing</button><button class="btn big" data-m="stop">Stop the timer</button></div>`,
+      {keep: ()=>closeModal(), stop: ()=>{ timerStop(); closeModal(); }});
+    const n = MODAL.ov.querySelector('.tnum'), iv = setInterval(()=>{ if(!n.isConnected || !TIMER) return clearInterval(iv); n.textContent = timerText(timerLeft()); }, 500);
+    return;
+  }
+  openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
+    <h2>Play timer</h2>
+    <p class="big">How long can you play today?</p>
+    <div class="tpick">${TIMER_MINS.map(m=>`<button class="btn big tmin" data-m="set" data-min="${m}"><b>${m}</b><span>${m===1?'minute':'minutes'}</span></button>`).join('')}</div>
+    <div class="acts"><button class="btn" data-m="no">Not now</button></div>`,
+    {set: b=>timerStart(+b.dataset.min), no: ()=>closeModal()});
+  say('How long can you play today?');
+}
+timerRun();
+
 /* ---------- navigation ---------- */
 const SCREENS = {};
 function go(name, arg){
@@ -1764,6 +1848,7 @@ function topbar(){
     <span class="chip" title="Stars">${ICON.star}${totalStars()}</span>
     <span class="chip" id="coinChip" title="Coins">${ICON.coin}<span id="coinN">${P.coins}</span></span>
     <button class="btn savebtn${storageOK?'':' bad'}" id="saveBtn" data-act="savebtn" aria-label="Save">${saveBtnHTML()}</button>
+    <button class="btn lblbtn timerbtn${TIMER?' on':''}" id="timerBtn" data-act="timer" aria-label="Play timer">${timerBtnHTML()}</button>
     <button class="btn icon-btn" data-act="sound" aria-label="Sound on or off">${P.settings.sound?ICON.sound:ICON.mute}</button>
     <button class="btn lblbtn" data-act="settings" aria-label="Settings">${ICON.gear}<span>Settings</span></button>
     ${currentScreen==='home' ? '<a class="btn lblbtn hubbtn" href="https://nikhilharsh.com" aria-label="Back to the family hub"><span class="hubic" aria-hidden="true">🏡</span><span>Family hub</span></a>' : ''}
@@ -1774,6 +1859,7 @@ const ACT = {
   sound: b=>{ P.settings.sound=!P.settings.sound; save(); b.innerHTML = P.settings.sound?ICON.sound:ICON.mute; if(P.settings.sound) sfx('coin'); },
   settings: ()=>openSettings(),
   savebtn: ()=>openSaved(),
+  timer: ()=>openTimer(),
   profiles: ()=>{ P=null; go('profiles'); },
   grown: ()=>openGate()
 };
