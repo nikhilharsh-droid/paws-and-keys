@@ -96,7 +96,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .stage .pt{position:absolute;right:4%;bottom:4%;width:36%;max-width:130px;cursor:pointer}
 .stage-card .row{display:flex;gap:10px;padding:12px;flex-wrap:wrap}
 .stage-card .row .btn{flex:1}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start;min-height:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start;min-height:0;grid-auto-rows:minmax(min-content,auto)}
 .tile{border:3px solid var(--line);border-radius:var(--r);box-shadow:0 6px 0 var(--line);padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;min-height:118px;position:relative;overflow:hidden;transition:transform .1s}
 .tile:hover{transform:translateY(-3px)}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
@@ -398,6 +398,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
   .lblbtn span{display:none}
   .savebtn span:not(.ck){display:none}
   .home,.studio{grid-template-columns:1fr;height:auto}
+  .main.fit>.home,.main.fit>.studio{flex:none}
   .tiles{grid-template-columns:repeat(2,1fr)}
   .tile.lessons{grid-column:1/-1}
   .buddy{display:none}
@@ -2042,7 +2043,7 @@ function owns(cat, id){
   const item = find(CATS[cat], id); return item.price===0 || P.owned.includes(cat+':'+id);
 }
 function gameLetters(){ let k = knownNow().replace(/[^a-z]/g,''); if(k.length < 2) k = (LESSONS[1].keys||'fj').replace(/[^a-z]/g,''); const u = [...new Set(k)]; const f = focusKeys().filter(c=>u.includes(c)); return f.length ? [...u, ...f, ...f, ...f] : u; }
-function gameKeysHTML(){ const L = [...new Set(gameLetters())]; return `<p class="gk">Your keys: <b>${esc(L.join(' '))}</b></p>`; }
+function gameKeysHTML(){ const L = [...new Set(gameLetters())]; const t = L.length>=26 ? 'all 26 letters' : L.length>10 ? L.length+' letters' : L.join(' '); return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
 const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle'};
