@@ -232,7 +232,7 @@
       if(won){
         P.world.nights++;
         coins = Math.round((5 + 2*kills)*2/3);
-        const tier = blockTier(), pool = BLOCKS.filter(b => b.tier <= tier);
+        const tier = blockTier(), pool = BLOCKS.filter(b => !b.craft && b.tier <= tier);
         for(let i=0;i<Math.max(3, kills);i++){ const b = pool[Math.floor(Math.random()*pool.length)]; gift[b.id] = (gift[b.id]||0) + 1; P.blocks[b.id] = (P.blocks[b.id]||0) + 1; }
       } else coins = Math.round(kills*2/3);
       if(coins) addCoins(coins);

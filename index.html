@@ -515,7 +515,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bpanel{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;background:linear-gradient(#FFFFFF,#F3F7FF)}
 .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--display);font-size:21px}
 .bcount{background:var(--ink);color:#fff;border-radius:999px;font-size:15px;font-weight:800;padding:2px 12px;min-width:34px;text-align:center}
-.btabs{display:flex;gap:6px;flex-wrap:wrap;background:#E7EEFB;border-radius:16px;padding:5px}
+.btabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:#E7EEFB;border-radius:16px;padding:5px}
 .btabs .tab{flex:1;min-height:40px;border:0;border-radius:12px;background:transparent;font-family:var(--display);font-weight:800;font-size:15px;color:var(--ink2);padding:4px 8px;cursor:pointer;box-shadow:none;white-space:nowrap}
 .btabs .tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(34,48,90,.18)}
 .btabs .tab.bera.on{background:var(--berry);color:#fff}
@@ -532,6 +532,27 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bpick.locked small{font-size:11px;color:var(--ink2)}
 .bi{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .bi svg{width:100%;height:100%;overflow:visible}
+.bpal.crafting{grid-template-columns:1fr;gap:12px}
+.recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:3px solid var(--line);border-radius:16px;background:linear-gradient(#FFFFFF,#EEF3FC);padding:8px 10px;box-shadow:0 4px 0 rgba(34,48,90,.15)}
+.rrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.ring{display:flex;flex-direction:column;align-items:center;min-width:54px;gap:2px}
+.ring small{font-size:11px;font-weight:700;line-height:1.1;text-align:center}
+.ring.miss svg{filter:grayscale(.85);opacity:.4}
+.ring.miss small{color:var(--berry)}
+.rplus,.rarrow{font-family:var(--display);font-weight:800;font-size:20px;color:var(--ink2)}
+.rout{background:#FFF6CF;border-radius:12px;padding:3px 6px}
+.rmake{min-height:44px;font-size:17px;margin-left:auto}
+.rmake[aria-disabled="true"]{opacity:.5;box-shadow:none}
+.recipe.cant{background:#F7F9FD}
+.recipe.locked{background:repeating-linear-gradient(-45deg,#EEF1F8 0 8px,#E3E8F3 8px 16px);border-style:dashed;box-shadow:none}
+.recipe.locked .rrow svg{filter:grayscale(1);opacity:.35}
+.rlock{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink2)}
+.rlock svg{width:18px;height:18px}
+.recipe.made{animation:rmade .55s ease}
+@keyframes rmade{40%{transform:scale(1.04);background:#FFF1A6}}
+.btabs .tab.newdot{position:relative}
+.btabs .tab.newdot::after{content:'';position:absolute;top:5px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--berry);border:2px solid #fff}
+@media (prefers-reduced-motion: reduce){.recipe.made{animation:none}}
 .bn{position:absolute;top:-9px;right:-7px;background:var(--ink);color:#fff;border:2px solid #fff;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px;min-width:24px;line-height:18px}
 .bpick.on .bn{background:var(--sun-d)}
 .bpanel .note{font-size:13px;color:var(--ink2);margin:0}
@@ -543,10 +564,18 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .evo-a svg,.evo-b svg{width:100%;height:auto;position:static}
 .evo-a{opacity:.7}
 .evo-b{animation:evoin 1.2s ease-out}
+.wild.evolving{animation:evoin 1.2s ease-out}
+.evo.sm .evo-a,.evo.sm .evo-b{width:96px}
+.evorow{display:flex;align-items:center;justify-content:center;gap:2px}
+.evorow span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.evorow span.on{background:rgba(255,255,255,.75);box-shadow:0 0 0 2px var(--line)}
+.bk .evorow svg{width:32px;height:32px}
+.evorow i{font-style:normal;font-size:12px;color:var(--ink2)}
+.bk small.evohint{font-weight:700;color:var(--ink)}
 .evo-arrow{font-size:34px}
 @keyframes evoin{0%{transform:scale(.3);filter:brightness(3)}60%{transform:scale(1.15);filter:brightness(1.4)}100%{transform:scale(1)}}
 .forms{display:flex;gap:6px;flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){.wild,.fighter .fart,.evo-b,.dmg,.fbub{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.wild.evolving,.wild,.fighter .fart,.evo-b,.dmg,.fbub{animation:none!important}}
 
 /* ===== polish pass: soft scene, depth, gentle motion ===== */
 :root{--paper2:#F3F8FF;--lift:0 16px 28px -14px rgba(34,48,90,.38)}
@@ -643,7 +672,9 @@ const BG = [
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
   {id:'hamster',name:'Hamster',price:200,c:'#F4C27A'},{id:'turtle',name:'Turtle',price:240,c:'#7BC47F'},{id:'fox',name:'Fox',price:240,c:'#F07C2B'},
-  {id:'panda',name:'Panda',price:300,c:'#FFFFFF'},{id:'owl',name:'Owl',price:300,c:'#A27B5C'},{id:'dragon',name:'Dragon',price:600,c:'#58C9A7'},{id:'unicorn',name:'Unicorn',price:600,c:'#FFFFFF'}
+  {id:'panda',name:'Panda',price:300,c:'#FFFFFF'},{id:'owl',name:'Owl',price:300,c:'#A27B5C'},{id:'dragon',name:'Dragon',price:600,c:'#58C9A7'},{id:'unicorn',name:'Unicorn',price:600,c:'#FFFFFF'},
+  {id:'penguin',name:'Penguin',price:200,c:'#4A5578'},{id:'lamb',name:'Lamb',price:200,c:'#FFFFFF'},{id:'monkey',name:'Monkey',price:240,c:'#9C6B47'},
+  {id:'koala',name:'Koala',price:300,c:'#A9B3C4'},{id:'axolotl',name:'Axolotl',price:300,c:'#FFB3D1'},{id:'phoenix',name:'Phoenix',price:600,c:'#FF7043'}
 ];
 const STARTER_PETS = ['kitten','puppy','bunny'];
 const PETCOL = [
@@ -968,6 +999,9 @@ function petSVG(pet, cls='pt', stage){
   if(k==='dragon') back+=`<path d="M38,78 L8,52 L20,84 L6,92 L36,96 Z M82,78 L112,52 L100,84 L114,92 L84,96 Z" fill="${dk}" ${st}/><path d="M84,100 Q110,108 116,92 L106,96" fill="${fill}" ${st}/>`;
   if(k==='unicorn') back+=`<path d="M84,96 Q112,100 110,76 Q104,92 96,86" fill="#FF8FB1" ${st}/>`;
   if(k==='bunny') back+=`<circle cx="88" cy="100" r="9" fill="#fff" ${st}/>`;
+  if(k==='axolotl') back+=`<path d="M84,98 Q114,96 112,70 Q104,88 88,86 Z" fill="${fill}" ${st}/>`;
+  if(k==='monkey') back+=`<path d="M86,100 Q112,100 108,78 Q104,66 94,72" fill="none" stroke="#22305A" stroke-width="10" stroke-linecap="round"/><path d="M86,100 Q112,100 108,78 Q104,66 94,72" fill="none" stroke="${base}" stroke-width="5" stroke-linecap="round"/>`;
+  if(k==='phoenix') back+=`<path d="M82,100 Q114,112 116,80 Q106,94 98,90 Q112,80 104,62 Q96,84 84,88 Z" fill="#FFC83D" ${st}/><path d="M90,96 Q104,100 108,88" fill="none" stroke="#FF5233" stroke-width="3" stroke-linecap="round"/>`;
   // ears
   if(k==='kitten'||k==='unicorn') ears=`<path d="M36,40 L38,12 L58,30 Z M84,40 L82,12 L62,30 Z" fill="${fill}" ${st}/><path d="M41,34 L42,20 L52,29 Z M79,34 L78,20 L68,29 Z" fill="#FFB3C7"/>`;
   if(k==='fox') ears=`<path d="M34,40 L36,6 L60,30 Z M86,40 L84,6 L60,30 Z" fill="${fill}" ${st}/><path d="M38,30 L39,14 L50,26 Z M82,30 L81,14 L70,26 Z" fill="#3B4256"/>`;
@@ -975,6 +1009,11 @@ function petSVG(pet, cls='pt', stage){
   if(k==='hamster') ears=`<circle cx="40" cy="30" r="9" fill="${fill}" ${st}/><circle cx="80" cy="30" r="9" fill="${fill}" ${st}/><circle cx="40" cy="30" r="4" fill="#FFB3C7"/><circle cx="80" cy="30" r="4" fill="#FFB3C7"/>`;
   if(k==='panda') ears=`<circle cx="38" cy="30" r="10" fill="#3B4256" ${st}/><circle cx="82" cy="30" r="10" fill="#3B4256" ${st}/>`;
   if(k==='owl') ears=`<path d="M38,34 L36,16 L52,28 Z M82,34 L84,16 L68,28 Z" fill="${dk}" ${st}/>`;
+  if(k==='koala') ears=`<circle cx="33" cy="34" r="15" fill="${fill}" ${st}/><circle cx="87" cy="34" r="15" fill="${fill}" ${st}/><circle cx="33" cy="34" r="7" fill="${lt}"/><circle cx="87" cy="34" r="7" fill="${lt}"/>`;
+  if(k==='axolotl') ears=[[36,40,18,30],[34,50,14,50],[36,60,18,70],[84,40,102,30],[86,50,106,50],[84,60,102,70]].map(([a,b,c2,d2])=>`<path d="M${a},${b} L${c2},${d2}" stroke="#22305A" stroke-width="10" stroke-linecap="round"/><path d="M${a},${b} L${c2},${d2}" stroke="#FF5D8F" stroke-width="5" stroke-linecap="round"/>`).join('');
+  if(k==='monkey') ears=`<circle cx="31" cy="52" r="10" fill="${fill}" ${st}/><circle cx="89" cy="52" r="10" fill="${fill}" ${st}/><circle cx="31" cy="52" r="5" fill="#F3D3B5"/><circle cx="89" cy="52" r="5" fill="#F3D3B5"/>`;
+  if(k==='lamb') ears=`<ellipse cx="32" cy="46" rx="11" ry="6" transform="rotate(-24 32 46)" fill="#3B4256" ${st}/><ellipse cx="88" cy="46" rx="11" ry="6" transform="rotate(24 88 46)" fill="#3B4256" ${st}/>`;
+  if(k==='phoenix') ears=`<path d="M50,30 Q44,10 54,2 Q54,16 60,22 Q64,8 72,4 Q70,18 70,30 Z" fill="#FFC83D" ${st}/>`;
   if(k==='dragon') ears=`<path d="M42,30 Q34,12 44,6 Q44,20 52,26 Z M78,30 Q86,12 76,6 Q76,20 68,26 Z" fill="#FFE066" ${st}/>`;
   const earsFront = k==='puppy' ? `<ellipse cx="35" cy="48" rx="10" ry="20" transform="rotate(18 35 48)" fill="${dk}" ${st}/><ellipse cx="85" cy="48" rx="10" ry="20" transform="rotate(-18 85 48)" fill="${dk}" ${st}/>` : '';
   // body + head
@@ -983,12 +1022,20 @@ function petSVG(pet, cls='pt', stage){
   if(k==='owl') body += `<ellipse cx="60" cy="96" rx="16" ry="14" fill="${lt}"/><path d="M52,92 l4,4 l4,-4 l4,4 l4,-4" fill="none" stroke="${dk}" stroke-width="2.5"/><ellipse cx="32" cy="90" rx="7" ry="14" fill="${dk}" ${st}/><ellipse cx="88" cy="90" rx="7" ry="14" fill="${dk}" ${st}/>`;
   if(k==='dragon') body += `<ellipse cx="60" cy="96" rx="14" ry="14" fill="#FFE8A3"/><path d="M48,92 h24 M48,100 h24" stroke="#E0B84A" stroke-width="2.5"/>`;
   if(k==='panda') body += `<ellipse cx="34" cy="94" rx="9" ry="12" fill="#3B4256"/><ellipse cx="86" cy="94" rx="9" ry="12" fill="#3B4256"/>`;
-  const feet = `<ellipse cx="46" cy="112" rx="10" ry="6" fill="${k==='panda'?'#3B4256':dk}" ${st}/><ellipse cx="74" cy="112" rx="10" ry="6" fill="${k==='panda'?'#3B4256':dk}" ${st}/>`;
+  if(k==='penguin') body += `<ellipse cx="60" cy="96" rx="19" ry="16" fill="#fff"/><ellipse cx="30" cy="90" rx="7" ry="15" transform="rotate(22 30 90)" fill="${dk}" ${st}/><ellipse cx="90" cy="90" rx="7" ry="15" transform="rotate(-22 90 90)" fill="${dk}" ${st}/>`;
+  if(k==='phoenix') body += `<ellipse cx="60" cy="96" rx="15" ry="13" fill="#FFE0B2"/><ellipse cx="31" cy="90" rx="8" ry="15" transform="rotate(22 31 90)" fill="#FFC83D" ${st}/><ellipse cx="89" cy="90" rx="8" ry="15" transform="rotate(-22 89 90)" fill="#FFC83D" ${st}/>`;
+  if(k==='lamb') body += `<g fill="#fff" stroke="#22305A" stroke-width="2.5">${[[38,80],[50,74],[62,73],[74,75],[84,82]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</g>`;
+  if(k==='koala') body += `<ellipse cx="60" cy="96" rx="15" ry="12" fill="${lt}"/>`;
+  const fc = k==='panda'||k==='lamb' ? '#3B4256' : k==='penguin' ? '#FFA94D' : dk;
+  const feet = `<ellipse cx="46" cy="112" rx="10" ry="6" fill="${fc}" ${st}/><ellipse cx="74" cy="112" rx="10" ry="6" fill="${fc}" ${st}/>`;
   let head = `<circle cx="60" cy="50" r="27" fill="${fill}" ${st}/>`;
   if(k==='fox') head += `<path d="M38,56 Q60,82 82,56 Q72,64 60,64 Q48,64 38,56 Z" fill="#fff"/>`;
   if(k==='puppy') head += `<ellipse cx="72" cy="44" rx="9" ry="8" fill="${lt}"/>`;
   if(k==='hamster') head += `<ellipse cx="40" cy="60" rx="9" ry="7" fill="${lt}"/><ellipse cx="80" cy="60" rx="9" ry="7" fill="${lt}"/>`;
   if(k==='panda') head += `<ellipse cx="49" cy="50" rx="8" ry="10" transform="rotate(20 49 50)" fill="#3B4256"/><ellipse cx="71" cy="50" rx="8" ry="10" transform="rotate(-20 71 50)" fill="#3B4256"/>`;
+  if(k==='penguin') head += `<path d="M38,54 Q40,36 60,40 Q80,36 82,54 Q80,74 60,76 Q40,74 38,54 Z" fill="#fff"/>`;
+  if(k==='monkey') head += `<path d="M42,48 Q50,36 60,44 Q70,36 78,48 Q84,66 60,74 Q36,66 42,48 Z" fill="#F3D3B5"/>`;
+  if(k==='lamb') extra += `<g fill="#fff" stroke="#22305A" stroke-width="2.5">${[[44,28],[54,22],[66,22],[76,28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8"/>`).join('')}</g>`;
   if(k==='unicorn') extra += `<path d="M54,26 L60,0 L66,26 Z" fill="#FFE066" ${st}/><path d="M56,18 L64,16 M57,10 L63,9" stroke="#E0A100" stroke-width="2"/><path d="M38,36 Q30,52 38,68 Q42,52 50,40 Z" fill="#B197FC" ${st}/><path d="M44,28 Q36,40 42,52 Q48,40 56,32 Z" fill="#FF8FB1" ${st}/>`;
   // face
   if(k==='owl') face = `<circle cx="49" cy="50" r="10" fill="#fff" ${st}/><circle cx="71" cy="50" r="10" fill="#fff" ${st}/><circle cx="49" cy="51" r="5" fill="#22305A"/><circle cx="71" cy="51" r="5" fill="#22305A"/><circle cx="51" cy="49" r="1.8" fill="#fff"/><circle cx="73" cy="49" r="1.8" fill="#fff"/><path d="M56,58 L64,58 L60,66 Z" fill="#FFA94D" ${st}/>`;
@@ -997,6 +1044,8 @@ function petSVG(pet, cls='pt', stage){
     face = `<circle cx="49" cy="50" r="4.6" fill="${k==='panda'?'#22305A':ec}"/><circle cx="71" cy="50" r="4.6" fill="${k==='panda'?'#22305A':ec}"/><circle cx="50.5" cy="48.5" r="1.7" fill="#fff"/><circle cx="72.5" cy="48.5" r="1.7" fill="#fff"/>`;
     face += `<ellipse cx="60" cy="58" rx="4" ry="3" fill="${k==='turtle'||k==='dragon'?'#22305A':'#FF7A9A'}"/><path d="M54,62 Q57,66 60,62 Q63,66 66,62" fill="none" stroke="#22305A" stroke-width="2.4" stroke-linecap="round"/>`;
     face += `<ellipse cx="42" cy="60" rx="5" ry="3.5" fill="#FF7A9A" opacity=".45"/><ellipse cx="78" cy="60" rx="5" ry="3.5" fill="#FF7A9A" opacity=".45"/>`;
+    if(k==='penguin'||k==='phoenix') face += `<path d="M54,56 L66,56 L60,65 Z" fill="${k==='penguin'?'#FFA94D':'#FFD43B'}" stroke="#22305A" stroke-width="2.4" stroke-linejoin="round"/>`;
+    if(k==='koala') face += `<ellipse cx="60" cy="58" rx="7" ry="8.5" fill="#3B4256"/><ellipse cx="58" cy="55" rx="2" ry="2.5" fill="#fff" opacity=".5"/>`;
     if(k==='kitten') face += `<path d="M30,56 L42,57 M30,62 L42,60 M90,56 L78,57 M90,62 L78,60" stroke="#22305A" stroke-width="1.8" stroke-linecap="round"/>`;
   }
   const acc = petAccSVG(pet.acc||'none');
@@ -1063,7 +1112,9 @@ const HABITATS = [
   {name:'Clover Meadow', col:'#C8F2D2', bg:'radial-gradient(circle at 82% 18%,#FFE27A 0 7%,transparent 7.5%),linear-gradient(#CFF3FF,#EFFBFF 52%,#8ED89A 52%,#62C377)'},
   {name:'Whisper Woods', col:'#FFE2B8', bg:'radial-gradient(circle at 20% 64%,#3E9B50 0 9%,transparent 9.5%),radial-gradient(circle at 86% 60%,#2F8A45 0 11%,transparent 11.5%),linear-gradient(#FFD8A8,#FFF1DE 50%,#9BCB7A 50%,#6FAE5C)'},
   {name:'Splash Cove', col:'#BFE8FF', bg:'radial-gradient(circle at 18% 22%,#fff 0 4%,transparent 4.5%),linear-gradient(#A9E4FF,#E7F8FF 46%,#4FB3F0 46%,#2E86DE 76%,#F4D58A 76%)'},
-  {name:'Cloud Peaks', col:'#E3DBFF', bg:'radial-gradient(circle at 25% 30%,#fff 0 9%,transparent 9.5%),radial-gradient(circle at 70% 22%,#fff 0 7%,transparent 7.5%),linear-gradient(#B7A6FF,#E9E3FF 60%,#FFFFFF 60%,#DCD3FF)'}
+  {name:'Cloud Peaks', col:'#E3DBFF', bg:'radial-gradient(circle at 25% 30%,#fff 0 9%,transparent 9.5%),radial-gradient(circle at 70% 22%,#fff 0 7%,transparent 7.5%),linear-gradient(#B7A6FF,#E9E3FF 60%,#FFFFFF 60%,#DCD3FF)'},
+  {name:'Sunset Dunes', col:'#FFE0B0', bg:'radial-gradient(circle at 78% 24%,#FFD43B 0 8%,transparent 8.5%),radial-gradient(ellipse at 22% 58%,#F7CF8C 0 22%,transparent 22.5%),linear-gradient(#FF9F7A,#FFD7A8 52%,#F4C27A 52%,#E8A85A)'},
+  {name:'Glimmer Caves', col:'#DCD4FA', bg:'radial-gradient(circle at 16% 28%,#9FE3FF 0 2.5%,transparent 3%),radial-gradient(circle at 84% 22%,#FF9FCB 0 2.5%,transparent 3%),radial-gradient(circle at 60% 12%,#E6DCFF 0 2%,transparent 2.5%),radial-gradient(circle at 36% 18%,#FFF3B0 0 1.5%,transparent 2%),linear-gradient(#5A4C8C,#7B6BB5 56%,#9A8AD6 56%,#6E5FA8)'}
 ];
 // lesson: the lesson that must be finished to meet it (-1 = from the start). rare: 1 common .. 4 legend
 const CRITTERS = [
@@ -1094,10 +1145,75 @@ const CRITTERS = [
   {id:'starfawn',name:'Starfawn',hab:3,lesson:20,rare:3,fact:'Its spots twinkle like little stars.',a:{shape:'tall',c:'#F4C76B',b:'#FFF1CF',ears:'horns',pat:'stars',pc:'#FFFFFF',feet:1,eyes:'sparkle'}},
   {id:'nimbuscat',name:'Nimbuscat',hab:3,lesson:20,rare:3,fact:'Makes a tiny rain cloud when it is grumpy.',a:{shape:'pear',c:'#D3D8E8',b:'#F5F7FC',ears:'pointy',tail:'curl',feet:1,mouth:'w',fuzz:1}},
   {id:'qwertle',name:'Qwertle',hab:3,lesson:21,rare:4,fact:'A wise old turtle with a shell made of keys.',a:{shape:'long',c:'#6CC77F',b:'#E0F6E4',pat:'keys',feet:1,eyes:'sleepy'}},
-  {id:'keyvern',name:'Keyvern',hab:3,lesson:21,rare:4,fact:'A friendly dragon that only flies for super typers.',a:{shape:'tall',c:'#4D8DFF',b:'#D8E6FF',ears:'horns',wings:'bat',tail:'spike',feet:1,mouth:'fang',gem:'#FFD43B'}}
+  {id:'keyvern',name:'Keyvern',hab:3,lesson:21,rare:4,fact:'A friendly dragon that only flies for super typers.',a:{shape:'tall',c:'#4D8DFF',b:'#D8E6FF',ears:'horns',wings:'bat',tail:'spike',feet:1,mouth:'fang',gem:'#FFD43B'}},
+  {id:'sandsnip',name:'Sandsnip',hab:4,lesson:-1,rare:1,fact:'A tiny sand fox with big ears for hearing whispers.',a:{shape:'pear',c:'#F2C27B',b:'#FFF0D6',ears:'pointy',tail:'fluff',feet:1}},
+  {id:'cactoo',name:'Cactoo',hab:4,lesson:1,rare:1,fact:'A little cactus that gives very careful hugs.',a:{shape:'tall',c:'#5DBB63',b:'#D9F5D3',pat:'spots',pc:'#3E9B50',gem:'#FF8FB1',feet:1}},
+  {id:'dunebug',name:'Dunebug',hab:4,lesson:5,rare:2,fact:'Rolls sand into balls bigger than itself.',a:{shape:'round',c:'#7A5CC8',b:'#E3D9FF',ears:'antenna',wings:'bug',pat:'spots',pc:'#5A3EA8',feet:1}},
+  {id:'sunscale',name:'Sunscale',hab:4,lesson:10,rare:2,fact:'A lizard that takes sun naps on warm rocks.',a:{shape:'long',c:'#FF9F43',b:'#FFE3C2',tail:'spike',pat:'stripes',pc:'#E0762A',feet:1,eyes:'sleepy'}},
+  {id:'mirajay',name:'Mirajay',hab:4,lesson:20,rare:3,fact:'A bird that shimmers so much it looks like a mirage.',a:{shape:'round',c:'#4ED1C6',b:'#DDF8F5',ears:'crest',wings:'feather',mouth:'beak',feet:1}},
+  {id:'blazewing',name:'Blazewing',hab:4,lesson:34,rare:4,fact:'A firebird whose feathers glow like a sunset.',a:{shape:'tall',c:'#FF7043',b:'#FFE0B2',ears:'crest',wings:'feather',tail:'flame',mouth:'beak',feet:1,eyes:'sparkle'}},
+  {id:'gemmouse',name:'Gemmouse',hab:5,lesson:-1,rare:1,fact:'Keeps shiny pebbles safe in its cheeks.',a:{shape:'pear',c:'#B9B3C9',b:'#EFEDF5',ears:'round',gem:'#FF6FAE',tail:'curl',feet:1}},
+  {id:'glowbit',name:'Glowbit',hab:5,lesson:2,rare:1,fact:'A cave worm that glows like a night-light.',a:{shape:'long',c:'#B6F36A',b:'#EEFFD6',ears:'antenna',eyes:'sparkle',pat:'spots',pc:'#8FD14F'}},
+  {id:'shardpaw',name:'Shardpaw',hab:5,lesson:8,rare:2,fact:'Its little crystals hum when it is happy.',a:{shape:'round',c:'#9D8CFF',b:'#E6E0FF',ears:'crest',feet:1,gem:'#C9F0FF'}},
+  {id:'lanternfin',name:'Lanternfin',hab:5,lesson:14,rare:2,fact:'A cave fish that brings its own little light.',a:{shape:'long',c:'#5B8BD0',b:'#D8E7FA',tail:'fish',ears:'antenna',eyes:'sparkle',mouth:'o'}},
+  {id:'opalowl',name:'Opalowl',hab:5,lesson:27,rare:3,fact:'An owl whose eyes shine in the dark.',a:{shape:'round',c:'#C7B8FF',b:'#F3EEFF',ears:'crest',wings:'feather',mouth:'beak',gem:'#FFFFFF',feet:1}},
+  {id:'geodrake',name:'Geodrake',hab:5,lesson:36,rare:4,fact:'A gentle dragon made of glittering crystal.',a:{shape:'tall',c:'#B197FC',b:'#EDE6FF',ears:'horns',wings:'bat',tail:'spike',pat:'stars',pc:'#FFFFFF',feet:1,gem:'#7FE3FF',mouth:'fang'}}
 ];
 const RARE_NAME = ['','Common','Uncommon','Rare','Legend'];
 const RARE_COL = ['','#8C98B8','#3FBF73','#8C6BF2','#FF9F43'];
+
+/* ---- critter evolutions: a friend grows each time you make friends with it again ---- */
+const CRITTER_EVO_AT = [0, 3, 6];  // friendships needed for each form
+const CRITTER_EVO = {
+  mossbun:[['Bloombun',{gem:'#FF8FB1',fuzz:1}],['Gardenhare',{shape:'tall',gem:'#FF5D8F',fuzz:1,pat:'spots',pc:'#5FA845',eyes:'sparkle'}]],
+  puddlepip:[['Splashpip',{pat:'spots',pc:'#4FA6E8',mouth:'w'}],['Rainbloop',{c:'#5AA8FF',pat:'stars',pc:'#FFFFFF',eyes:'sparkle',crown:1}]],
+  sproutle:[['Sproutbud',{shape:'tall',gem:'#FF8FB1'}],['Blossomtree',{shape:'tall',c:'#8FD14F',pat:'spots',pc:'#FF8FB1',eyes:'sparkle',tail:'fluff'}]],
+  honeybuzz:[['Buzzbloom',{gem:'#FF8FB1'}],['Honeyqueen',{shape:'tall',crown:1,eyes:'sparkle'}]],
+  pebblit:[['Boulderbit',{shape:'pear',claws:1}],['Craggon',{shape:'tall',c:'#8E99B3',claws:1,tail:'spike',eyes:'open'}]],
+  thistlehog:[['Bristlehog',{pat:'spots',pc:'#8F63D6',tail:'spike'}],['Thornbloom',{shape:'tall',gem:'#FF8FB1',tail:'spike',eyes:'sparkle'}]],
+  clovercub:[['Luckybear',{gem:'#2FAE55',pat:'spots',pc:'#A86F43'}],['Cloverking',{shape:'tall',crown:1,claws:1}]],
+  dandefluff:[['Dandepuff',{wings:'bug'}],['Dandestar',{wings:'feather',pat:'stars',pc:'#FFD43B'}]],
+  sunnyroo:[['Sunnyboing',{pat:'stripes',pc:'#FF8A1F'}],['Solaroo',{c:'#FF8A3D',pat:'stars',pc:'#FFF3B0',eyes:'sparkle',gem:'#FFD43B'}]],
+  twiglet:[['Branchlet',{ears:'horns'}],['Elderoak',{shape:'pear',c:'#8F6239',ears:'horns',pat:'spots',pc:'#4CC46A',claws:1,eyes:'open'}]],
+  glowmoth:[['Shimmoth',{pat:'stars',pc:'#FFF3B0'}],['Moonmoth',{c:'#A68BFF',wings:'feather',pat:'stars',pc:'#FFF3B0',gem:'#FFF3B0'}]],
+  mapleowl:[['Mapleseer',{gem:'#FFD43B'}],['Harvestowl',{shape:'tall',c:'#D9682A',gem:'#FFD43B',pat:'spots',pc:'#FFC04D'}]],
+  rockroo:[['Boulderoo',{claws:1}],['Cliffroo',{c:'#6F84B0',claws:1,ears:'horns',gem:'#9FE3FF'}]],
+  snowpuff:[['Frostpuff',{ears:'pointy',pat:'stars',pc:'#BFE3FF'}],['Blizzapuff',{shape:'tall',wings:'feather',pat:'stars',pc:'#9AD0FF',eyes:'sparkle',crown:1}]],
+  emberkit:[['Blazekit',{gem:'#FFD43B'}],['Sunfox',{shape:'tall',c:'#FF5A3D',pat:'stripes',pc:'#FFC83D',eyes:'sparkle',gem:'#FFD43B'}]],
+  frostfox:[['Glacifox',{pat:'stars',pc:'#FFFFFF'}],['Auroravix',{c:'#7FC4FF',pat:'stars',pc:'#FFFFFF',gem:'#C9B6FF',wings:'feather'}]],
+  bubblefin:[['Bubbleray',{pat:'spots',pc:'#2AA39E'}],['Tidalfin',{c:'#1FA9C9',pat:'stripes',pc:'#9FF0FF',ears:'crest',eyes:'sparkle'}]],
+  coralcrab:[['Coralclaw',{pat:'stripes',pc:'#E8604F'}],['Coralcastle',{shape:'round',crown:1,pat:'spots',pc:'#FFC2DD',eyes:'sparkle'}]],
+  driftseal:[['Surfseal',{pat:'spots',pc:'#8FA3BF',eyes:'open'}],['Moonseal',{c:'#9DB2D6',pat:'stars',pc:'#FFFFFF',gem:'#FFFFFF',eyes:'sparkle'}]],
+  squiddle:[['Squidoodle',{pat:'stripes',pc:'#8F5BE6'}],['Krakenpal',{c:'#8E52F5',pat:'stars',pc:'#FFFFFF',gem:'#FFD43B',eyes:'sparkle'}]],
+  pearlwhirl:[['Pearlglow',{pat:'stars',pc:'#FFFFFF'}],['Shellstar',{shape:'tall',c:'#FF9FCB',pat:'stars',pc:'#FFFFFF',wings:'feather'}]],
+  tidetoad:[['Tidecroak',{ears:'round'}],['Stormtoad',{c:'#2F9C7C',pat:'stripes',pc:'#9FF0D0',crown:1}]],
+  cloudlamb:[['Puffylamb',{pat:'stars',pc:'#C9D2F0'}],['Skyram',{shape:'tall',ears:'horns',pat:'stars',pc:'#B7A6FF',eyes:'sparkle'}]],
+  breezebat:[['Gustbat',{pat:'stars',pc:'#C9D2F0'}],['Stormwing',{c:'#3E4C80',pat:'stars',pc:'#FFE27A',gem:'#FFE27A',eyes:'sparkle'}]],
+  starfawn:[['Twinkledeer',{gem:'#FFF3B0'}],['Galaxstag',{c:'#6C5CE7',pat:'stars',pc:'#FFFFFF',gem:'#FFD43B'}]],
+  nimbuscat:[['Drizzlecat',{pat:'spots',pc:'#AEB8CC'}],['Stormpaw',{c:'#9AA6C8',pat:'stripes',pc:'#FFE27A',wings:'feather',eyes:'sparkle'}]],
+  qwertle:[['Keyshell',{gem:'#FFD43B'}],['Qwertoise',{shape:'round',gem:'#FFD43B',crown:1,eyes:'sparkle'}]],
+  keyvern:[['Keydragon',{pat:'keys'}],['Keystorm',{c:'#2F6BFF',pat:'keys',crown:1,eyes:'sparkle'}]],
+  sandsnip:[['Dunesnip',{pat:'spots',pc:'#D9A35A'}],['Sandsphinx',{shape:'tall',gem:'#3FA9F5',crown:1,eyes:'sparkle'}]],
+  cactoo:[['Cactbloom',{gem:'#FF5D8F',claws:1}],['Cactower',{claws:1,crown:1,eyes:'sparkle'}]],
+  dunebug:[['Dunebeetle',{ears:'horns'}],['Scarabeam',{c:'#3FA9F5',ears:'horns',pat:'stars',pc:'#FFE27A',gem:'#FFD43B'}]],
+  sunscale:[['Blazescale',{ears:'crest',eyes:'open'}],['Sunsaur',{shape:'pear',ears:'crest',claws:1,gem:'#FFD43B',eyes:'open'}]],
+  mirajay:[['Shimmerjay',{pat:'stars',pc:'#FFFFFF'}],['Prismajay',{c:'#3FB6E8',pat:'stars',pc:'#FFE27A',gem:'#FF8FB1',eyes:'sparkle'}]],
+  blazewing:[['Sunblaze',{pat:'stars',pc:'#FFE27A'}],['Phoenixa',{c:'#FF5233',pat:'stars',pc:'#FFE27A',gem:'#FFD43B'}]],
+  gemmouse:[['Gemsqueak',{pat:'spots',pc:'#FF9FCB'}],['Jewelmouse',{c:'#A39BC2',pat:'stars',pc:'#FF9FCB',crown:1,eyes:'sparkle'}]],
+  glowbit:[['Glowlong',{pat:'stripes',pc:'#7FD13A'}],['Lumiwyrm',{shape:'tall',wings:'bug',pat:'stars',pc:'#FFFFFF',gem:'#FFF3B0'}]],
+  shardpaw:[['Shardcub',{claws:1}],['Crystalbear',{shape:'tall',ears:'round',claws:1,pat:'stars',pc:'#FFFFFF',crown:1}]],
+  lanternfin:[['Glowfin',{pat:'spots',pc:'#FFE27A'}],['Beaconfin',{c:'#3F6FB8',ears:'crest',pat:'stars',pc:'#FFE27A',gem:'#FFE27A'}]],
+  opalowl:[['Opalseer',{pat:'stars',pc:'#FFFFFF'}],['Prismowl',{shape:'tall',c:'#B197FC',pat:'stars',pc:'#FFE27A',eyes:'sparkle'}]],
+  geodrake:[['Geowyrm',{claws:1}],['Crystaldrake',{c:'#9775FA',claws:1,crown:1,eyes:'sparkle'}]]
+};
+CRITTERS.forEach(c=>{ c.evo = CRITTER_EVO[c.id] || []; });
+function critterStageFor(c, n){ let s = 0; for(let i=1; i<=c.evo.length; i++) if((n||0) >= CRITTER_EVO_AT[i]) s = i; return s; }
+// the critter as it looks at a form (0 = how it is found in the wild)
+function critterForm(c, stage){
+  if(!c || !stage || !c.evo[stage-1]) return c;
+  const e = c.evo[stage-1];
+  return Object.assign({}, c, {name:e[0], baseName:c.name, stage, a:Object.assign({}, c.a, e[1])});
+}
 
 /* body shapes on a 120 x 120 canvas: path, face height, top of head, bottom */
 const CR_SHAPE = {
@@ -1146,6 +1262,7 @@ function critterSVG(c, cls='cr'){
   if(a.claws) body += `<circle cx="14" cy="${ey+8}" r="9" fill="${col}" ${st}/><path d="M8,${ey+2} L14,${ey+8}" stroke="${ink}" stroke-width="3"/><circle cx="106" cy="${ey+8}" r="9" fill="${col}" ${st}/><path d="M112,${ey+2} L106,${ey+8}" stroke="${ink}" stroke-width="3"/>`;
   const feet = a.feet ? `<ellipse cx="44" cy="${S.bot}" rx="11" ry="6" fill="${dk}" ${st}/><ellipse cx="76" cy="${S.bot}" rx="11" ry="6" fill="${dk}" ${st}/>` : '';
   if(a.gem) front += `<path d="M60,${top+6} L66,${top+12} L60,${top+18} L54,${top+12} Z" fill="${a.gem}" ${st}/>`;
+  if(a.crown) top1 += `<path d="M47,${top+4} L44,${top-14} L53,${top-5} L60,${top-18} L67,${top-5} L76,${top-14} L73,${top+4} Z" fill="#FFD43B" ${st}/><circle cx="60" cy="${top-3}" r="3" fill="#FF5D8F"/>`;
   // face
   const ex = 14, cx = 60;
   let eyes;
@@ -1159,7 +1276,13 @@ function critterSVG(c, cls='cr'){
   if(a.mouth==='beak') mouth = `<path d="M${cx-6},${my-3} L${cx+6},${my-3} L${cx},${my+6} Z" fill="#FFA94D" ${st}/>`;
   if(a.mouth==='fang') mouth += `<path d="M${cx-4},${my+2} L${cx-2},${my+7} L${cx},${my+3}" fill="#fff" stroke="${ink}" stroke-width="1.8"/>`;
   const cheeks = `<ellipse cx="${cx-ex-8}" cy="${ey+9}" rx="5" ry="3.5" fill="${a.cheek||'#FF7A9A'}" opacity=".45"/><ellipse cx="${cx+ex+8}" cy="${ey+9}" rx="5" ry="3.5" fill="${a.cheek||'#FF7A9A'}" opacity=".45"/>`;
-  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(34,48,90,.15)"/>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</svg>`;
+  const sg = c.stage || 0;
+  let aura = '', spark = '';
+  if(sg>=2) aura = `<defs><radialGradient id="cau${u}"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="66" r="58" fill="url(#cau${u})"/>`;
+  if(sg>=1) spark = STAR(14,30,5,'#FFD43B','#22305A') + STAR(106,24,4.5,'#FFD43B','#22305A');
+  if(sg>=2) spark += STAR(104,96,4,'#FFD43B') + STAR(16,92,3.5,'#FFD43B');
+  const grow = sg ? `transform="translate(60 108) scale(${sg>=2?1.08:1.04}) translate(-60 -108)"` : '';
+  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${aura}<ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(34,48,90,.15)"/><g ${grow}>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</g>${spark}</svg>`;
 }
 const critterById = id => CRITTERS.find(c=>c.id===id);
 
@@ -1172,18 +1295,27 @@ const PET_FORMS = [
   {name:'Big', at:3, why:'S and L'},
   {name:'Super', at:6, why:'the Home Row'},
   {name:'Star', at:12, why:'the Top Row'},
-  {name:'Legend', at:18, why:'the Bottom Row'}
+  {name:'Legend', at:18, why:'the Bottom Row'},
+  {name:'Mega', at:26, why:'Big Letters'},
+  {name:'Cosmic', at:29, why:'the Number Row'},
+  {name:'Mythic', at:33, why:'the Marks'},
+  {name:'Ultimate', at:36, why:'the Stories'}
 ];
 function formOverlay(stage, u){
   // drawn on the 120 x 120 pet canvas: back layer (wings, aura) and front layer (marks, sparkles)
   const st = 'stroke="#22305A" stroke-width="2.5" stroke-linejoin="round"';
   let back = '', front = '';
-  if(stage>=4) back += `<defs><radialGradient id="aura${u}"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="66" r="58" fill="url(#aura${u})"/>`;
+  const ac = stage>=6 ? '#B9A3FF' : '#FFF3B0';
+  if(stage>=5) back += `<ellipse cx="60" cy="10" rx="20" ry="5" fill="none" stroke="#22305A" stroke-width="7"/><ellipse cx="60" cy="10" rx="20" ry="5" fill="none" stroke="#FFD43B" stroke-width="3.5"/>`;
+  if(stage>=7) back += `<defs><linearGradient id="mw${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9FCB"/><stop offset=".35" stop-color="#FFE27A"/><stop offset=".7" stop-color="#9FE3FF"/><stop offset="1" stop-color="#C9B6FF"/></linearGradient></defs>`;
+  if(stage>=4) back += `<defs><radialGradient id="aura${u}"><stop offset="0" stop-color="${ac}" stop-opacity=".9"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="66" r="58" fill="url(#aura${u})"/>`;
   if(stage>=2){ const big = stage>=3; const w = big ? 'M34,80 Q-2,66 4,32 Q18,52 38,58 Z M86,80 Q122,66 116,32 Q102,52 82,58 Z' : 'M36,82 Q10,74 12,50 Q22,62 38,64 Z M84,82 Q110,74 108,50 Q98,62 82,64 Z';
-    back += `<path d="${w}" fill="${big?'#FFF3B0':'#FFFFFF'}" ${st}/>`; if(big) back += `<path d="M14,44 Q22,58 34,62 M106,44 Q98,58 86,62" fill="none" stroke="#E0A100" stroke-width="2"/>`; }
+    back += `<path d="${w}" fill="${stage>=7?`url(#mw${u})`:big?'#FFF3B0':'#FFFFFF'}" ${st}/>`; if(big) back += `<path d="M14,44 Q22,58 34,62 M106,44 Q98,58 86,62" fill="none" stroke="#E0A100" stroke-width="2"/>`; }
   if(stage>=1) front += `<path d="M60,104 C54,99 52,95 55,93 C57,92 59,93 60,95 C61,93 63,92 65,93 C68,95 66,99 60,104 Z" fill="#FF5D8F" stroke="#22305A" stroke-width="1.8"/>`;
   if(stage>=3) front += STAR(60,30,6,'#FFD43B','#22305A');
   if(stage>=4) front += STAR(14,22,5,'#FFD43B')+STAR(106,18,4,'#FFD43B')+STAR(100,100,4,'#FFD43B')+STAR(18,96,3.5,'#FFD43B');
+  if(stage>=6) front += `<g fill="#fff">${[[26,40],[96,46],[30,70],[92,74],[50,14],[74,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g>`;
+  if(stage>=8) front += `<ellipse cx="60" cy="98" rx="52" ry="12" fill="none" stroke="#FFD43B" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/>` + STAR(8,60,4,'#FF9FCB','#22305A') + STAR(112,60,4,'#9FE3FF','#22305A');
   return {back, front};
 }
 
@@ -1192,12 +1324,27 @@ function formOverlay(stage, u){
 const BLOCKS = [
   {id:'g',name:'Grassy',c:'#A9773F',tier:1},{id:'d',name:'Mud',c:'#A8743F',tier:1},{id:'s',name:'Pebble',c:'#AEB8CC',tier:1},
   {id:'w',name:'Plank',c:'#E0A866',tier:1},{id:'l',name:'Leafy',c:'#4CC46A',tier:1},{id:'a',name:'Sand',c:'#F4D58A',tier:1},
+  {id:'o',name:'Log',c:'#A06E40',tier:1},
   {id:'h',name:'Splash',c:'#5BB8FF',tier:2},{id:'c',name:'Cloud',c:'#FFFFFF',tier:2},{id:'b',name:'Brick',c:'#EE7A6A',tier:2},
   {id:'i',name:'Glass',c:'#DDF3FF',tier:2},{id:'f',name:'Flower',c:'#FF8FB1',tier:2},{id:'n',name:'Snow',c:'#F4FAFF',tier:2},
-  {id:'p',name:'Candy',c:'#FFB3D6',tier:3},{id:'t',name:'Lantern',c:'#FFD43B',tier:3},
-  {id:'x',name:'Star',c:'#FFC83D',tier:4},{id:'y',name:'Crystal',c:'#B197FC',tier:4}
+  {id:'k',name:'Clay',c:'#E2834A',tier:2},
+  {id:'p',name:'Candy',c:'#FFB3D6',tier:3},{id:'t',name:'Lantern',c:'#FFD43B',tier:3},{id:'u',name:'Coral',c:'#FF8A78',tier:3},
+  {id:'x',name:'Star',c:'#FFC83D',tier:4},{id:'y',name:'Crystal',c:'#B197FC',tier:4},{id:'z',name:'Moon Rock',c:'#C7CCDD',tier:4},
+  // made only at the crafting bench (never handed out as rewards)
+  {id:'m',name:'Mossy',c:'#98A3BC',tier:1,craft:1},{id:'e',name:'Hay',c:'#F2C24E',tier:1,craft:1},
+  {id:'q',name:'Pumpkin',c:'#FF9A3C',tier:2,craft:1},{id:'j',name:'Jelly',c:'#6FDC96',tier:3,craft:1},
+  {id:'v',name:'Lava',c:'#FF7A1F',tier:3,craft:1},{id:'M',name:'Ice Cream',c:'#FFF0D6',tier:3,craft:1},
+  {id:'G',name:'Gold',c:'#F7C531',tier:4,craft:1},{id:'r',name:'Rainbow',c:'#FFFFFF',tier:4,craft:1}
 ];
 const blockById = id => BLOCKS.find(b=>b.id===id);
+// crafting bench: one of each block in `in` makes `n` of `out`. A recipe opens with the hardest block it uses.
+const RECIPES = [
+  {in:['o'], out:'w', n:3}, {in:['s','l'], out:'m', n:2}, {in:['l','a'], out:'e', n:2},
+  {in:['d','a'], out:'b', n:2}, {in:['d','l','f'], out:'q', n:2}, {in:['a','t'], out:'i', n:3},
+  {in:['p','h'], out:'j', n:2}, {in:['b','t'], out:'v', n:2}, {in:['p','n'], out:'M', n:2},
+  {in:['x','a','s'], out:'G', n:3}, {in:['x','y','c'], out:'r', n:3}
+];
+RECIPES.forEach(r=>{ r.tier = Math.max(blockById(r.out).tier, ...r.in.map(id=>blockById(id).tier)); });
 /* ---- Block Builder art: chunky toy blocks that join up with their neighbours ----
    Each cell is drawn in passes across the whole world (glow, shadow, outline, fill, detail, sprites),
    so same-kind blocks next to each other melt into one shape with a single outline. Original art. */
@@ -1218,10 +1365,22 @@ const BLOOK = {
   p:{fill:'#FF9ECB', hi:'#FFCDE4', lo:'#E06BA3'},
   t:{fill:'#7A5A3A', hi:'#A47B52', lo:'#57402A', glow:1},
   x:{fill:'#FFC53D', hi:'#FFE38A', lo:'#DB950F'},
-  y:{fill:'#A88BFA', hi:'#D3C4FF', lo:'#7A5BDF'}
+  y:{fill:'#A88BFA', hi:'#D3C4FF', lo:'#7A5BDF'},
+  o:{fill:'#A06E40', hi:'#C99460', lo:'#714A28'},
+  k:{fill:'#E2834A', hi:'#F6AE7C', lo:'#B45A27'},
+  u:{fill:'#FF8A78', hi:'#FFB8AA', lo:'#D85E4E'},
+  z:{fill:'#C7CCDD', hi:'#EEF1FA', lo:'#8E95AE'},
+  m:{fill:'#98A3BC', hi:'#A8E3A0', lo:'#727D97'},
+  e:{fill:'#F2C24E', hi:'#FFE08A', lo:'#C99524'},
+  q:{fill:'#FF9A3C', hi:'#FFC27A', lo:'#D96E14'},
+  j:{fill:'#6FDC96', hi:'#C9F7D9', lo:'#33AE68', op:.85},
+  v:{fill:'#FF7A1F', hi:'#FFD166', lo:'#C9400F', glow:1},
+  M:{fill:'#FFF0D6', hi:'#FFD0E2', lo:'#E5C79A'},
+  G:{fill:'#F7C531', hi:'#FFE98A', lo:'#C9921A'},
+  r:{fill:'#FFFFFF', hi:'#FFFFFF', lo:'#C9B8FF'}
 };
 // blocks that let grass, snow caps and light through from above
-const SEE_THROUGH = '.fci';
+const SEE_THROUGH = '.fcij';
 function rrPath(x, y, w, h, r){
   const [a,b,c,d] = r, f = n => +n.toFixed(2);
   return `M${f(x+a)},${f(y)}H${f(x+w-b)}${b?`A${b},${b} 0 0 1 ${f(x+w)},${f(y+b)}`:''}V${f(y+h-c)}${c?`A${c},${c} 0 0 1 ${f(x+w-c)},${f(y+h)}`:''}H${f(x+d)}${d?`A${d},${d} 0 0 1 ${f(x)},${f(y+h-d)}`:''}V${f(y+a)}${a?`A${a},${a} 0 0 1 ${f(x+a)},${f(y)}`:''}Z`;
@@ -1324,6 +1483,58 @@ function texture(id, X, Y, n, gx, gy){
     }
     case 'p': return t(`<g stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".9"><path d="M3.5,11 L11,3.5 M3.5,20 L20,3.5 M12,20.5 L20.5,12"/></g><ellipse cx="8" cy="7" rx="3" ry="1.6" fill="#fff" opacity=".55" transform="rotate(-35 8 7)"/>`);
     case 't': return t(`<rect x="4.6" y="4.2" width="14.8" height="15.6" rx="3.4" fill="#FFD35C" stroke="${BINK}" stroke-width="1.2"/><rect x="6.8" y="6.4" width="10.4" height="11.2" rx="2.4" fill="#FFF6CF"/><path d="M12,8 q3.2,3.6 0,7.6 q-3.2,-4 0,-7.6 z" fill="#FFB020"/><path d="M12,10.6 q1.4,1.8 0,3.6 q-1.4,-1.8 0,-3.6 z" fill="#FFF3B0"/><path d="M4.6,9.2h14.8 M4.6,14.8h14.8 M12,4.2v2.2 M12,17.6v2.2" stroke="#C98A1E" stroke-width=".9" opacity=".6"/>`);
+    case 'o': {
+      let s = [5,10,15,19].map((xx,k)=>`<path d="M${(xx+R(k)*1.5).toFixed(1)},${n.jU?0:5} q${(R(k+4)*2-1).toFixed(1)},7 0,${n.jU&&n.jD?24:n.jU||n.jD?19:15}" fill="none" stroke="#714A28" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>`).join('');
+      if(R(9) > .5) s += `<ellipse cx="${(8+R(10)*8).toFixed(1)}" cy="${(10+R(11)*5).toFixed(1)}" rx="2.1" ry="2.7" fill="#7B5230" stroke="#5A3A1F" stroke-width=".8"/>`;
+      return t(s);
+    }
+    case 'k': return t(`<path d="M${n.jL?0:2.5},9 H${n.jR?24:21.5} M${n.jL?0:2.5},15.5 H${n.jR?24:21.5}" stroke="#F6AE7C" stroke-width="1.6" opacity=".75"/>` + dot(6+R(1)*12, 12.3, .9, '#B45A27') + dot(5+R(2)*14, 18.5, .8, '#B45A27'));
+    case 'u': return t([[7,8],[15,7],[11,14],[18,15],[7,18]].map(([cx,cy],k)=>dot(cx+R(k)*2-1, cy+R(k+5)*2-1, 1.6, '#C84E3E', .85)).join('') + dot(13,10,1,'#FFD0C6') + dot(4.5,13,.8,'#FFD0C6'));
+    case 'z': {
+      const cr = (cx,cy,rr) => `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr}" fill="#A9AFC6"/><path d="M${(cx-rr*.8).toFixed(1)},${(cy-rr*.3).toFixed(1)} a${rr},${rr} 0 0 1 ${(rr*1.4).toFixed(1)},-${(rr*.4).toFixed(1)}" fill="none" stroke="#F4F6FC" stroke-width=".9"/>`;
+      return t(cr(8+R(1)*3, 9+R(2)*3, 3) + cr(16+R(3)*2, 15+R(4)*2, 2.3) + cr(7, 18, 1.4) + `<path d="M18.5,5 l.6,1.3 l1.3,.6 l-1.3,.6 l-.6,1.3 l-.6,-1.3 l-1.3,-.6 l1.3,-.6 z" fill="#fff"/>`);
+    }
+    case 'm': {
+      let s = `<path d="M5,12 q3,-2 6,0 M13,17 q3,-2 6,0" fill="none" stroke="#727D97" stroke-width="1.1" stroke-linecap="round"/>` + dot(15+R(1)*4, 9, 1, '#727D97');
+      s += [[4+R(2)*3,14],[17,20],[9+R(3)*4,19]].map(([cx,cy])=>`<ellipse cx="${cx.toFixed(1)}" cy="${cy}" rx="2.8" ry="1.8" fill="#5FBF5A"/>`).join('');
+      if(!n.jU){
+        const x0 = n.jL ? -.6 : .9, x1 = n.jR ? 24.6 : 23.1;
+        s += `<path d="${rrPath(x0, .9, x1-x0, 5, [n.r[0]?5.5:0, n.r[1]?5.5:0, 0, 0])}" fill="#5FBF5A"/>` +
+          [5,11,17].map(bx=>`<path d="M${(bx+R(bx)*2).toFixed(1)},5.5 q1,${(3+R(bx+1)*3).toFixed(1)} 2,0 z" fill="#5FBF5A"/>`).join('');
+      }
+      return t(s);
+    }
+    case 'e': {
+      let s = '';
+      for(let k=0;k<7;k++){ const xx = 3+R(k)*17, yy = 4+R(k+9)*14; s += `<path d="M${xx.toFixed(1)},${yy.toFixed(1)} l${(R(k+20)*4-2).toFixed(1)},4" stroke="#C99524" stroke-width="1" stroke-linecap="round"/>`; }
+      return t(s + `<path d="M${n.jL?0:2},12 H${n.jR?24:22}" stroke="#B8562E" stroke-width="2"/>`);
+    }
+    case 'q': {
+      const face = !n.jL && !n.jR && R(5) > .5;
+      let s = face ? `<path d="M7.6,11.2 l1.8,-2.6 l1.8,2.6z M12.8,11.2 l1.8,-2.6 l1.8,2.6z" fill="#7A3A0A"/><path d="M8,15 q4,3.6 8,0" stroke="#7A3A0A" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+                   : `<path d="M8.5,${n.jU?0:5} q-3,7 0,${n.jU||n.jD?17:15} M15.5,${n.jU?0:5} q3,7 0,${n.jU||n.jD?17:15}" stroke="#D96E14" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+      if(!n.jU) s += `<path d="M12,3.5 q.6,-3 3,-4.2" stroke="#3E8E3A" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M14,-.4 q4,-2.2 5.6,1 q-3.6,1.6 -5.6,-1z" fill="#5DCB6A" stroke="#2F8F49" stroke-width=".8"/>`;
+      return t(s);
+    }
+    case 'j': return t(dot(7+R(1)*3, 15+R(2)*3, 1.4, '#fff', .7) + dot(16+R(3)*3, 11+R(4)*4, 1, '#fff', .7) + dot(11, 19, .8, '#fff', .6) + `<path d="M5,7.5 q2,-2 5,-2" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/>`);
+    case 'v': return t(`<path d="M${(3+R(1)*3).toFixed(1)},${(9+R(2)*3).toFixed(1)} q3,-3 6,0 t6,0" fill="none" stroke="#FFD166" stroke-width="2.2" stroke-linecap="round"/><path d="M${(6+R(3)*4).toFixed(1)},${(16+R(4)*2).toFixed(1)} q3,-2.5 6,0" fill="none" stroke="#FFE59A" stroke-width="1.8" stroke-linecap="round"/>` + dot(17+R(5)*3, 18, 1.4, '#9C2F0A', .8) + dot(6, 6+R(6)*2, 1.1, '#9C2F0A', .7));
+    case 'M': {
+      const sp = ['#FF6B9A','#4DABF7','#69DB7C','#FFD43B','#B197FC'];
+      let s = '';
+      for(let k=0;k<5;k++){ const xx = 4+R(k)*15, yy = (n.jU?4:10)+R(k+7)*(n.jU?14:8), a = Math.round(R(k+14)*180); s += `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="3.2" height="1.3" rx=".65" fill="${sp[k]}" transform="rotate(${a} ${(xx+1.6).toFixed(1)} ${(yy+.65).toFixed(1)})"/>`; }
+      if(!n.jU){
+        const x0 = n.jL ? -.6 : .9, x1 = n.jR ? 24.6 : 23.1;
+        s = `<path d="${rrPath(x0, .9, x1-x0, 5.6, [n.r[0]?5.5:0, n.r[1]?5.5:0, 0, 0])}" fill="#FF9EC4"/>` +
+          [4,10,16].map((bx,k)=>`<path d="M${(bx+R(k+30)*2).toFixed(1)},6 q1.4,${(2.5+R(k+33)*3).toFixed(1)} 2.8,0 z" fill="#FF9EC4"/>`).join('') + s;
+      }
+      return t(s);
+    }
+    case 'G': return t(`<g stroke="#FFF7C9" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M5,13 L13,5 M9,19 L19,9"/></g>` + `<path d="M${(16+R(1)*3).toFixed(1)},4.5 l.7,1.5 l1.5,.7 l-1.5,.7 l-.7,1.5 l-.7,-1.5 l-1.5,-.7 l1.5,-.7 z" fill="#fff"/>`);
+    case 'r': {
+      const cols = ['#FF6B6B','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC'];
+      const x0 = n.jL ? 0 : 2.4, x1 = n.jR ? 24 : 21.6, y0 = n.jU ? 0 : 3.2, y1 = n.jD ? 24 : 20.8, h = (y1-y0)/6;
+      return t(cols.map((c,k)=>`<rect x="${x0}" y="${(y0+k*h).toFixed(2)}" width="${(x1-x0).toFixed(2)}" height="${(h+.3).toFixed(2)}" fill="${c}"/>`).join('') + `<path d="M6,7 q2,-2 5,-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/>`);
+    }
     case 'x': return t(STAR(12,12.6,7.2,'#FFF1A6',BINK) + dot(5.5,5.5,1.2,'#fff',.9) + `<path d="M19,17.5 l.8,1.6 l1.6,.8 l-1.6,.8 l-.8,1.6 l-.8,-1.6 l-1.6,-.8 l1.6,-.8 z" fill="#fff" opacity=".9"/>`);
     case 'y': return t(`<path d="M12,3.8 L18.6,10 L12,20.6 L5.4,10 Z" fill="#E6DCFF" stroke="${BINK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.4,10 H18.6 M12,3.8 L9.8,10 L12,20.6 L14.2,10 Z" fill="none" stroke="#9479EE" stroke-width=".9"/><path d="M8.5,8.4 l2,-2.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`);
   }
@@ -1505,6 +1716,8 @@ function fixPlayer(p){
   const obj = x => x && typeof x==='object' && !Array.isArray(x);
   if(!obj(p.critters)) p.critters = {};
   for(const k of Object.keys(p.critters)) if(typeof p.critters[k]!=='number' || !(p.critters[k]>0)) delete p.critters[k];
+  if(!obj(p.critEvo)) p.critEvo = {};  // the critter forms this kid has already seen evolve
+  for(const k of Object.keys(p.critEvo)) if(typeof p.critEvo[k]!=='number') delete p.critEvo[k];
   if(!obj(p.blocks)) p.blocks = {};
   for(const k of Object.keys(p.blocks)) if(typeof p.blocks[k]!=='number' || !(p.blocks[k]>=0)) delete p.blocks[k]; else p.blocks[k] = Math.floor(p.blocks[k]);
   if(!obj(p.world)) p.world = {g:'',c:[],gift:0,placed:0};
@@ -1512,6 +1725,7 @@ function fixPlayer(p){
   if(!Array.isArray(p.world.c)) p.world.c = [];
   p.world.c = p.world.c.filter(f=>Array.isArray(f) && f.length===3 && typeof f[0]==='number' && typeof f[1]==='number' && typeof f[2]==='string').slice(0,12);
   if(typeof p.world.placed!=='number') p.world.placed = 0;
+  if(typeof p.world.crafted!=='number') p.world.crafted = 0;
   if(!obj(p.gate) || typeof p.gate.free!=='number') p.gate = {free:0};
   if(!obj(p.pay)) p.pay = {day:'',n:0};
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
@@ -1534,7 +1748,7 @@ function blankPlayer(name){
     fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{},
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
-    critters:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, evoSeen:0,
+    critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, evoSeen:0,
     gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
 }
 
@@ -3082,7 +3296,7 @@ const TIER_WHY = ['', '', 'the Home Row', 'the Top Row', 'the Bottom Row'];
 const blocksFor = acc => 2 + (acc>=.9 ? 2 : acc>=.75 ? 1 : 0);
 function rewardBlocks(n){
   if(!n || n<=0) return '';
-  const t = blockTier(), pool = BLOCKS.filter(b=>b.tier<=t), next = BLOCKS.filter(b=>b.tier===t+1);
+  const t = blockTier(), pool = BLOCKS.filter(b=>!b.craft && b.tier<=t), next = BLOCKS.filter(b=>!b.craft && b.tier===t+1);
   const got = [];
   for(let i=0;i<n;i++){
     const b = (next.length && Math.random()<.06) ? rnd(next) : rnd(pool);
@@ -3096,6 +3310,18 @@ const blockCount = () => Object.values(P.blocks).reduce((s,n)=>s+(n||0),0);
 /* ---------- critters ---------- */
 const critterOpen = c => c.lesson < 0 || lessonDone(c.lesson);
 const caughtCount = () => CRITTERS.filter(c=>P.critters[c.id]).length;
+// friends grow: 3 friendships for the first evolution, 6 for the second
+const critterStage = c => critterStageFor(c, P.critters[c.id]||0);
+const myCritter = c => c ? critterForm(c, critterStage(c)) : c;
+function evoHint(c){
+  const s = critterStage(c); if(s >= c.evo.length) return 'All grown up!';
+  const left = CRITTER_EVO_AT[s+1] - (P.critters[c.id]||0);
+  return `Make friends ${left} more time${left===1?'':'s'} to evolve!`;
+}
+function evoRow(c){
+  const s = critterStage(c);
+  return `<div class="evorow">${[0,1,2].slice(0, c.evo.length+1).map(i=>`<span class="${i===s?'on':''}">${critterSVG(critterForm(c,i), i<=s?'cr':'cr sil')}</span>`).join('<i>➜</i>')}</div>`;
+}
 function pickCritter(avoid=[]){
   let pool = CRITTERS.filter(c=>critterOpen(c) && !avoid.includes(c.id));
   if(!pool.length) pool = CRITTERS.filter(critterOpen);
@@ -3116,7 +3342,7 @@ function practiceWords(n, minLen=2){
   return out;
 }
 const tilePetArt = pet => `<svg class="art" viewBox="0 0 120 120">${petSVG(pet).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
-const tileCritterArt = c => critterSVG(c, 'art');
+const tileCritterArt = c => critterSVG(myCritter(c), 'art');
 
 /* ---- Critter Catch ---- */
 SCREENS.catch = () => {
@@ -3181,11 +3407,22 @@ SCREENS.catch = () => {
           } else { sfx('miss'); wild.classList.remove('dodge'); void wild.offsetWidth; wild.classList.add('dodge'); lbl.textContent = 'The bubble popped. Type the next word with no mistakes!'; }
           hud();
           if(hearts>=need){
-            const isNew = befriend(c); caught.push(c); if(isNew) fresh.push(c);
+            const st0 = critterStage(c); const isNew = befriend(c); caught.push(c); if(isNew) fresh.push(c); const st1 = critterStage(c);
             wild.classList.add('caught'); sfx('catch'); confetti();
             say(isNew ? `${c.name} is your new friend! It's in your critter book.` : `${c.name} came back to play!`);
             lbl.innerHTML = isNew ? `<b>${esc(c.name)}</b> is your new friend! Added to your Critter Book.` : `<b>${esc(c.name)}</b> is happy to see you again!`;
-            await T0.wait(2200); nextCritter(); return;
+            await T0.wait(2200);
+            if(st1 > st0){
+              P.critEvo[c.id] = Math.max(P.critEvo[c.id]||0, st1); save();
+              const f = critterForm(c, st1);
+              wild.className = 'wild evolving'; wild.innerHTML = critterSVG(f);
+              $('#cName').innerHTML = `${esc(f.name)} <span class="rare" style="background:${RARE_COL[c.rare]}">Evolved!</span>`;
+              sfx('evolve'); confetti();
+              lbl.innerHTML = `Wow! <b>${esc(c.name)}</b> evolved into <b>${esc(f.name)}</b>!`;
+              say(`Wow! ${c.name} evolved into ${f.name}!`);
+              await T0.wait(3200);
+            }
+            nextCritter(); return;
           }
           if(tries<=0){
             wild.classList.add('away'); lbl.textContent = `${c.name} wandered off. It will come back another time!`; say(`${c.name} wandered off.`);
@@ -3207,7 +3444,7 @@ SCREENS.catch = () => {
     sfx('win');
     const pr = practiceResult(acc);
     openModal(`<h2>${caught.length ? (fresh.length ? 'New friends!' : 'Friends again!') : 'Good try!'}</h2>
-      <div class="caughtrow">${caught.length ? caught.map(x=>`<div class="cc">${critterSVG(x)}<b>${esc(x.name)}</b>${fresh.includes(x)?'<span class="rare newc">New!</span>':''}</div>`).join('') : '<p>No friends this time. Clean words throw bubbles!</p>'}</div>
+      <div class="caughtrow">${caught.length ? caught.map(x=>`<div class="cc">${critterSVG(myCritter(x))}<b>${esc(myCritter(x).name)}</b>${fresh.includes(x)?'<span class="rare newc">New!</span>':''}</div>`).join('') : '<p>No friends this time. Clean words throw bubbles!</p>'}</div>
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${caughtCount()}/${CRITTERS.length}</b><span>in your book</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'catch', 'Find more', '<button class="btn" data-m="book">Critter Book</button>')}`,
       {book:()=>go('book'), again:()=>go('catch'), step:()=>goStep(pr.after)});
@@ -3229,11 +3466,26 @@ SCREENS.book = (hab=0) => {
       <div class="tabs booktabs">${HABITATS.map((h,i)=>`<button class="tab ${i===hab?'on':''}" data-act="bhab" data-i="${i}" style="--hc:${h.col}">${esc(h.name)}</button>`).join('')}</div>
       <div class="book-grid">${list.map(c=>{
         const n = P.critters[c.id], open = critterOpen(c);
-        if(n) return `<div class="card bk" style="background:${HABITATS[c.hab].col}">${critterSVG(c)}<b>${esc(c.name)}</b><span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span><small>${esc(c.fact)}</small>${n>1?`<span class="cnt">x${n}</span>`:''}</div>`;
+        const f = myCritter(c);
+        if(n) return `<div class="card bk" style="background:${HABITATS[c.hab].col}">${critterSVG(f)}<b>${esc(f.name)}</b><span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${evoRow(c)}<small class="evohint">${evoHint(c)}</small><small>${esc(c.fact)}</small>${n>1?`<span class="cnt">x${n}</span>`:''}</div>`;
         return `<div class="card bk off">${critterSVG(c,'cr sil')}<b>???</b><small>${open ? 'Lives here. Go find it!' : `Learn <b>${esc(LESSONS[c.lesson].title)}</b> to meet it.`}</small></div>`;
       }).join('')}</div>
-      <p class="note" style="text-align:center;margin-top:12px">New critters show up as you learn new keys in the lessons.</p></div>`;
+      <p class="note" style="text-align:center;margin-top:12px">New critters show up as you learn new keys in the lessons. Make friends with a critter again and again to help it evolve!</p></div>`;
   };
+  // friends that grew since the last look (for example, friends made before evolutions came out)
+  const grew = CRITTERS.filter(c=>P.critters[c.id] && critterStage(c) > (P.critEvo[c.id]||0));
+  if(grew.length){
+    grew.forEach(c=>{ P.critEvo[c.id] = critterStage(c); }); save();
+    setTimeout(()=>{
+      sfx('evolve'); confetti();
+      const show = grew.slice(0,3);
+      openModal(`<h2>Your critters evolved!</h2>
+        ${show.map(c=>`<div class="evo sm"><div class="evo-a">${critterSVG(c)}</div><div class="evo-arrow">➜</div><div class="evo-b">${critterSVG(myCritter(c))}</div></div><p style="margin:0"><b>${esc(c.name)}</b> is now <b>${esc(myCritter(c).name)}</b>!</p>`).join('')}
+        ${grew.length>3?`<p>And ${grew.length-3} more! Look for them in your book.</p>`:''}
+        <div class="acts"><button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>closeModal()});
+      say(grew.length===1 ? `Wow! ${grew[0].name} evolved into ${myCritter(grew[0]).name}!` : `Wow! ${grew.length} of your critters evolved!`);
+    }, 300);
+  }
   SCR.bhab = b => { hab = +b.dataset.i; sfx('key'); render(); };
   SCR.catch = () => go('catch');
   render();
@@ -3249,7 +3501,7 @@ SCREENS.battle = () => {
   mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); playBattle({kind:'critter', c}); }; });
   openModal(`<h2>Critter Battle</h2><p>Type words to power up attacks. <b>No mistakes</b> means your attack hits. A mistake makes it miss!</p><p><b>Who will battle with you?</b></p>
     <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small></button>
-    ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(c)}<b>${esc(c.name)}</b><small>${RARE_NAME[c.rare]}</small></button>`).join('')}</div>
+    ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b><small>${RARE_NAME[c.rare]}</small></button>`).join('')}</div>
     ${mine.length?'':'<p class="note">Make critter friends in Critter Catch and they can battle with you too.</p>'}
     <div class="acts"><button class="btn small" data-m="back">Back home</button></div>`, H);
 };
@@ -3257,8 +3509,8 @@ function playBattle(partner){
   const foeC = pickCritter();
   const st = playerStage(P);
   const me = partner.kind==='pet'
-    ? {name:partner.pet.name, art:petSVG(partner.pet), max:50+8*st, power:1+.15*st}
-    : {name:partner.c.name, art:critterSVG(partner.c), max:46+8*partner.c.rare, power:1+.12*partner.c.rare};
+    ? (bs => ({name:partner.pet.name, art:petSVG(partner.pet), max:50+8*bs, power:1+.15*bs}))(Math.min(st,4)+Math.max(0,st-4)*.5)
+    : (f => ({name:f.name, art:critterSVG(f), max:46+8*partner.c.rare+6*(f.stage||0), power:1+.12*partner.c.rare+.06*(f.stage||0)}))(myCritter(partner.c));
   const foe = {name:foeC.name, art:critterSVG(foeC), max:34+14*foeC.rare, rare:foeC.rare};
   me.hp = me.max; foe.hp = foe.max;
   const MAX_TURNS = 12, words = practiceWords(MAX_TURNS+2, 3);
@@ -3346,8 +3598,8 @@ SCREENS.build = () => {
   currentScreen='build';
   const cells = worldCells();
   let tool = null, tab = 'blocks', painting = false, lastCell = -1;
-  const friendsList = () => [{id:'pet', art:petSVG(activePet()), name:activePet().name}, ...CRITTERS.filter(c=>P.critters[c.id]).map(c=>({id:c.id, art:critterSVG(c), name:c.name}))];
-  const friendArt = id => id==='pet' ? petSVG(activePet()) : (critterById(id) ? critterSVG(critterById(id)) : '');
+  const friendsList = () => [{id:'pet', art:petSVG(activePet()), name:activePet().name}, ...CRITTERS.filter(c=>P.critters[c.id]).map(c=>({id:c.id, art:critterSVG(myCritter(c)), name:myCritter(c).name}))];
+  const friendArt = id => id==='pet' ? petSVG(activePet()) : (critterById(id) ? critterSVG(myCritter(critterById(id))) : '');
   const tier = blockTier();
   let popAt = -1;
   const at = (x,y) => (x<0||x>=WORLD_W||y<0||y>=WORLD_H) ? '.' : cells[y*WORLD_W+x];
@@ -3369,19 +3621,29 @@ SCREENS.build = () => {
       ? (cells[c.i]!=='.' ? `<rect x="${X+1}" y="${Y+1}" width="22" height="22" rx="5" fill="#FF5D8F" fill-opacity=".25" stroke="#D93C6E" stroke-width="2" stroke-dasharray="4 3"/>` : '')
       : `<g opacity=".55">${drawBlocks([[c.x,c.y,tool]], (x,y)=> (x===c.x&&y===c.y) ? tool : '.')}</g><rect x="${X+.5}" y="${Y+.5}" width="23" height="23" rx="5.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   };
+  const craftList = () => RECIPES.map((r,i)=>{
+    const out = blockById(r.out), locked = r.tier > tier, can = !locked && r.in.every(id=>(P.blocks[id]||0) > 0);
+    const ing = r.in.map(id=>{ const has = (P.blocks[id]||0) > 0;
+      return `<span class="ring ${has?'':'miss'}">${blockIcon(id,36)}<small>${esc(blockById(id).name)}</small></span>`; }).join('<span class="rplus" aria-hidden="true">+</span>');
+    return `<div class="recipe ${locked?'locked':can?'':'cant'}"><div class="rrow">${ing}<span class="rarrow" aria-hidden="true">➜</span><span class="ring rout">${blockIcon(r.out,44)}<small>${r.n} ${esc(out.name)}</small></span></div>` +
+      (locked ? `<span class="rlock">${ICON.lock} Finish ${esc(TIER_WHY[r.tier])}</span>` : `<button class="btn ${can?'grass':''} rmake" data-act="craft" data-r="${i}"${can?'':' aria-disabled="true"'}>🔨 Make</button>`) + `</div>`;
+  }).join('');
   const palette = () => {
+    if(tab==='craft') return craftList();
     if(tab==='friends') return friendsList().map(f=>{ const on = P.world.c.some(c=>c[2]===f.id); return `<button class="bpick ${tool==='f:'+f.id?'on':''}" data-act="btool" data-t="f:${f.id}"><span class="bi">${f.art}</span><small>${esc(f.name)}${on?' ✓':''}</small></button>`; }).join('');
     return BLOCKS.map(b=>{ const n = P.blocks[b.id]||0, locked = b.tier>tier && !n;
       return `<button class="bpick ${tool===b.id?'on':''} ${locked?'locked':!n?'empty':''}" data-act="btool" data-t="${b.id}" ${locked?`title="Finish ${TIER_WHY[b.tier]}"`:''} aria-pressed="${tool===b.id}"><span class="bi">${locked ? ICON.lock : blockIcon(b.id, 44)}</span><small>${locked ? esc(TIER_WHY[b.tier].replace('the ','')) : esc(b.name)}</small>${locked?'':`<span class="bn">${n}</span>`}</button>`; }).join('');
   };
-  const side = () => { $('#bpal').innerHTML = palette(); $('#bcount').textContent = blockCount(); };
+  const NOTE0 = 'Tap a block, then tap the world to place it. The eraser gives blocks back. Earn more blocks by finishing lessons and games!';
+  const side = () => { const pal = $('#bpal'); pal.innerHTML = palette(); pal.classList.toggle('crafting', tab==='craft'); $('#bcount').textContent = blockCount();
+    $('#bnote').textContent = tab==='craft' ? 'Each recipe uses one of each block it shows. Tap Make to mix them into new blocks!' : NOTE0; };
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="builder">
     <div class="card worldcard"><svg id="wsvg" class="world" viewBox="0 0 ${WORLD_W*24} ${WORLD_H*24}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your block world"></svg></div>
     <div class="card bpanel">
       <div class="bhead"><b>Your blocks</b><span class="bcount" id="bcount"></span></div>
-      <div class="btabs"><button class="tab ${tab==='blocks'?'on':''}" data-act="btab" data-k="blocks">🧱 Blocks</button><button class="tab" data-act="btab" data-k="friends">🐾 Friends</button><button class="tab bera ${tool==='erase'?'on':''}" data-act="btool" data-t="erase">🧽 Eraser</button></div>
+      <div class="btabs"><button class="tab ${tab==='blocks'?'on':''}" data-act="btab" data-k="blocks">🧱 Blocks</button><button class="tab" data-act="btab" data-k="friends">🐾 Friends</button><button class="tab ${P.world.craftSeen?'':'newdot'}" data-act="btab" data-k="craft">🔨 Craft</button><button class="tab bera ${tool==='erase'?'on':''}" data-act="btool" data-t="erase">🧽 Eraser</button></div>
       <div class="bpal" id="bpal"></div>
-      <p class="note">Tap a block, then tap the world to place it. The eraser gives blocks back. Earn more blocks by finishing lessons and games!</p>
+      <p class="note" id="bnote"></p>
     </div></div></div>`;
   const svg = $('#wsvg');
   const cellAt = e => { const r = svg.getBoundingClientRect(); const vb = svg.viewBox.baseVal; const s = Math.min(r.width/vb.width, r.height/vb.height); const ox = (r.width - vb.width*s)/2, oy = r.height - vb.height*s;
@@ -3414,8 +3676,20 @@ SCREENS.build = () => {
   svg.addEventListener('pointerleave', ()=>ghost(null));
   const stop = () => { if(painting){ painting=false; const bd = checkBadges(); if(bd.length) badgeToasts(bd); } };
   svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop);
-  SCR.btab = b => { tab = b.dataset.k; if(tab==='blocks' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side(); };
-  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
+  SCR.btab = b => { tab = b.dataset.k; if(tab!=='friends' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side();
+    if(tab==='craft'){ $('.bpanel .tab[data-k="craft"]').classList.remove('newdot'); if(!P.world.craftSeen){ P.world.craftSeen = 1; save(); say('Welcome to the crafting bench! Mix blocks you have to make new kinds of blocks.'); } } };
+  SCR.craft = b => {
+    const i = +b.dataset.r, r = RECIPES[i]; if(!r || r.tier > tier) return;
+    const miss = r.in.filter(id=>!((P.blocks[id]||0) > 0));
+    if(miss.length){ sfx('miss'); toast(`You need ${miss.map(id=>blockById(id).name).join(' and ')} first!`); return; }
+    r.in.forEach(id=>{ P.blocks[id]--; });
+    P.blocks[r.out] = (P.blocks[r.out]||0) + r.n; P.world.crafted = (P.world.crafted||0) + 1; save();
+    const o = blockById(r.out); sfx('catch'); say(`You made ${r.n} ${o.name} blocks!`);
+    toast(`${blockIcon(r.out,34)} You made ${r.n} ${esc(o.name)} blocks!`, 1800);
+    side(); const card = $$('#bpal .recipe')[i]; if(card) card.classList.add('made');
+  };
+  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); if(bl.craft && bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); SCR.btab({dataset:{k:'craft'}}); return; }
+      toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
     tool = tool===t ? null : t; sfx('key'); $('.bera').classList.toggle('on', tool==='erase'); $('#wsvg').classList.toggle('tooling', !!tool); side(); };
   draw(); side();
   if(!P.world.gift){

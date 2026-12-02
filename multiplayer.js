@@ -19,7 +19,7 @@
       return {kind:'critter', id:c.id, name:c.name, max:46 + 8*c.rare, power:1 + .12*c.rare};
     }
     const pet = activePet();
-    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*st, power:1 + .15*st};
+    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*(Math.min(st,4)+Math.max(0,st-4)*.5), power:1 + .15*(Math.min(st,4)+Math.max(0,st-4)*.5)};
   }
   // Draw another player's fighter from a small description, never from their raw markup.
   function fighterArt(f){
@@ -92,7 +92,7 @@
         ${status ? `<p class="note" style="margin:0">${status}</p>` : ''}
       </div>
       <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Your fighter</h3>
-        <div class="pickpartner" style="justify-content:flex-start">${pick('pet', petSVG(pet), pet.name)}${mine.map(c => pick(c.id, critterSVG(c), c.name)).join('')}</div></div>
+        <div class="pickpartner" style="justify-content:flex-start">${pick('pet', petSVG(pet), pet.name)}${mine.map(c => { const f = typeof myCritter==='function' ? myCritter(c) : c; return pick(c.id, critterSVG(f), f.name); }).join('')}</div></div>
       <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Players online ${others.length ? `(${others.length})` : ''}</h3>
         ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="ochal" data-id="${esc(p.id)}" ${p.busy?'disabled style="opacity:.5"':''}>${fighterArt(p.fighter)}<b>${esc(p.name)}</b><small>${p.busy ? 'In a battle' : 'Tap to battle'}</small></button>`).join('')}</div>`
           : `<p class="note" style="margin:0">Nobody else is here yet. Stay on this screen and you will see players when they come online.</p>`}
