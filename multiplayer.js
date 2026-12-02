@@ -19,7 +19,7 @@
       return {kind:'critter', id:c.id, name:c.name, max:46 + 8*c.rare, power:1 + .12*c.rare};
     }
     const pet = activePet();
-    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*st, power:1 + .15*st};
+    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*(Math.min(st,4)+Math.max(0,st-4)*.5), power:1 + .15*(Math.min(st,4)+Math.max(0,st-4)*.5)};
   }
   // Draw another player's fighter from a small description, never from their raw markup.
   function fighterArt(f){
