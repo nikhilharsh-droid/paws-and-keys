@@ -244,6 +244,11 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .stk{padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:50px;text-align:center}
 .stk span{font-size:13px;font-weight:600}
 .stk.off{background:#E3E9F5}
+.stk .e{font-size:46px;line-height:1.15}
+.stk-book{margin-bottom:22px}
+.stk-book h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:26px;margin:0 0 10px}
+.stk-book h3 .chip{font-size:18px;min-height:36px;padding:2px 12px}
+.stk-done{font-size:18px;color:var(--grass-d,#2E8B57)}
 .stk.off .e{filter:brightness(0) opacity(.18)}
 
 .form{max-width:760px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:14px}
@@ -654,8 +659,13 @@ const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit
 const STICKERS = [
   ['🐚','Shell'],['💎','Gem'],['🦴','Bone'],['⭐','Star'],['🍩','Donut'],['🚀','Rocket'],['🌈','Rainbow'],['🪐','Planet'],['🐙','Octopus'],['🍕','Pizza'],
   ['🎈','Balloon'],['🌵','Cactus'],['🍓','Berry'],['🦋','Butterfly'],['🐞','Ladybug'],['🧁','Cupcake'],['🎸','Guitar'],['⚽','Ball'],['🦀','Crab'],['🌻','Sunflower'],
-  ['🍉','Melon'],['🐳','Whale'],['🎁','Gift'],['🧸','Teddy'],['🦖','T-Rex',1],['🦕','Long-neck',1],['🦄','Unicorn',1],['👑','Crown',1],['🏆','Trophy',1],['🔮','Magic Ball',1]
+  ['🍉','Melon'],['🐳','Whale'],['🎁','Gift'],['🧸','Teddy'],['🦖','T-Rex',1],['🦕','Long-neck',1],['🦄','Unicorn',1],['👑','Crown',1],['🏆','Trophy',1],['🔮','Magic Ball',1],
+  // Book 2: added later. New stickers only ever go on the end, so saved sticker numbers never move.
+  ['🐢','Turtle'],['🦊','Fox'],['🐼','Panda'],['🐧','Penguin'],['🦒','Giraffe'],['🐘','Elephant'],['🦜','Parrot'],['🦈','Shark'],['🐸','Frog'],['🦔','Hedgehog'],
+  ['🦥','Sloth'],['🍦','Ice Cream'],['🍪','Cookie'],['🍌','Banana'],['🌮','Taco'],['🍿','Popcorn'],['🎨','Paints'],['🪁','Kite'],['🛹','Skateboard'],['🚂','Train'],
+  ['🚁','Helicopter'],['⛵','Sailboat'],['⛄','Snowman'],['🌋','Volcano'],['🐉','Dragon',1],['🦚','Peacock',1],['🛸','UFO',1],['☄️','Comet',1],['🏰','Castle',1],['🧞','Genie',1]
 ];
+const STICKER_BOOKS = [{name:'Book 1', from:0, to:30}, {name:'Book 2', from:30, to:60}];
 
 /* fingers: lp lr lm li | ri rm rr rp | th */
 const FINGER = {q:'lp',a:'lp',z:'lp',w:'lr',s:'lr',x:'lr',e:'lm',d:'lm',c:'lm',r:'li',f:'li',v:'li',t:'li',g:'li',b:'li',
@@ -2910,7 +2920,9 @@ SCREENS.badges = () => {
 SCREENS.stickers = () => {
   currentScreen='stickers';
   app.innerHTML = topbar() + `<div class="main wrap"><div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap"><h2 style="font-size:36px">Sticker Book</h2><span class="chip">${Object.keys(P.stickers).length} / ${STICKERS.length}</span><span class="spacer"></span><button class="btn sun" data-act="dig">Go dig</button></div>
-    <div class="stick-grid">${STICKERS.map((s,i)=>{ const n=P.stickers[i]; return `<div class="card stk ${n?'':'off'}"><span class="e">${s[0]}</span><span>${n?esc(s[1])+(n>1?' x'+n:''):'???'}</span>${s[2]?'<span style="color:var(--grape)">Rare</span>':''}</div>`; }).join('')}</div></div>`;
+    ${STICKER_BOOKS.map(bk=>{ const ids = STICKERS.map((s,i)=>i).slice(bk.from, bk.to), got = ids.filter(i=>P.stickers[i]).length;
+      return `<div class="stk-book"><h3>${esc(bk.name)} <span class="chip">${got} / ${ids.length}</span>${got===ids.length?' <span class="stk-done">Complete! 🎉</span>':''}</h3>
+      <div class="stick-grid">${ids.map(i=>{ const s=STICKERS[i], n=P.stickers[i]; return `<div class="card stk ${n?'':'off'}"><span class="e">${s[0]}</span><span>${n?esc(s[1])+(n>1?' x'+n:''):'???'}</span>${s[2]?'<span style="color:var(--grape)">Rare</span>':''}</div>`; }).join('')}</div></div>`; }).join('')}</div>`;
   SCR.dig = ()=>go('dig');
 };
 
