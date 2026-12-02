@@ -1,7 +1,8 @@
 /* ===== Paws & Keys: Night Watch (Block Builder) =====
    Day lasts a minute, then night falls and monsters walk in from both edges toward your pet and critter friends.
    - Type the word over a monster to zap it (a clean word hits hardest). Tap a monster for a small hit.
-   - Walls stop walkers. Spiders climb walls. Bats fly over. Every monster is scared of Lantern blocks.
+   - Walls stop walkers. Spiders climb walls. Bats fly over. Every monster is scared of Lantern and Glowshroom blocks.
+   - Crafted gear helps: a sword or wand makes typed zaps stronger, a shield adds hearts, a helmet slows monsters.
    - Survive the night to earn coins and new blocks. Each night brings a few more monsters. */
 (function(){
   if(typeof SCREENS === 'undefined' || !SCREENS.build) return;
@@ -110,13 +111,15 @@
     const cellsNow = () => worldCells();
     const solid = ch => ch !== '.';
     function surface(cells, col){ col = Math.max(0, Math.min(W-1, col)); for(let y=0;y<H;y++) if(solid(cells[y*W+col])) return y; return H; }
-    function lanterns(cells){ const out = []; for(let i=0;i<cells.length;i++) if(cells[i]==='t') out.push({x:i%W + .5, y:Math.floor(i/W) + .5}); return out; }
+    function lanterns(cells){ const out = []; for(let i=0;i<cells.length;i++) if(cells[i]==='t' || cells[i]==='U') out.push({x:i%W + .5, y:Math.floor(i/W) + .5}); return out; }
     function homes(){
       const list = (P.world.c||[]).filter(f => f && f.length >= 3).map(f => ({x:f[0] + .5, id:f[2]}));
       return list.length ? list : [{x:W/2, id:'pet', drawn:true}];
     }
 
     let phase = 'day', dayLeft = DAY_SECS, raf = 0, last = performance.now();
+    const gearNow = () => typeof gearStats === 'function' ? gearStats() : {zap:0, hearts:0, slow:0, color:'#FFE066'};
+    let G = gearNow(), maxH = MAX_HEARTS;
     let mobs = [], wave = 0, spawned = 0, spawnT = 0, hearts = MAX_HEARTS, kills = 0, target = null, typer = null, words = [], wordI = 0;
     let keys = 0, firstOK = 0, nightStart = 0, nextId = 1;
 
@@ -124,10 +127,10 @@
       const h = $n('nhud'); if(!h) return;
       if(phase === 'day'){
         const s = Math.ceil(dayLeft);
-        h.innerHTML = `<span class="pill">☀️ Day · night in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span><button class="btn small" data-act="nskip">🌙 Skip to night</button>${P.world.nights ? `<span class="pill">Nights survived: ${P.world.nights}</span>` : ''}`;
+        h.innerHTML = `<span class="pill">☀️ Day · night in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span><button class="btn small" data-act="nskip">🌙 Skip to night</button>${typeof gearSVG === 'function' && P.gear && Object.keys(P.gear.eq).length ? `<span class="pill" title="Your gear">${Object.values(P.gear.eq).map(id => gearSVG(id, 24)).join('')}</span>` : ''}${P.world.nights ? `<span class="pill">Nights survived: ${P.world.nights}</span>` : ''}`;
       } else {
         const left = wave - kills - (mobs.filter(m=>m.gone && !m.killed).length);
-        h.innerHTML = `<span class="pill">🌙 Night ${P.world.nights + 1}</span><span class="pill">${Math.max(0,left)} monster${left===1?'':'s'} left</span><span class="pill">${'❤️'.repeat(hearts)}${'🤍'.repeat(MAX_HEARTS-hearts)}</span>`;
+        h.innerHTML = `<span class="pill">🌙 Night ${P.world.nights + 1}</span><span class="pill">${Math.max(0,left)} monster${left===1?'':'s'} left</span><span class="pill">${'❤️'.repeat(hearts)}${'🤍'.repeat(Math.max(0, maxH-hearts))}</span>`;
       }
     }
     SCR.nskip = () => { if(phase === 'day'){ sfx('key'); startNight(); } };
@@ -139,11 +142,15 @@
         const y = surface(cells, Math.floor(hs[0].x));
         $n('nhome').innerHTML = petSVG(activePet()).replace(/^<svg /, `<svg x="${hs[0].x*CELL-22}" y="${y*CELL-44}" width="44" height="44" `);
       } else $n('nhome').innerHTML = '';
+      if(phase === 'night' && hs[0] && typeof gearAvatarSVG === 'function'){  // you stand guard next to your friends
+        const gx = Math.max(.7, Math.min(W - .7, hs[0].x - 1.2)), gy = surface(cells, Math.floor(gx));
+        $n('nhome').insertAdjacentHTML('beforeend', gearAvatarSVG(P.avatar, P.gear && P.gear.eq, 'nguard').replace(/^<svg /, `<svg x="${(gx*CELL-28).toFixed(1)}" y="${gy*CELL-50}" width="56" height="50" `));
+      }
     }
 
     function startNight(){
       phase = 'night'; nightStart = Date.now();
-      wave = 4 + Math.min(P.world.nights, 8); spawned = 0; spawnT = 1.2; hearts = MAX_HEARTS; kills = 0; mobs = []; target = null;
+      wave = 4 + Math.min(P.world.nights, 8); spawned = 0; spawnT = 1.2; G = gearNow(); maxH = MAX_HEARTS + G.hearts; hearts = maxH; kills = 0; mobs = []; target = null;
       words = typeof practiceWords === 'function' ? practiceWords(60, 2).filter(w => w.length <= 5) : [];
       if(words.length < 4) words = gameLetters();
       wordI = 0;
@@ -189,7 +196,7 @@
         onDone: T => {
           keys += T.keys; firstOK += T.firstOK;
           const m = target; if(!m || m.gone) { retarget(); return; }
-          zap(m); hit(m, T.errAt.size === 0 ? 3 : 2, true);
+          zap(m); hit(m, (T.errAt.size === 0 ? 3 : 2) + G.zap, true);
           if(!m.gone){ setWord(m, nextWord()); typer = null; target = null; }
           retarget();
         }
@@ -198,7 +205,7 @@
     }
     function zap(m){
       const x = m.x*CELL, y = (m.y - 1)*CELL;
-      const p = document.createElementNS(ns, 'path'); p.setAttribute('class', 'zap');
+      const p = document.createElementNS(ns, 'path'); p.setAttribute('class', 'zap'); p.style.stroke = G.color;
       p.setAttribute('d', `M${x+6},-10 L${x-4},${y*0.4} L${x+5},${y*0.6} L${x-3},${y}`);
       $n('nfx').appendChild(p); setTimeout(() => p.remove(), 450);
     }
@@ -264,7 +271,7 @@
         const home = hs.reduce((p, c) => Math.abs(c.x - m.x) < Math.abs(p.x - m.x) ? c : p);
         const dir = Math.sign(home.x - m.x) || m.dir; m.dir = dir;
         if(Math.abs(home.x - m.x) < 0.45){ scare(m, home); continue; }
-        const nx = m.x + dir * m.def.speed * dt;
+        const nx = m.x + dir * m.def.speed * (1 - G.slow) * dt;
         const col = Math.floor(m.x), ncol = Math.floor(nx + dir*0.3);
         let blocked = false;
         if(lamps.some(l => Math.abs(l.x - (nx + dir*0.3)) < 1.6 && Math.abs(l.y - (m.y - .5)) < 2.6)) blocked = true;

@@ -533,6 +533,30 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .bi{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .bi svg{width:100%;height:100%;overflow:visible}
 .bpal.crafting{grid-template-columns:1fr;gap:12px}
+.rhead{margin:6px 2px -4px;font-family:var(--display);font-size:18px}
+.rmore{margin:0 4px;font-size:13px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.rmore svg{width:16px;height:16px;flex:none}
+.rperk{font-size:13px;font-weight:800;color:var(--ink2)}
+.recipe.shut{background:#F3F5FA;border-style:dashed;box-shadow:none}
+.recipe.shut .rout svg{filter:brightness(0);opacity:.28}
+.recipe.shut .rrow .ring:not(.rout) svg{opacity:.6}
+.rlock{flex-wrap:wrap}
+.rprog{display:inline-block;width:56px;height:9px;border-radius:9px;background:#DCE3F0;overflow:hidden;vertical-align:middle}
+.rprog i{display:block;height:100%;background:var(--grass);border-radius:9px}
+.recipe.worn{border-color:var(--sun-d);background:linear-gradient(#FFF9E0,#FFF0B8)}
+.mygear{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 10px;border:3px solid var(--line);border-radius:16px;background:linear-gradient(#EAF4FF,#FFFFFF)}
+.gav{width:110px;flex:none}.gav svg{width:110px;height:auto;display:block}
+.ginfo{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 110px}
+.ginfo>b{font-family:var(--display);font-size:18px}
+.ginfo>small{font-size:12px;font-weight:700;color:var(--ink2)}
+.gslots{display:flex;gap:6px;flex:1 1 100%;justify-content:center}
+.gslot{display:flex;flex-direction:column;align-items:center;flex:1 1 0;max-width:96px;min-width:0;border:2px dashed var(--line);border-radius:12px;padding:3px 2px;background:#fff}
+.gslot.on{border-style:solid;border-color:var(--sun-d);background:#FFF6CF}
+.gslot small{font-size:10px;font-weight:700;text-align:center;line-height:1.1}
+.gq{width:34px;height:34px;display:grid;place-items:center;font-weight:800;color:var(--ink2);font-size:18px}
+.newrec{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.newrec .ring{min-width:80px}
+.newrec .ring small{font-size:14px}
 .recipe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:3px solid var(--line);border-radius:16px;background:linear-gradient(#FFFFFF,#EEF3FC);padding:8px 10px;box-shadow:0 4px 0 rgba(34,48,90,.15)}
 .rrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
 .ring{display:flex;flex-direction:column;align-items:center;min-width:54px;gap:2px}
@@ -1334,17 +1358,65 @@ const BLOCKS = [
   {id:'m',name:'Mossy',c:'#98A3BC',tier:1,craft:1},{id:'e',name:'Hay',c:'#F2C24E',tier:1,craft:1},
   {id:'q',name:'Pumpkin',c:'#FF9A3C',tier:2,craft:1},{id:'j',name:'Jelly',c:'#6FDC96',tier:3,craft:1},
   {id:'v',name:'Lava',c:'#FF7A1F',tier:3,craft:1},{id:'M',name:'Ice Cream',c:'#FFF0D6',tier:3,craft:1},
-  {id:'G',name:'Gold',c:'#F7C531',tier:4,craft:1},{id:'r',name:'Rainbow',c:'#FFFFFF',tier:4,craft:1}
+  {id:'G',name:'Gold',c:'#F7C531',tier:4,craft:1},{id:'r',name:'Rainbow',c:'#FFFFFF',tier:4,craft:1},
+  {id:'A',name:'Sandstone',c:'#E9C987',tier:1,craft:1},{id:'S',name:'Stone Brick',c:'#A3AEC4',tier:1,craft:1},
+  {id:'B',name:'Bookshelf',c:'#B57B3F',tier:1,craft:1},{id:'U',name:'Glowshroom',c:'#4B3F8F',tier:3,craft:1},
+  {id:'K',name:'Cake',c:'#FFE3B0',tier:3,craft:1},{id:'Y',name:'Gem Block',c:'#4FD1C5',tier:4,craft:1}
 ];
 const blockById = id => BLOCKS.find(b=>b.id===id);
-// crafting bench: one of each block in `in` makes `n` of `out`. A recipe opens with the hardest block it uses.
-const RECIPES = [
-  {in:['o'], out:'w', n:3}, {in:['s','l'], out:'m', n:2}, {in:['l','a'], out:'e', n:2},
-  {in:['d','a'], out:'b', n:2}, {in:['d','l','f'], out:'q', n:2}, {in:['a','t'], out:'i', n:3},
-  {in:['p','h'], out:'j', n:2}, {in:['b','t'], out:'v', n:2}, {in:['p','n'], out:'M', n:2},
-  {in:['x','a','s'], out:'G', n:3}, {in:['x','y','c'], out:'r', n:3}
+/* ---- gear the kids craft for themselves. It helps them in Night Watch. ----
+   slot w: held in the hand, makes typed zaps stronger. s: shield, extra hearts. h: helmet, monsters walk slower. */
+const GEAR = [
+  {id:'woodsword', name:'Wooden Sword', slot:'w', zap:1, kind:'sword', c:['#E9B57A','#B57B3F','#8C5E33']},
+  {id:'stonesword', name:'Stone Sword', slot:'w', zap:1, kind:'sword', c:['#C9D1E0','#727D97','#8C5E33']},
+  {id:'goldsword', name:'Gold Sword', slot:'w', zap:2, kind:'sword', c:['#FFE38A','#D9A21E','#7A5BDF']},
+  {id:'lavahammer', name:'Lava Hammer', slot:'w', zap:2, kind:'hammer', c:['#FF7A1F','#C9400F','#8C5E33']},
+  {id:'crystalsword', name:'Crystal Sword', slot:'w', zap:3, kind:'sword', c:['#D9CCFF','#7A5BDF','#2F84D2']},
+  {id:'starwand', name:'Star Wand', slot:'w', zap:3, kind:'wand', c:['#FFE066','#DB950F','#B197FC']},
+  {id:'woodshield', name:'Wooden Shield', slot:'s', hearts:1, kind:'shield', mark:'planks', c:['#E3A866','#B57B3F']},
+  {id:'brickshield', name:'Brick Shield', slot:'s', hearts:2, kind:'shield', mark:'bricks', c:['#DE6B58','#F8D3C9']},
+  {id:'iceshield', name:'Ice Shield', slot:'s', hearts:2, kind:'shield', mark:'flake', c:['#BFE6FF','#FFFFFF']},
+  {id:'goldshield', name:'Gold Shield', slot:'s', hearts:3, kind:'shield', mark:'star', c:['#F7C531','#C9921A']},
+  {id:'rainbowshield', name:'Rainbow Shield', slot:'s', hearts:4, kind:'shield', mark:'rainbow', c:['#FFFFFF','#B197FC']},
+  {id:'hayhat', name:'Hay Hat', slot:'h', slow:.1, kind:'hayhat'},
+  {id:'pumpkinhelm', name:'Pumpkin Helmet', slot:'h', slow:.15, kind:'pumpkin'},
+  {id:'goldhelm', name:'Gold Helmet', slot:'h', slow:.2, kind:'helmet'},
+  {id:'crystalcrown', name:'Crystal Crown', slot:'h', slow:.25, kind:'crown'}
 ];
-RECIPES.forEach(r=>{ r.tier = Math.max(blockById(r.out).tier, ...r.in.map(id=>blockById(id).tier)); });
+const gearById = id => GEAR.find(g=>g.id===id);
+const GEAR_SLOTS = [{k:'w', name:'Hand'}, {k:'s', name:'Shield'}, {k:'h', name:'Head'}];
+
+// Crafting bench. `in` lists the blocks used, so a block listed twice is needed twice.
+// A recipe makes `n` of block `out`, or one piece of `gear`. A recipe with `unlock` stays locked until that goal is met,
+// and every recipe also waits for the hardest block it uses. Ids are kept in saves (which recipes a kid has seen): never rename one.
+const RECIPES = [
+  {id:'plank', in:['o'], out:'w', n:3}, {id:'mossy', in:['s','l'], out:'m', n:2}, {id:'hay', in:['l','a'], out:'e', n:2},
+  {id:'brick', in:['d','a'], out:'b', n:2}, {id:'pumpkin', in:['d','l','f'], out:'q', n:2}, {id:'glass', in:['a','t'], out:'i', n:3},
+  {id:'jelly', in:['p','h'], out:'j', n:2}, {id:'lava', in:['b','t'], out:'v', n:2}, {id:'icecream', in:['p','n'], out:'M', n:2},
+  {id:'gold', in:['x','a','s'], out:'G', n:3}, {id:'rainbow', in:['x','y','c'], out:'r', n:3},
+  {id:'sandstone', in:['a','a'], out:'A', n:2, unlock:{crafted:1}},
+  {id:'stonebrick', in:['s','s'], out:'S', n:2, unlock:{placed:20}},
+  {id:'bookshelf', in:['w','w','l'], out:'B', n:2, unlock:{crafted:3}},
+  {id:'glowshroom', in:['d','t'], out:'U', n:2, unlock:{nights:2}},
+  {id:'cake', in:['p','n','a'], out:'K', n:2, unlock:{friends:5}},
+  {id:'gemblock', in:['y','G'], out:'Y', n:2, unlock:{nights:5}},
+  {id:'woodsword', in:['w','w','o'], gear:'woodsword', unlock:{crafted:2}},
+  {id:'woodshield', in:['w','w','w'], gear:'woodshield', unlock:{placed:30}},
+  {id:'hayhat', in:['e','e'], gear:'hayhat', unlock:{crafted:4}},
+  {id:'stonesword', in:['s','s','o'], gear:'stonesword', unlock:{nights:1}},
+  {id:'brickshield', in:['b','b','w'], gear:'brickshield', unlock:{nights:2}},
+  {id:'pumpkinhelm', in:['q','q'], gear:'pumpkinhelm', unlock:{crafted:8}},
+  {id:'iceshield', in:['i','n','w'], gear:'iceshield', unlock:{friends:8}},
+  {id:'goldsword', in:['G','G','o'], gear:'goldsword', unlock:{nights:3}},
+  {id:'lavahammer', in:['v','v','o'], gear:'lavahammer', unlock:{nights:4}},
+  {id:'goldhelm', in:['G','G','G'], gear:'goldhelm', unlock:{nights:5}},
+  {id:'goldshield', in:['G','G','w'], gear:'goldshield', unlock:{crafted:15}},
+  {id:'crystalsword', in:['y','y','o'], gear:'crystalsword', unlock:{nights:6}},
+  {id:'rainbowshield', in:['r','r','y'], gear:'rainbowshield', unlock:{nights:8}},
+  {id:'crystalcrown', in:['y','x','G'], gear:'crystalcrown', unlock:{friends:15}},
+  {id:'starwand', in:['x','t','o'], gear:'starwand', unlock:{lessons:30}}
+];
+RECIPES.forEach(r=>{ r.tier = Math.max(r.out ? blockById(r.out).tier : 1, ...r.in.map(id=>blockById(id).tier)); });
 /* ---- Block Builder art: chunky toy blocks that join up with their neighbours ----
    Each cell is drawn in passes across the whole world (glow, shadow, outline, fill, detail, sprites),
    so same-kind blocks next to each other melt into one shape with a single outline. Original art. */
@@ -1377,7 +1449,13 @@ const BLOOK = {
   v:{fill:'#FF7A1F', hi:'#FFD166', lo:'#C9400F', glow:1},
   M:{fill:'#FFF0D6', hi:'#FFD0E2', lo:'#E5C79A'},
   G:{fill:'#F7C531', hi:'#FFE98A', lo:'#C9921A'},
-  r:{fill:'#FFFFFF', hi:'#FFFFFF', lo:'#C9B8FF'}
+  r:{fill:'#FFFFFF', hi:'#FFFFFF', lo:'#C9B8FF'},
+  A:{fill:'#E9C987', hi:'#F8E2B0', lo:'#C9A35C'},
+  S:{fill:'#A3AEC4', hi:'#CDD5E4', lo:'#76819B'},
+  B:{fill:'#B57B3F', hi:'#D9A266', lo:'#8A5A2B'},
+  U:{fill:'#4B3F8F', hi:'#7C6CD0', lo:'#2F2766', glow:1},
+  K:{fill:'#FFE3B0', hi:'#FFFFFF', lo:'#E0B66E'},
+  Y:{fill:'#4FD1C5', hi:'#B8F5EE', lo:'#2A9D93'}
 };
 // blocks that let grass, snow caps and light through from above
 const SEE_THROUGH = '.fcij';
@@ -1535,6 +1613,36 @@ function texture(id, X, Y, n, gx, gy){
       const x0 = n.jL ? 0 : 2.4, x1 = n.jR ? 24 : 21.6, y0 = n.jU ? 0 : 3.2, y1 = n.jD ? 24 : 20.8, h = (y1-y0)/6;
       return t(cols.map((c,k)=>`<rect x="${x0}" y="${(y0+k*h).toFixed(2)}" width="${(x1-x0).toFixed(2)}" height="${(h+.3).toFixed(2)}" fill="${c}"/>`).join('') + `<path d="M6,7 q2,-2 5,-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/>`);
     }
+    case 'A': return t(`<path d="M${n.jL?0:2.5},8.5 H${n.jR?24:21.5} M${n.jL?0:2.5},15.5 H${n.jR?24:21.5}" stroke="#C9A35C" stroke-width="1.4" opacity=".8"/><path d="M${n.jL?0:2.5},10 H${n.jR?24:21.5}" stroke="#F8E2B0" stroke-width="1" opacity=".8"/>` + dot(6+R(1)*12, 12.5, .8, '#C9A35C') + dot(5+R(2)*14, 19, .8, '#C9A35C'));
+    case 'S': {
+      const row = (yy, shift) => (shift ? [6,18] : [12]).map(xx=>`<path d="M${xx},${yy}v7.6"/>`).join('');
+      const sh = gy % 2;
+      return t(`<g stroke="#76819B" stroke-width="1.4" fill="none"><path d="M${n.jL?0:2},8 H${n.jR?24:22} M${n.jL?0:2},16 H${n.jR?24:22}"/>${row(n.jU?0:2.4, sh)}${row(8.2, !sh)}${row(16.2, sh)}</g>` + dot(4+R(1)*4, 12, .7, '#CDD5E4') + dot(14+R(2)*5, 20, .7, '#CDD5E4'));
+    }
+    case 'B': {
+      const cols = ['#FF6B6B','#4DABF7','#69DB7C','#FFD43B','#B197FC','#FF9A3C'];
+      let s = `<path d="M${n.jL?0:2.4},12 H${n.jR?24:21.6}" stroke="#8A5A2B" stroke-width="2"/>`;
+      for(const [y0, y1, k0] of [[n.jU?1:4.2, 11, 0], [13, n.jD?23:19.8, 3]]){
+        let x = 4.2;
+        for(let k=0; k<5 && x < 19.4; k++){ const w = 2.4 + Math.floor(R(k0+k)*2)*.8, h = (y1-y0) - (R(k0+k+9) > .6 ? 1.4 : 0); s += `<rect x="${x.toFixed(1)}" y="${(y1-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx=".5" fill="${cols[Math.floor(R(k0+k+20)*6)]}" stroke="${BINK}" stroke-width=".6"/>`; x += w + .5; }
+      }
+      return t(s);
+    }
+    case 'U': {
+      const sh = (cx, cy, rr) => `<path d="M${cx},${cy+rr*1.6} v-${rr}" stroke="#E8E2FF" stroke-width="${(rr*.55).toFixed(2)}" stroke-linecap="round"/><path d="M${cx-rr},${cy} a${rr},${rr*.8} 0 0 1 ${rr*2},0 z" fill="#7CF3E0" stroke="${BINK}" stroke-width=".7"/><circle cx="${cx-rr*.35}" cy="${cy-rr*.35}" r="${(rr*.22).toFixed(2)}" fill="#fff"/>`;
+      return t(sh(8, 9+R(1)*2, 3.2) + sh(16.5, 14+R(2)*2, 2.6) + sh(9+R(3)*2, 18, 1.8) + dot(19, 6, .9, '#7CF3E0', .9) + dot(4.5, 15, .7, '#7CF3E0', .8));
+    }
+    case 'K': {
+      let s = `<path d="M${n.jL?0:2.4},13.4 H${n.jR?24:21.6}" stroke="#FF7FA8" stroke-width="2.6"/>` + dot(6+R(1)*4, 18, .7, '#E0B66E') + dot(14+R(2)*4, 9.5, .7, '#E0B66E');
+      if(!n.jU){
+        const x0 = n.jL ? -.6 : .9, x1 = n.jR ? 24.6 : 23.1;
+        s += `<path d="${rrPath(x0, .9, x1-x0, 5.4, [n.r[0]?5.5:0, n.r[1]?5.5:0, 0, 0])}" fill="#FFFFFF"/>` +
+          [3.5,10,16.5].map((bx,k)=>`<path d="M${(bx+R(k+30)*2).toFixed(1)},6 q1.4,${(2+R(k+33)*3).toFixed(1)} 2.8,0 z" fill="#FFFFFF"/>`).join('');
+        if(!n.jL && !n.jR || R(7) > .6) s += `<circle cx="12" cy="1.2" r="2.6" fill="#FF4D6D" stroke="${BINK}" stroke-width=".8"/><path d="M12,-1.2 q1,-2 3,-2.6" stroke="#2F8F49" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="11.2" cy=".4" r=".7" fill="#fff"/>`;
+      }
+      return t(s);
+    }
+    case 'Y': return t(`<path d="M12,4.5 L19,10 L12,19.5 L5,10 Z" fill="#7FE6DC" stroke="#2A9D93" stroke-width="1"/><path d="M5,10 H19 M12,4.5 L9.6,10 L12,19.5 L14.4,10 Z" fill="none" stroke="#2A9D93" stroke-width=".8"/><path d="M8.4,8 L10.6,6.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>` + `<path d="M${(17+R(1)*3).toFixed(1)},16 l.6,1.3 l1.3,.6 l-1.3,.6 l-.6,1.3 l-.6,-1.3 l-1.3,-.6 l1.3,-.6 z" fill="#fff"/>`);
     case 'x': return t(STAR(12,12.6,7.2,'#FFF1A6',BINK) + dot(5.5,5.5,1.2,'#fff',.9) + `<path d="M19,17.5 l.8,1.6 l1.6,.8 l-1.6,.8 l-.8,1.6 l-.8,-1.6 l-1.6,-.8 l1.6,-.8 z" fill="#fff" opacity=".9"/>`);
     case 'y': return t(`<path d="M12,3.8 L18.6,10 L12,20.6 L5.4,10 Z" fill="#E6DCFF" stroke="${BINK}" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.4,10 H18.6 M12,3.8 L9.8,10 L12,20.6 L14.2,10 Z" fill="none" stroke="#9479EE" stroke-width=".9"/><path d="M8.5,8.4 l2,-2.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`);
   }
@@ -1560,6 +1668,51 @@ function drawBlocks(list, cellsAt){
   return `<g class="bglow">${P.glow}</g><g fill="${BINK}" opacity=".16">${P.shadow}</g><g fill="${BINK}" stroke="${BINK}" stroke-width="3.2" stroke-linejoin="round">${P.outline}</g>${P.fill}${P.detail}${P.sprite}`;
 }
 function blockArt(id){ return drawBlocks([[0,0,id]], (x,y)=> (x===0&&y===0) ? id : '.'); }
+/* ---- gear art (original), drawn in a 48 x 48 box ---- */
+function gearArt(id){
+  const g = gearById(id); if(!g) return '';
+  const st = `stroke="${BINK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
+  switch(g.kind){
+    case 'sword': { const [blade, edge, grip] = g.c;
+      return `<g transform="rotate(45 24 24)"><path d="M24,2 L28.5,8 V31 H19.5 V8 Z" fill="${blade}" ${st}/><path d="M24,7 V29" stroke="${edge}" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M21.6,10 L23.4,7.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><rect x="13" y="30" width="22" height="5" rx="2.5" fill="${edge}" ${st}/><rect x="21.5" y="35" width="5" height="8.5" rx="2" fill="${grip}" ${st}/><circle cx="24" cy="45.2" r="2.8" fill="${edge}" ${st}/></g>`; }
+    case 'hammer': { const [head, dk, grip] = g.c;
+      return `<g transform="rotate(35 24 24)"><rect x="21.5" y="16" width="5" height="29" rx="2" fill="${grip}" ${st}/><rect x="9" y="4" width="30" height="14" rx="4" fill="${head}" ${st}/><path d="M13,10 q3,-2.4 6,0 t6,0 t6,0" fill="none" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/><path d="M12.5,15 H35.5" stroke="${dk}" stroke-width="2" stroke-linecap="round"/></g>`; }
+    case 'wand': { const [star, dk, stick] = g.c;
+      return `<g transform="rotate(30 24 24)"><rect x="22" y="20" width="4.5" height="26" rx="2.2" fill="${stick}" ${st}/>${STAR(24.2,13,11,star,BINK)}<circle cx="24.2" cy="13.6" r="2.4" fill="#fff" opacity=".85"/></g><path d="M8,8 l1,2 l2,1 l-2,1 l-1,2 l-1,-2 l-2,-1 l2,-1 z M41,30 l.8,1.6 l1.6,.8 l-1.6,.8 l-.8,1.6 l-.8,-1.6 l-1.6,-.8 l1.6,-.8 z" fill="${dk}"/>`; }
+    case 'shield': { const [f, dk] = g.c, u = ++_sid, path = 'M24,4 L41,9.5 V23 Q41,37.5 24,45 Q7,37.5 7,23 V9.5 Z';
+      let mark = '';
+      if(g.mark==='planks') mark = `<path d="M15.5,4 V46 M24,4 V46 M32.5,4 V46" stroke="${dk}" stroke-width="1.8"/><circle cx="24" cy="24" r="4.6" fill="#C9CEDF" stroke="${BINK}" stroke-width="1.6"/>`;
+      if(g.mark==='bricks') mark = `<g stroke="${dk}" stroke-width="1.6" fill="none"><path d="M4,15 H44 M4,25 H44 M4,35 H44 M18,4 V15 M30,4 V15 M12,15 V25 M24,15 V25 M36,15 V25 M18,25 V35 M30,25 V35 M24,35 V46"/></g>`;
+      if(g.mark==='flake') mark = `<g stroke="${dk}" stroke-width="2.4" stroke-linecap="round"><path d="M24,13 V35 M14.5,18.5 L33.5,29.5 M33.5,18.5 L14.5,29.5"/></g><circle cx="24" cy="24" r="2.6" fill="${dk}"/>`;
+      if(g.mark==='star') mark = `<path d="M7,9.5 L24,4 L41,9.5" fill="none" stroke="${dk}" stroke-width="3"/>` + STAR(24, 24, 10, '#FFF1A6', BINK);
+      if(g.mark==='rainbow') mark = ['#FF6B6B','#FFA94D','#FFE066','#69DB7C','#4DABF7','#B197FC'].map((c,k)=>`<rect x="0" y="${(4+k*7).toFixed(1)}" width="48" height="7.4" fill="${c}"/>`).join('');
+      return `<defs><clipPath id="gc${u}"><path d="${path}"/></clipPath></defs><path d="${path}" fill="${f}"/><g clip-path="url(#gc${u})">${mark}</g><path d="M24,8.4 L37.4,12.6 V23 Q37.4,34 24,40.6" fill="none" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/><path d="${path}" fill="none" ${st}/>`; }
+    case 'hayhat':
+      return `<ellipse cx="24" cy="31" rx="22" ry="6.5" fill="#F2C24E" ${st}/><path d="M12,31 Q12,10 24,10 Q36,10 36,31 Z" fill="#F7D46A" ${st}/><path d="M12.6,25 Q24,28 35.4,25" fill="none" stroke="#D9534F" stroke-width="3.4"/><path d="M17,15 l2,5 M23,13 l1,6 M29,14 l-1,5 M7,31 l4,1 M37,32 l4,-1" stroke="#C99524" stroke-width="1.4" stroke-linecap="round"/>`;
+    case 'pumpkin':
+      return `<path d="M24,10 q.8,-5 4.5,-6.5" stroke="#3E8E3A" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M8,33 Q5,12 24,10 Q43,12 40,33 Q24,38 8,33 Z" fill="#FF9A3C" ${st}/><path d="M17,12 Q13,22 15,34 M31,12 Q35,22 33,34 M24,10.5 V36" stroke="#D96E14" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M28.5,5 q6,-3.4 8.6,1.4 q-5.4,2.4 -8.6,-1.4z" fill="#5DCB6A" stroke="#2F8F49" stroke-width="1"/>`;
+    case 'helmet':
+      return `<path d="M24,9 q-1,-7 6,-8 q-2,5 -6,8z" fill="#FF6B6B" stroke="${BINK}" stroke-width="1.4"/><path d="M8,32 Q8,9 24,9 Q40,9 40,32 Z" fill="#F7C531" ${st}/><rect x="5" y="29" width="38" height="6.5" rx="3" fill="#C9921A" ${st}/><path d="M14,16 Q18,12 23,12" stroke="#FFF1A6" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="32.2" r="1.3" fill="#FFF1A6"/><circle cx="24" cy="32.2" r="1.3" fill="#FFF1A6"/><circle cx="36" cy="32.2" r="1.3" fill="#FFF1A6"/>`;
+    case 'crown':
+      return `<path d="M7,33 L7,13 L15.5,21 L24,7 L32.5,21 L41,13 L41,33 Z" fill="#D3C4FF" ${st}/><rect x="6" y="28" width="36" height="7" rx="3" fill="#A88BFA" ${st}/><path d="M24,12 L27,17 L24,22 L21,17 Z" fill="#7FE6DC" stroke="${BINK}" stroke-width="1.2"/><circle cx="12" cy="31.5" r="2" fill="#FF6B9A" stroke="${BINK}" stroke-width="1"/><circle cx="24" cy="31.5" r="2" fill="#FFE066" stroke="${BINK}" stroke-width="1"/><circle cx="36" cy="31.5" r="2" fill="#4DABF7" stroke="${BINK}" stroke-width="1"/><path d="M11,16 L11,24" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+  }
+  return '';
+}
+function gearSVG(id, size=40){ return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${gearArt(id)}</svg>`; }
+// the kid's own avatar wearing their gear: helmet on the head, shield on one side, the held item on the other
+function gearAvatarSVG(av, eq, cls='av'){
+  eq = eq || {};
+  const h = gearById(eq.h), s = gearById(eq.s), w = gearById(eq.w);
+  const svg = avatarSVG(h ? Object.assign({}, av, {hat:'none'}) : av, cls);
+  const over = (h ? `<g transform="translate(37 4) scale(2.6)">${gearArt(h.id)}</g>` : '') +
+    (s ? `<g transform="translate(-36 128) scale(1.9)">${gearArt(s.id)}</g>` : '') +
+    (w ? `<g transform="translate(136 108) scale(2.1)">${gearArt(w.id)}</g>` : '');
+  return svg.replace('viewBox="0 0 200 244"', 'viewBox="-38 0 276 244"').replace(/<\/svg>\s*$/, over + '</svg>');
+}
+function gearStats(){
+  const eq = (typeof P!=='undefined' && P && P.gear && P.gear.eq) || {}, w = gearById(eq.w), s = gearById(eq.s), h = gearById(eq.h);
+  return {zap: w ? w.zap : 0, hearts: s ? s.hearts : 0, slow: h ? h.slow : 0, color: w ? w.c[0] : '#FFE066'};
+}
 function blockIcon(id, size=28){ return `<svg viewBox="-3 -3 31 31" width="${size}" height="${size}" aria-hidden="true">${blockArt(id)}</svg>`; }
 
 // gradients and patterns the blocks use, put in the page once
@@ -1726,6 +1879,12 @@ function fixPlayer(p){
   p.world.c = p.world.c.filter(f=>Array.isArray(f) && f.length===3 && typeof f[0]==='number' && typeof f[1]==='number' && typeof f[2]==='string').slice(0,12);
   if(typeof p.world.placed!=='number') p.world.placed = 0;
   if(typeof p.world.crafted!=='number') p.world.crafted = 0;
+  if(p.world.rseen!==undefined && !obj(p.world.rseen)) delete p.world.rseen;
+  if(!obj(p.gear)) p.gear = {own:{}, eq:{}};
+  if(!obj(p.gear.own)) p.gear.own = {};
+  if(!obj(p.gear.eq)) p.gear.eq = {};
+  for(const k of Object.keys(p.gear.own)) if(!gearById(k)) delete p.gear.own[k];
+  for(const k of Object.keys(p.gear.eq)){ const g = gearById(p.gear.eq[k]); if(!g || g.slot!==k || !p.gear.own[g.id]) delete p.gear.eq[k]; }
   if(!obj(p.gate) || typeof p.gate.free!=='number') p.gate = {free:0};
   if(!obj(p.pay)) p.pay = {day:'',n:0};
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
@@ -1748,7 +1907,7 @@ function blankPlayer(name){
     fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{},
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
-    critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, evoSeen:0,
+    critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
     gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
 }
 
@@ -3307,6 +3466,35 @@ function rewardBlocks(n){
 }
 const blockCount = () => Object.values(P.blocks).reduce((s,n)=>s+(n||0),0);
 
+/* ---------- recipe unlocks ---------- */
+const UNLOCK_WHAT = {
+  crafted: n => `Craft ${n} time${n===1?'':'s'}`,
+  placed: n => `Place ${n} blocks`,
+  nights: n => `Survive ${n} night${n===1?'':'s'} in Night Watch`,
+  friends: n => `Make ${n} critter friends`,
+  lessons: n => `Finish ${n} lessons`
+};
+function unlockStat(k){
+  if(k==='crafted') return P.world.crafted||0;
+  if(k==='placed') return P.world.placed||0;
+  if(k==='nights') return P.world.nights||0;
+  if(k==='friends') return Object.keys(P.critters||{}).filter(id=>P.critters[id]>0).length;
+  if(k==='lessons') return Object.keys(P.lessons||{}).filter(i=>lessonDone(+i)).length;
+  return 0;
+}
+function recipeGoal(r){ if(!r.unlock) return null; const k = Object.keys(r.unlock)[0], need = r.unlock[k]; return {k, need, have:Math.min(need, unlockStat(k)), text:UNLOCK_WHAT[k](need)}; }
+const recipeOpen = r => { const g = recipeGoal(r); return !g || g.have >= g.need; };
+const recipeName = r => r.gear ? gearById(r.gear).name : blockById(r.out).name;
+const recipeIcon = (r, size) => r.gear ? gearSVG(r.gear, size) : blockIcon(r.out, size);
+// recipes that just opened, each announced once. The first time, the starting recipes are marked as seen without a fuss.
+function newRecipes(){
+  if(!P.world.rseen || typeof P.world.rseen!=='object'){ P.world.rseen = {}; RECIPES.filter(r=>!r.unlock).forEach(r=>{ P.world.rseen[r.id] = 1; }); }
+  const fresh = RECIPES.filter(r=>!P.world.rseen[r.id] && recipeOpen(r));
+  fresh.forEach(r=>{ P.world.rseen[r.id] = 1; });
+  save();
+  return fresh;
+}
+
 /* ---------- critters ---------- */
 const critterOpen = c => c.lesson < 0 || lessonDone(c.lesson);
 const caughtCount = () => CRITTERS.filter(c=>P.critters[c.id]).length;
@@ -3621,13 +3809,41 @@ SCREENS.build = () => {
       ? (cells[c.i]!=='.' ? `<rect x="${X+1}" y="${Y+1}" width="22" height="22" rx="5" fill="#FF5D8F" fill-opacity=".25" stroke="#D93C6E" stroke-width="2" stroke-dasharray="4 3"/>` : '')
       : `<g opacity=".55">${drawBlocks([[c.x,c.y,tool]], (x,y)=> (x===c.x&&y===c.y) ? tool : '.')}</g><rect x="${X+.5}" y="${Y+.5}" width="23" height="23" rx="5.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>`;
   };
-  const craftList = () => RECIPES.map((r,i)=>{
-    const out = blockById(r.out), locked = r.tier > tier, can = !locked && r.in.every(id=>(P.blocks[id]||0) > 0);
-    const ing = r.in.map(id=>{ const has = (P.blocks[id]||0) > 0;
+  const need = r => { const m = {}; r.in.forEach(id=>{ m[id] = (m[id]||0) + 1; }); return m; };
+  const missing = r => { const m = need(r); return Object.keys(m).filter(id=>(P.blocks[id]||0) < m[id]); };
+  const gearPerk = g => g.slot==='w' ? `⚡ Typed zaps +${g.zap}` : g.slot==='s' ? `❤️ +${g.hearts} heart${g.hearts>1?'s':''}` : `🐢 Monsters ${Math.round(g.slow*100)}% slower`;
+  const usable = r => recipeOpen(r) && r.tier <= tier;
+  const recipeCard = r => {
+    const goal = recipeGoal(r), shut = !!goal && goal.have < goal.need, locked = !shut && r.tier > tier;
+    const g = r.gear ? gearById(r.gear) : null, own = !!(g && P.gear.own[g.id]), worn = !!(g && P.gear.eq[g.slot]===g.id);
+    const can = !shut && !locked && !own && !missing(r).length, seen = {};
+    const ing = r.in.map(id=>{ const k = (seen[id] = (seen[id]||0) + 1), has = shut || locked || (P.blocks[id]||0) >= k;
       return `<span class="ring ${has?'':'miss'}">${blockIcon(id,36)}<small>${esc(blockById(id).name)}</small></span>`; }).join('<span class="rplus" aria-hidden="true">+</span>');
-    return `<div class="recipe ${locked?'locked':can?'':'cant'}"><div class="rrow">${ing}<span class="rarrow" aria-hidden="true">➜</span><span class="ring rout">${blockIcon(r.out,44)}<small>${r.n} ${esc(out.name)}</small></span></div>` +
-      (locked ? `<span class="rlock">${ICON.lock} Finish ${esc(TIER_WHY[r.tier])}</span>` : `<button class="btn ${can?'grass':''} rmake" data-act="craft" data-r="${i}"${can?'':' aria-disabled="true"'}>🔨 Make</button>`) + `</div>`;
-  }).join('');
+    let act;
+    if(shut) act = `<span class="rlock">${ICON.lock} ${esc(goal.text)} <span class="rprog" aria-hidden="true"><i style="width:${Math.round(goal.have/goal.need*100)}%"></i></span><b>${goal.have}/${goal.need}</b></span>`;
+    else if(locked) act = `<span class="rlock">${ICON.lock} Finish ${esc(TIER_WHY[r.tier])}</span>`;
+    else if(own) act = `<button class="btn ${worn?'':'grass'} rmake" data-act="wear" data-g="${g.id}">${worn ? 'Take off' : g.slot==='h' ? 'Wear it' : 'Hold it'}</button>`;
+    else act = `<button class="btn ${can?'grass':''} rmake" data-act="craft" data-r="${r.id}"${can?'':' aria-disabled="true"'}>🔨 Make</button>`;
+    return `<div class="recipe ${shut?'shut':locked?'locked':can||own?'':'cant'}${worn?' worn':''}" data-rid="${r.id}"><div class="rrow">${ing}<span class="rarrow" aria-hidden="true">➜</span><span class="ring rout">${recipeIcon(r,44)}<small>${g ? esc(g.name) : r.n+' '+esc(blockById(r.out).name)}</small></span></div>${g ? `<span class="rperk">${gearPerk(g)}</span>` : ''}${act}</div>`;
+  };
+  // recipes ready to use first, then the three locked ones closest to opening, then a count of the rest
+  const near = r => { const g = recipeGoal(r); return (r.tier > tier ? -1 : 0) + (g ? g.have / g.need : 1); };
+  const sortR = list => { const shut = list.filter(r=>!usable(r)).sort((a,b)=>near(b)-near(a)), more = shut.length - 3;
+    return list.filter(usable).map(recipeCard).join('') + shut.slice(0, 3).map(recipeCard).join('') +
+      (more > 0 ? `<p class="rmore">${ICON.lock} ${more} more to unlock. Keep playing to find them!</p>` : ''); };
+  const myGear = () => {
+    const st = gearStats(), perks = [st.zap ? `⚡ zaps +${st.zap}` : '', st.hearts ? `❤️ +${st.hearts}` : '', st.slow ? `🐢 monsters ${Math.round(st.slow*100)}% slower` : ''].filter(Boolean);
+    const slots = GEAR_SLOTS.map(sl=>{ const g = gearById(P.gear.eq[sl.k]); return `<span class="gslot ${g?'on':''}">${g ? gearSVG(g.id,34) : '<span class="gq" aria-hidden="true">?</span>'}<small>${g ? esc(g.name) : sl.name}</small></span>`; }).join('');
+    return `<div class="mygear"><div class="gav">${gearAvatarSVG(P.avatar, P.gear.eq, 'gearav')}</div><div class="ginfo"><b>My gear</b><small>${perks.length ? perks.join('<br>') + '<br>in Night Watch' : 'Craft gear to get stronger in Night Watch!'}</small></div><div class="gslots">${slots}</div></div>`;
+  };
+  const craftList = () => myGear() + `<h4 class="rhead">⚔️ Gear</h4>` + sortR(RECIPES.filter(r=>r.gear)) +
+    `<h4 class="rhead">🧱 Blocks</h4>` + sortR(RECIPES.filter(r=>!r.gear));
+  const announce = () => {
+    const fresh = newRecipes(); if(!fresh.length) return;
+    setTimeout(()=>{ sfx('badge'); say(fresh.length > 1 ? `You unlocked ${fresh.length} new recipes!` : `You unlocked a new recipe: ${recipeName(fresh[0])}!`);
+      openModal(`<h2>New recipe${fresh.length>1?'s':''}!</h2><div class="newrec">${fresh.map(r=>`<span class="ring">${recipeIcon(r,60)}<small>${esc(recipeName(r))}</small></span>`).join('')}</div><p>Find ${fresh.length>1?'them':'it'} at the crafting bench.</p><div class="acts"><button class="btn" data-m="no">Later</button><button class="btn big grass" data-m="go" data-default>🔨 Go craft</button></div>`,
+        {no:closeModal, go:()=>{ closeModal(); SCR.btab({dataset:{k:'craft'}}); }}); }, 450);
+  };
   const palette = () => {
     if(tab==='craft') return craftList();
     if(tab==='friends') return friendsList().map(f=>{ const on = P.world.c.some(c=>c[2]===f.id); return `<button class="bpick ${tool==='f:'+f.id?'on':''}" data-act="btool" data-t="f:${f.id}"><span class="bi">${f.art}</span><small>${esc(f.name)}${on?' ✓':''}</small></button>`; }).join('');
@@ -3679,19 +3895,36 @@ SCREENS.build = () => {
   SCR.btab = b => { tab = b.dataset.k; if(tab!=='friends' && tool && tool.startsWith('f:')) tool = null; $$('.bpanel .tab[data-k]').forEach(t=>t.classList.toggle('on', t.dataset.k===tab)); side();
     if(tab==='craft'){ $('.bpanel .tab[data-k="craft"]').classList.remove('newdot'); if(!P.world.craftSeen){ P.world.craftSeen = 1; save(); say('Welcome to the crafting bench! Mix blocks you have to make new kinds of blocks.'); } } };
   SCR.craft = b => {
-    const i = +b.dataset.r, r = RECIPES[i]; if(!r || r.tier > tier) return;
-    const miss = r.in.filter(id=>!((P.blocks[id]||0) > 0));
-    if(miss.length){ sfx('miss'); toast(`You need ${miss.map(id=>blockById(id).name).join(' and ')} first!`); return; }
+    const r = RECIPES.find(x=>x.id===b.dataset.r); if(!r || !usable(r) || (r.gear && P.gear.own[r.gear])) return;
+    const short = missing(r), m = need(r);
+    if(short.length){ sfx('miss'); toast(`You need ${short.map(id=>(m[id]>1 ? m[id]+' ' : '')+blockById(id).name).join(' and ')}!`); return; }
     r.in.forEach(id=>{ P.blocks[id]--; });
-    P.blocks[r.out] = (P.blocks[r.out]||0) + r.n; P.world.crafted = (P.world.crafted||0) + 1; save();
-    const o = blockById(r.out); sfx('catch'); say(`You made ${r.n} ${o.name} blocks!`);
-    toast(`${blockIcon(r.out,34)} You made ${r.n} ${esc(o.name)} blocks!`, 1800);
-    side(); const card = $$('#bpal .recipe')[i]; if(card) card.classList.add('made');
+    P.world.crafted = (P.world.crafted||0) + 1;
+    const name = recipeName(r);
+    if(r.gear){
+      const g = gearById(r.gear); P.gear.own[g.id] = 1; P.gear.eq[g.slot] = g.id;
+      sfx('evolve'); confetti(); say(`You made a ${name}! ${g.slot==='h' ? 'You are wearing it now.' : 'You are holding it now.'}`);
+      toast(`${gearSVG(g.id,36)} You made a ${esc(name)}!`, 2000);
+    } else {
+      P.blocks[r.out] = (P.blocks[r.out]||0) + r.n; sfx('catch'); say(`You made ${r.n} ${name} blocks!`);
+      toast(`${blockIcon(r.out,34)} You made ${r.n} ${esc(name)} blocks!`, 1800);
+    }
+    save(); side(); const card = $(`#bpal .recipe[data-rid="${r.id}"]`); if(card) card.classList.add('made');
+    announce();
   };
-  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); if(bl.craft && bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); SCR.btab({dataset:{k:'craft'}}); return; }
+  SCR.wear = b => {
+    const g = gearById(b.dataset.g); if(!g || !P.gear.own[g.id]) return;
+    if(P.gear.eq[g.slot]===g.id){ delete P.gear.eq[g.slot]; sfx('pop'); }
+    else { P.gear.eq[g.slot] = g.id; sfx('pet'); say(g.slot==='h' ? `You are wearing the ${g.name}.` : `You are holding the ${g.name}.`); }
+    save(); side();
+  };
+  SCR.btool = b => { const t = b.dataset.t; if(t!=='erase' && !t.startsWith('f:') && !(P.blocks[t]>0)){ sfx('miss'); const bl = blockById(t); if(bl.craft){ const r = RECIPES.find(x=>x.out===t), goal = r && recipeGoal(r);
+        if(goal && goal.have < goal.need){ toast(`${goal.text} to unlock ${bl.name}!`); return; }
+        if(bl.tier<=tier){ toast(`Make ${bl.name} blocks at the crafting bench!`); SCR.btab({dataset:{k:'craft'}}); return; } }
       toast(bl.tier>tier ? `Finish ${TIER_WHY[bl.tier]} to find ${bl.name} blocks!` : `No ${bl.name} blocks yet. Play to earn some!`); return; }
     tool = tool===t ? null : t; sfx('key'); $('.bera').classList.toggle('on', tool==='erase'); $('#wsvg').classList.toggle('tooling', !!tool); side(); };
   draw(); side();
+  if(P.world.gift) announce();
   if(!P.world.gift){
     P.world.gift = 1; const pack = {g:8,d:6,s:4,w:6,l:4,a:2};
     for(const k in pack) P.blocks[k] = (P.blocks[k]||0) + pack[k];
