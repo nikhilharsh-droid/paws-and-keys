@@ -1975,9 +1975,11 @@ function fixPlayer(p){
   if(!obj(p.limit)) p.limit = {mins:0,lessonsFree:false,pin:''};
   if(typeof p.limit.mins!=='number' || !(p.limit.mins>=0 && p.limit.mins<=240)) p.limit.mins = 0;
   p.limit.lessonsFree = p.limit.lessonsFree===true; if(typeof p.limit.pin!=='string') p.limit.pin = '';
+  if(![0,5].includes(p.limit.lessonFreeMins)) p.limit.lessonFreeMins = 0;
   if(!obj(p.play) || typeof p.play.day!=='string') p.play = {day:'',ms:0,extra:0};
   if(typeof p.play.ms!=='number' || !(p.play.ms>=0)) p.play.ms = 0;
   if(typeof p.play.extra!=='number' || !(p.play.extra>=0)) p.play.extra = 0;
+  if(typeof p.play.lms!=='number' || !(p.play.lms>=0)) p.play.lms = 0;
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
   if(typeof p.evoSeen!=='number') p.evoSeen = 0;
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
@@ -1999,7 +2001,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, limit:{mins:0,lessonsFree:false,pin:''}, play:{day:'',ms:0,extra:0}};
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0}};
 }
 
 /* ---------- sound + voice ---------- */
@@ -2352,14 +2354,14 @@ function noteServerClock(r){ try{ const t = Date.parse(r.headers.get('Date')); i
 const nowTrusted = () => srvAt ? srvAt + (performance.now() - srvPerf) : Date.now();
 let ETFMT = null; try{ ETFMT = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}); }catch(e){}
 const limitDay = () => { const n = new Date(nowTrusted()); try{ const s = ETFMT.format(n); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; }catch(e){} return dayStr(n); };
-function playToday(p){ const d = limitDay(); if(!p.play || p.play.day !== d) p.play = {day:d, ms:0, extra:0}; return p.play; }
+function playToday(p){ const d = limitDay(); if(!p.play || p.play.day !== d) p.play = {day:d, ms:0, extra:0, lms:0}; return p.play; }
 function limitLeft(p){ if(!limitOn(p)) return Infinity; const t = playToday(p); return Math.max(0, (p.limit.mins + (t.extra||0) + askGranted(p))*60000 - t.ms); }
 const limitUsedUp = p => limitOn(p) && limitLeft(p) <= 0;
 const anyLimit = () => DB.order.some(id=>limitOn(DB.players[id]));
 // keep the larger count when two computers both played today, so playing on two Chromebooks can't reset the clock
 function mergePlay(keep, other){
   if(!keep || !other || !keep.play || !other.play || keep.play.day !== other.play.day) return;
-  keep.play.ms = Math.max(keep.play.ms||0, other.play.ms||0); keep.play.extra = Math.max(keep.play.extra||0, other.play.extra||0);
+  keep.play.ms = Math.max(keep.play.ms||0, other.play.ms||0); keep.play.extra = Math.max(keep.play.extra||0, other.play.extra||0); keep.play.lms = Math.max(keep.play.lms||0, other.play.lms||0);
 }
 let lastInput = Date.now(), limitTick = 0, limitLast = Date.now(), limitSaved = Date.now(), limitWarned = '';
 ['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ lastInput = Date.now(); }, {capture:true, passive:true}));
@@ -2375,7 +2377,9 @@ function limitRun(){
   if(!P || !limitOn(P)) return;
   if(limitUsedUp(P)){ if(!MODAL) limitDone(); timerPaint(); return; }   // used up: keep the done screen up until a grown-up adds time
   if(limitCounts()){
-    playToday(P).ms += dt;
+    const t = playToday(P), lf = (P.limit.lessonFreeMins||0)*60000;
+    if(lf && currentScreen==='lesson' && (t.lms||0) < lf) t.lms = (t.lms||0) + dt;   // the first minutes of lessons each day are free
+    else t.ms += dt;
     if(now - limitSaved > 30000){ limitSaved = now; P.updated = now; saveNow(); }
     const left = limitLeft(P);
     if(left <= 60000 && left > 0 && limitWarned !== P.id+P.play.day+(P.play.extra||0)){
@@ -2454,7 +2458,7 @@ function openLimitInfo(){
   const left = limitLeft(P);
   openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
     <h2><span class="tnum">${timerText(left)}</span> left today</h2>
-    <p class="big">A grown-up set ${P.limit.mins} minutes a day${P.play.extra ? `, plus ${P.play.extra} extra today` : ''}. The clock only runs while you play${P.limit.lessonsFree ? ', and lessons are free' : ''}.</p>
+    <p class="big">A grown-up set ${P.limit.mins} minutes a day${P.play.extra ? `, plus ${P.play.extra} extra today` : ''}. The clock only runs while you play${P.limit.lessonsFree ? ', and lessons are free' : P.limit.lessonFreeMins ? `, and your first ${P.limit.lessonFreeMins} minutes of lessons each day are free` : ''}.</p>
     <div class="acts"><button class="btn big grass" data-m="keep" data-default>Keep playing</button></div>`,
     {keep: ()=>closeModal()});
   const n = MODAL.ov.querySelector('.tnum'), iv = setInterval(()=>{ if(!n.isConnected || !P) return clearInterval(iv); n.textContent = timerText(limitLeft(P)); }, 500);
@@ -3657,9 +3661,9 @@ SCREENS.grown = () => {
     <div class="card sec" id="glimit"><h2>Daily play limit</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Minutes a day</th><th>Today</th><th>Lessons</th><th></th></tr></thead><tbody>
       ${list.map(p=>{ const t = playToday(p), on = limitOn(p); return `<tr><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${LIMIT_MINS.map(m=>`<button class="btn small ${(p.limit.mins||0)===m?'grass':''}" data-act="glim" data-id="${p.id}" data-m="${m}" aria-pressed="${(p.limit.mins||0)===m}">${m?m:'Off'}</button>`).join(' ')}</td>
         <td style="white-space:nowrap">${on ? `${Math.round(t.ms/60000)} of ${p.limit.mins + (t.extra||0) + askGranted(p)} min${limitUsedUp(p)?' (done)':''}` : `${Math.round(t.ms/60000)} min`}</td>
-        <td style="white-space:nowrap"><button class="btn small ${p.limit.lessonsFree?'':'sun'}" data-act="glfree" data-id="${p.id}" data-v="0" aria-pressed="${!p.limit.lessonsFree}">Count</button> <button class="btn small ${p.limit.lessonsFree?'sun':''}" data-act="glfree" data-id="${p.id}" data-v="1" aria-pressed="${!!p.limit.lessonsFree}">Free</button></td>
+        <td style="white-space:nowrap">${(()=>{ const v = p.limit.lessonsFree ? '1' : p.limit.lessonFreeMins ? '5' : '0'; return [['0','Count'],['5','5 min free'],['1','Free']].map(([k,l])=>`<button class="btn small ${v===k?'sun':''}" data-act="glfree" data-id="${p.id}" data-v="${k}" aria-pressed="${v===k}">${l}</button>`).join(' '); })()}${p.limit.lessonFreeMins && !p.limit.lessonsFree && on ? `<div style="font-size:13px;opacity:.75">${Math.round((t.lms||0)/60000)} of ${p.limit.lessonFreeMins} free lesson min used</div>` : ''}</td>
         <td>${on ? `<button class="btn small wave" data-act="gltime" data-id="${p.id}">+ time today</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
-      <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and opening Grown-ups or adding a player needs a code the grown-ups get by email.</p>
+      <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons, and "5 min free" lets the first 5 minutes of lessons each day not count. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and opening Grown-ups or adding a player needs a code the grown-ups get by email.</p>
       <p class="note">When time runs out, a kid can tap "Ask for more time". You and the other grown-up get an email: tap the link to give 10 more minutes or say no, or type the code on the Chromebook if you're there. The link and code work once and only for 15 minutes, and a kid can ask up to 4 times a day.</p></div>
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
       ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? (p.learn.last===dayStr() ? 'open today' : 'after a lesson today') + (p.gate.free ? ' (+'+p.gate.free+')' : '') : (p.gate?p.gate.free:0)}</td>
@@ -3700,7 +3704,7 @@ SCREENS.grown = () => {
   SCR.glim = b => { const p = DB.players[b.dataset.id], m = +b.dataset.m; if(!LIMIT_MINS.includes(m)) return;
     const apply = () => { p.limit.mins = m; p.updated = Date.now(); saveNow(); go('grown'); };
     apply(); };
-  SCR.glfree = b => { const p = DB.players[b.dataset.id]; p.limit.lessonsFree = b.dataset.v==='1'; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.glfree = b => { const p = DB.players[b.dataset.id], v = b.dataset.v; if(!['0','5','1'].includes(v)) return; p.limit.lessonsFree = v==='1'; p.limit.lessonFreeMins = v==='5' ? 5 : 0; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gltime = b => openGrant(DB.players[b.dataset.id]);
   SCR.gback = () => { P = prevP && DB.players[prevP.id] ? DB.players[prevP.id] : null; go(P?'home':'profiles'); };
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
