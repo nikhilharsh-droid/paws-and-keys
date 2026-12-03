@@ -692,7 +692,17 @@ body::before{background:
 .tmin b{font-family:var(--display);font-size:44px;line-height:1}
 .tmin span{font-size:17px}
 .modal p.big{font-size:22px;margin:0}
-@media (prefers-reduced-motion: reduce){.timerbtn.low,.timesup{animation:none}}
+.chip.limchip{background:#FFF3C9;font-size:15px}
+.chip.limchip.done{background:#E3E0FF}
+.pinin{max-width:200px;text-align:center;letter-spacing:.5em;font-size:32px}
+.askwait{display:flex;gap:10px;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:20px;margin:0}
+.askwait .dots{display:inline-flex;gap:5px}
+.askwait .dots i{width:10px;height:10px;border-radius:50%;background:var(--grape,#7a5af8);animation:adot 1.2s ease-in-out infinite}
+.askwait .dots i:nth-child(2){animation-delay:.2s}.askwait .dots i:nth-child(3){animation-delay:.4s}
+@keyframes adot{50%{transform:translateY(-6px);opacity:.5}}
+.askdemo{border:3px dashed var(--line);border-radius:14px;padding:8px 12px;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+#glimit .vrow{flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){.timerbtn.low,.timesup,.askwait .dots i{animation:none}}
 @media (prefers-reduced-motion: reduce){.tile:hover,.tile:nth-child(even):hover,.btn:hover{transform:none}.overlay .modal{animation:none}}
 </style>
 </head><body>
@@ -1830,13 +1840,14 @@ async function cloudPull(){
   if(!cloudOn() || cloudBusy) return;
   cloudBusy = true; setCloud('syncing');
   try{
-    const r = await fetch(CLOUD_URL, {cache:'no-store', redirect:'follow'});
+    const r = await fetch(CLOUD_URL, {cache:'no-store', redirect:'follow'}); noteServerClock(r);
     const d = await r.json();
     if(!d || !d.ok || !Array.isArray(d.players)) throw new Error('bad reply');
     let changed = false; const seen = new Set();
     for(const raw of d.players){
       const cp = cleanCloudPlayer(raw); if(!cp) continue;
       seen.add(cp.id); const lp = DB.players[cp.id];
+      if(lp){ mergePlay(cp, lp); mergePlay(lp, cp); }
       if(!lp){ DB.players[cp.id] = cp; DB.order.push(cp.id); pushedAt[cp.id] = cp.updated; changed = true; }
       else if(cp.updated > (lp.updated||0)){
         if(P && P.id===cp.id && busyScreen()) continue;      // in the middle of playing: this computer wins
@@ -1866,11 +1877,12 @@ async function cloudPush(){
     const p = DB.players[id]; if(!p){ cloudDirty.delete(id); continue; }
     const sent = p.updated||0;
     try{
-      const r = await fetch(CLOUD_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({app:'pawsandkeys', action:'save', player:p})});
+      const r = await fetch(CLOUD_URL, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({app:'pawsandkeys', action:'save', player:p})}); noteServerClock(r);
       const d = await r.json();
       if(d && d.ok){ pushedAt[id] = sent; if((p.updated||0)===sent) cloudDirty.delete(id); }
       else if(d && d.stale){
         const cp = cleanCloudPlayer(d.player);
+        if(cp){ mergePlay(cp, p); mergePlay(p, cp); }
         if(cp && !(P && P.id===id && busyScreen())){ DB.players[id] = cp; if(P && P.id===id) P = cp; pushedAt[id] = cp.updated; localWrite(); }
         cloudDirty.delete(id);
       } else { cloudDirty.delete(id); failed = true; }
@@ -1935,6 +1947,12 @@ function fixPlayer(p){
   for(const k of Object.keys(p.gear.eq)){ const g = gearById(p.gear.eq[k]); if(!g || g.slot!==k || !p.gear.own[g.id]) delete p.gear.eq[k]; }
   if(!obj(p.gate) || typeof p.gate.free!=='number') p.gate = {free:0};
   if(!obj(p.pay)) p.pay = {day:'',n:0};
+  if(!obj(p.limit)) p.limit = {mins:0,lessonsFree:false,pin:''};
+  if(typeof p.limit.mins!=='number' || !(p.limit.mins>=0 && p.limit.mins<=240)) p.limit.mins = 0;
+  p.limit.lessonsFree = p.limit.lessonsFree===true; if(typeof p.limit.pin!=='string') p.limit.pin = '';
+  if(!obj(p.play) || typeof p.play.day!=='string') p.play = {day:'',ms:0,extra:0};
+  if(typeof p.play.ms!=='number' || !(p.play.ms>=0)) p.play.ms = 0;
+  if(typeof p.play.extra!=='number' || !(p.play.extra>=0)) p.play.extra = 0;
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
   if(typeof p.evoSeen!=='number') p.evoSeen = 0;
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
@@ -1956,7 +1974,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], limit:{mins:0,lessonsFree:false,pin:''}, play:{day:'',ms:0,extra:0}};
 }
 
 /* ---------- sound + voice ---------- */
@@ -2200,12 +2218,13 @@ function timerLeft(){ return TIMER ? Math.max(0, TIMER.end - Date.now()) : 0; }
 function timerText(ms){ const s = Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 function timerStore(){ try{ TIMER ? localStorage.setItem(TIMER_KEY, JSON.stringify(TIMER)) : localStorage.removeItem(TIMER_KEY); }catch(e){} }
 function timerBtnHTML(){
+  if(P && limitOn(P)) return `<span class="tic" aria-hidden="true">⏰</span><span class="tt">${timerText(limitLeft(P))}</span>`;
   return TIMER ? `<span class="tic" aria-hidden="true">⏰</span><span class="tt">${timerText(timerLeft())}</span>` : `<span class="tic" aria-hidden="true">⏰</span><span>Timer</span>`;
 }
 function timerPaint(){
   const b = document.getElementById('timerBtn'); if(!b) return;
   b.innerHTML = timerBtnHTML();
-  b.classList.toggle('on', !!TIMER); b.classList.toggle('low', !!TIMER && timerLeft() <= 60000);
+  const lim = P && limitOn(P); b.classList.toggle('on', !!TIMER || lim); b.classList.toggle('low', lim ? limitLeft(P) <= 60000 : (!!TIMER && timerLeft() <= 60000));
 }
 function timerChime(){ [784,659,784,659,1047].forEach((f,i)=>tone(f,.22,'triangle',.09,i*.2)); }
 function timerRun(){
@@ -2241,6 +2260,7 @@ function timerDone(){
     {ok: ()=>{ closeModal(); if(P && currentScreen!=='home') go('home'); }});
 }
 function openTimer(){
+  if(P && limitOn(P)) return openLimitInfo();
   if(TIMER){
     openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
       <h2><span class="tnum">${timerText(timerLeft())}</span> left</h2>
@@ -2259,6 +2279,167 @@ function openTimer(){
   say('How long can you play today?');
 }
 timerRun();
+
+/* ---------- daily play limit (set by grown-ups, kept in each kid's save so it counts on every computer) ---------- */
+// p.limit = {mins, lessonsFree, pin}: mins 0 means no limit. pin is a scrambled copy of the grown-up PIN, the same on every player.
+// p.play = {day, ms, extra}: time played today, and minutes a grown-up added today.
+const LIMIT_MINS = [0, 10, 15, 20, 30, 45, 60], GRANT_MINS = [5, 10, 15, 30];
+const limitOn = p => !!(p && p.limit && p.limit.mins > 0);
+// the day resets at midnight Eastern by the server's clock: each save reply carries the server's time,
+// and a steady timer (not the Chromebook's clock) counts on from it, so changing the clock does nothing
+let srvAt = 0, srvPerf = 0;
+function noteServerClock(r){ try{ const t = Date.parse(r.headers.get('Date')); if(t){ srvAt = t; srvPerf = performance.now(); } }catch(e){} }
+const nowTrusted = () => srvAt ? srvAt + (performance.now() - srvPerf) : Date.now();
+let ETFMT = null; try{ ETFMT = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'}); }catch(e){}
+const limitDay = () => { const n = new Date(nowTrusted()); try{ const s = ETFMT.format(n); if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; }catch(e){} return dayStr(n); };
+function playToday(p){ const d = limitDay(); if(!p.play || p.play.day !== d) p.play = {day:d, ms:0, extra:0}; return p.play; }
+function limitLeft(p){ if(!limitOn(p)) return Infinity; const t = playToday(p); return Math.max(0, (p.limit.mins + (t.extra||0) + askGranted(p))*60000 - t.ms); }
+const limitUsedUp = p => limitOn(p) && limitLeft(p) <= 0;
+function pinHash(pin){ let h = 2166136261; for(const c of 'pk-grownup-'+pin){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'h'+h.toString(36); }
+function familyPin(){ for(const id of DB.order){ const p = DB.players[id]; if(p && p.limit && p.limit.pin) return p.limit.pin; } return ''; }
+const anyLimit = () => DB.order.some(id=>limitOn(DB.players[id]));
+function setFamilyPin(h){ for(const id of DB.order){ const p = DB.players[id]; if(!p) continue; p.limit.pin = h; p.updated = Date.now(); } saveNow(); }
+// keep the larger count when two computers both played today, so playing on two Chromebooks can't reset the clock
+function mergePlay(keep, other){
+  if(!keep || !other || !keep.play || !other.play || keep.play.day !== other.play.day) return;
+  keep.play.ms = Math.max(keep.play.ms||0, other.play.ms||0); keep.play.extra = Math.max(keep.play.extra||0, other.play.extra||0);
+}
+let lastInput = Date.now(), limitTick = 0, limitLast = Date.now(), limitSaved = Date.now(), limitWarned = '';
+['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ lastInput = Date.now(); }, {capture:true, passive:true}));
+function limitCounts(){
+  if(!P || !limitOn(P) || document.hidden) return false;
+  if(['profiles','grown','create'].includes(currentScreen)) return false;
+  if(P.limit.lessonsFree && currentScreen==='lesson') return false;
+  if(MODAL && MODAL.ov.querySelector('.limitdone')) return false;
+  return Date.now() - lastInput < 90000;  // walked away: the clock waits
+}
+function limitRun(){
+  const now = Date.now(), dt = Math.min(5000, Math.max(0, now - limitLast)); limitLast = now;
+  if(!P || !limitOn(P)) return;
+  if(limitUsedUp(P)){ if(!MODAL) limitDone(); timerPaint(); return; }   // used up: keep the done screen up until a grown-up adds time
+  if(limitCounts()){
+    playToday(P).ms += dt;
+    if(now - limitSaved > 30000){ limitSaved = now; P.updated = now; saveNow(); }
+    const left = limitLeft(P);
+    if(left <= 60000 && left > 0 && limitWarned !== P.id+P.play.day+(P.play.extra||0)){
+      limitWarned = P.id+P.play.day+(P.play.extra||0);
+      toast('<span style="font-size:30px">⏰</span> One minute left today!', 3200); say('One minute left today!');
+    }
+    if(left <= 0) return limitDone();
+  }
+  timerPaint();
+}
+setInterval(limitRun, 1000);
+function limitDoneHTML(p){
+  return `<div class="timesup limitdone" aria-hidden="true">🌙</div>
+    <h2>That's all for today!</h2>
+    <p class="big">Great playing, <b>${esc(p.name)}</b>! Your progress is saved. Come back tomorrow for more.</p>
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${ASK.ready && !ASK.denied[p.id] ? `<button class="btn sun" data-m="ask">${ASK.pending[p.id] ? 'Waiting for a grown-up' : 'Ask for more time'}</button>` : ''}<button class="btn" data-m="more">Grown-up: add time</button></div>`;
+}
+const limitDoneHandlers = p => ({ok: ()=>{ closeModal(); P = null; go('profiles'); }, more: ()=>askPin(()=>openGrant(p)), ask: ()=> ASK.pending[p.id] ? askShow(p) : askSend(p)});
+function limitDone(){
+  const p = P; P.updated = Date.now(); saveNow();
+  if(busyScreen()) go('home');
+  timerChime();
+  setTimeout(()=>speak(`That's all for today, ${p.name}! Great playing. Your progress is saved.`), 1100);
+  openModal(limitDoneHTML(p), limitDoneHandlers(p));
+  askCheck(p).then(()=>{ if(MODAL && MODAL.ov.querySelector('.limitdone') && ASK.ready){ const h = MODAL.ov.querySelector('.acts'); if(h && !h.querySelector('[data-m="ask"]')) openModal(limitDoneHTML(p), limitDoneHandlers(p)); } });
+}
+// the grown-up PIN: 4 digits, set in Grown-ups. Until one is set, the old adding question guards Grown-ups.
+function askPin(then, title='Grown-ups only'){
+  const h = familyPin();
+  if(!h){ openGate(then); return; }
+  openModal(`<h2>${esc(title)}</h2><p>Type the grown-up PIN.</p><input class="name-in pinin" id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Grown-up PIN">
+    <p class="note">Forgot it? Ask whoever set up the game to reset it.</p>
+    <div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">Open</button></div>`, {
+    no: closeModal, ok: ()=>{ const v = $('#pinin').value.trim(); if(pinHash(v) === familyPin()){ closeModal(); then(); } else { $('#pinin').classList.add('shake'); $('#pinin').value=''; setTimeout(()=>{ const x=$('#pinin'); x && x.classList.remove('shake'); }, 500); } }
+  });
+  const i = $('#pinin'); i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
+}
+function openGrant(p){
+  const t = playToday(p);
+  openModal(`<div class="timesup small" aria-hidden="true">⏰</div><h2>More time for ${esc(p.name)}</h2>
+    <p class="big">${esc(p.name)} has played <b>${Math.round(t.ms/60000)} min</b> today. The daily limit is ${p.limit.mins} min${t.extra ? ` plus ${t.extra} min added` : ''}.</p>
+    <div class="tpick">${GRANT_MINS.map(m=>`<button class="btn big tmin" data-m="add" data-min="${m}"><b>+${m}</b><span>minutes</span></button>`).join('')}</div>
+    <p class="note">Extra time is for today only.</p>
+    <div class="acts"><button class="btn" data-m="no">Not now</button></div>`, {
+    no: ()=>{ closeModal(); if(P && limitUsedUp(P)){ P = null; go('profiles'); } },
+    add: b=>{ const m = +b.dataset.min; playToday(p).extra = (p.play.extra||0) + m; p.updated = Date.now(); saveNow(); closeModal(); sfx('coin');
+      toast(`<span style="font-size:30px">⏰</span> ${m} more minutes for ${esc(p.name)}!`, 2600); say(`${m} more minutes. Have fun!`);
+      if(currentScreen==='grown') go('grown'); else if(!P || P.id!==p.id){ P = p; DB.last = p.id; go('home'); } else timerPaint(); }
+  });
+}
+function openLimitInfo(){
+  const left = limitLeft(P);
+  openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
+    <h2><span class="tnum">${timerText(left)}</span> left today</h2>
+    <p class="big">A grown-up set ${P.limit.mins} minutes a day${P.play.extra ? `, plus ${P.play.extra} extra today` : ''}. The clock only runs while you play${P.limit.lessonsFree ? ', and lessons are free' : ''}.</p>
+    <div class="acts"><button class="btn big grass" data-m="keep" data-default>Keep playing</button><button class="btn" data-m="more">Grown-up: add time</button></div>`,
+    {keep: ()=>closeModal(), more: ()=>askPin(()=>openGrant(P))});
+  const n = MODAL.ov.querySelector('.tnum'), iv = setInterval(()=>{ if(!n.isConnected || !P) return clearInterval(iv); n.textContent = timerText(limitLeft(P)); }, 500);
+}
+
+/* ---------- ask a grown-up for more time, from far away ----------
+   The kid taps "Ask for more time". The family server keeps the request and emails the grown-ups; a grown-up
+   approves or says no on a page behind the family Google sign-in. Approved minutes live on the server, not in the save,
+   so a kid can't add them, and they count only for that day. If the server can't take requests, the button stays hidden. */
+var ASK_URL = '/api/timeask', ASK_DEMO = typeof PREVIEW_ASK_DEMO !== 'undefined' && PREVIEW_ASK_DEMO;
+var ASK = {ready: ASK_DEMO, grants:{}, pending:{}, denied:{}};   // grants[id] = {day, mins}
+function askGranted(p){ const g = ASK && ASK.grants[p.id]; return g && g.day === limitDay() ? g.mins : 0; }
+async function askFetch(method, q){
+  const r = await fetch(ASK_URL + (method==='GET' ? '?player='+encodeURIComponent(q.player) : ''), method==='GET' ? {cache:'no-store'} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(q)});
+  noteServerClock(r); const d = await r.json(); if(!d || !d.ok) throw new Error('no'); return d;
+}
+function askTake(p, d){
+  ASK.ready = true;
+  if(d.day){ ASK.grants[p.id] = {day:d.day, mins: Math.max(0, Math.min(240, +d.granted||0))}; }
+  ASK.pending[p.id] = !!d.pending; ASK.denied[p.id] = !!d.denied;
+}
+async function askCheck(p){
+  if(ASK_DEMO || !cloudOn() || !p) return;
+  try{ askTake(p, await askFetch('GET', {player:p.id})); }catch(e){}
+}
+let askPoll = null;
+function askStopPoll(){ clearInterval(askPoll); askPoll = null; }
+function askSend(p){
+  ASK.pending[p.id] = true; ASK.denied[p.id] = false;
+  if(!ASK_DEMO) askFetch('POST', {player:p.id, name:p.name, played: Math.round(playToday(p).ms/60000)}).then(d=>askTake(p,d)).catch(()=>{ ASK.pending[p.id] = false; askShow(p, true); });
+  askShow(p);
+}
+function askShow(p, failed){
+  askStopPoll();
+  const waiting = !failed && ASK.pending[p.id];
+  openModal(`<div class="timesup small" aria-hidden="true">${failed ? '📭' : '💌'}</div>
+    <h2>${failed ? "The message didn't go" : 'Asked a grown-up!'}</h2>
+    <p class="big">${failed ? 'Check the internet and try again, or find a grown-up.' : `A grown-up got a message. When they say yes, your time comes back right here.`}</p>
+    ${waiting ? '<p class="askwait" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span> Waiting for an answer</p>' : ''}
+    ${ASK_DEMO && waiting ? `<div class="askdemo"><b>Preview only:</b> pretend to be the grown-up. <button class="btn small grass" data-m="dyes">Say yes: +10 min</button> <button class="btn small" data-m="dno">Say no</button></div>` : ''}
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${failed ? '<button class="btn" data-m="again">Try again</button>' : ''}</div>`, {
+    ok: ()=>{ askStopPoll(); closeModal(); if(P && limitUsedUp(P)){ P = null; go('profiles'); } },
+    again: ()=>askSend(p),
+    dyes: ()=>{ ASK.grants[p.id] = {day: limitDay(), mins: askGranted(p) + 10}; ASK.pending[p.id] = false; askAnswered(p, 10); },
+    dno: ()=>{ ASK.pending[p.id] = false; ASK.denied[p.id] = true; askAnswered(p, 0); }
+  });
+  if(waiting && !ASK_DEMO){
+    const before = askGranted(p);
+    askPoll = setInterval(async ()=>{
+      if(!MODAL){ askStopPoll(); return; }
+      await askCheck(p);
+      if(!ASK.pending[p.id]) askAnswered(p, askGranted(p) - before);
+    }, 15000);
+  }
+}
+function askAnswered(p, added){
+  askStopPoll(); closeModal();
+  if(added > 0){
+    sfx('coin'); toast(`<span style="font-size:30px">⏰</span> A grown-up said yes! ${added} more minutes.`, 3200); say(`A grown-up said yes! ${added} more minutes. Have fun!`);
+    P = p; DB.last = p.id; go('home');
+  } else {
+    openModal(`<div class="timesup small" aria-hidden="true">🌙</div><h2>Not today</h2><p class="big">A grown-up said that's enough for today. Your progress is saved. See you tomorrow!</p>
+      <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button></div>`, {ok: ()=>{ closeModal(); P = null; go('profiles'); }});
+    say("A grown-up said that's enough for today. See you tomorrow!");
+  }
+}
 
 /* ---------- navigation ---------- */
 const SCREENS = {};
@@ -2279,7 +2460,7 @@ function topbar(){
     <span class="chip" title="Stars">${ICON.star}${totalStars()}</span>
     <span class="chip" id="coinChip" title="Coins">${ICON.coin}<span id="coinN">${P.coins}</span></span>
     <button class="btn savebtn${storageOK?'':' bad'}" id="saveBtn" data-act="savebtn" aria-label="Save">${saveBtnHTML()}</button>
-    <button class="btn lblbtn timerbtn${TIMER?' on':''}" id="timerBtn" data-act="timer" aria-label="Play timer">${timerBtnHTML()}</button>
+    <button class="btn lblbtn timerbtn${TIMER||limitOn(P)?' on':''}" id="timerBtn" data-act="timer" aria-label="Play timer">${timerBtnHTML()}</button>
     <button class="btn icon-btn" data-act="sound" aria-label="Sound on or off">${P.settings.sound?ICON.sound:ICON.mute}</button>
     <button class="btn lblbtn" data-act="settings" aria-label="Settings">${ICON.gear}<span>Settings</span></button>
     ${currentScreen==='home' ? '<a class="btn lblbtn hubbtn" href="https://nikhilharsh.com" aria-label="Back to the family hub"><span class="hubic" aria-hidden="true">🏡</span><span>Family hub</span></a>' : ''}
@@ -2544,15 +2725,17 @@ SCREENS.profiles = () => {
     <p class="sub">Who is playing today?</p>
     <div class="players">
       ${list.map(p=>{ const pet=p.pets.find(x=>x.uid===p.activePet)||p.pets[0];
-        return `<button class="card pcard" data-act="pick" data-id="${p.id}"><div class="pic" style="background:${find(BG,p.avatar.bg).css}">${avatarSVG(p.avatar)}${pet?petSVG(pet):''}</div><div class="nm">${esc(p.name)}</div><span class="chip">${ICON.coin}${p.coins}</span></button>`; }).join('')}
+        return `<button class="card pcard" data-act="pick" data-id="${p.id}"><div class="pic" style="background:${find(BG,p.avatar.bg).css}">${avatarSVG(p.avatar)}${pet?petSVG(pet):''}</div><div class="nm">${esc(p.name)}</div><span class="chip">${ICON.coin}${p.coins}</span>${limitOn(p) ? (limitUsedUp(p) ? '<span class="chip limchip done">🌙 Done for today</span>' : `<span class="chip limchip">⏰ ${Math.ceil(limitLeft(p)/60000)} min left</span>`) : ''}</button>`; }).join('')}
       <button class="card pcard add" data-act="new"><div class="plus">+</div><div class="nm">New player</div></button>
     </div>
     ${cloudOn() ? `<p class="sub savedsub" id="cloudline">${cloudLine()}</p>` : (list.length && storageOK?'<p class="sub savedsub"><span class="ck">✓</span> Progress saves by itself on this Chromebook</p>':'')}
     <div class="footlinks"><a class="btn small hubbtn" href="https://nikhilharsh.com"><span class="hubic" aria-hidden="true">🏡</span> Family hub</a><button class="btn small" data-act="grown">Grown-ups</button></div>
     ${storageOK?'':'<p class="sub" style="color:var(--berry-d)">This browser is blocking saving. Progress will be lost when the page closes.</p>'}
   </div>`;
-  SCR.pick = b => { P = DB.players[b.dataset.id]; DB.last = P.id; saveNow(); sfx('pet'); go('home'); };
-  SCR.new = () => go('create');
+  SCR.pick = b => { const p = DB.players[b.dataset.id];
+    if(limitUsedUp(p)){ sfx('miss'); openModal(limitDoneHTML(p), {...limitDoneHandlers(p), ok: closeModal}); askCheck(p).then(()=>{ if(!limitUsedUp(p) && MODAL){ closeModal(); P = p; DB.last = p.id; go('home'); } }); return; }
+    P = p; DB.last = P.id; saveNow(); sfx('pet'); go('home'); if(limitOn(P)){ cloudPull(); askCheck(P); } };
+  SCR.new = () => anyLimit() ? askPin(()=>go('create'), 'Grown-ups: new player') : go('create');
 };
 
 /* ---- create player ---- */
@@ -2593,7 +2776,7 @@ SCREENS.create = () => {
     if(W.step===0){ W.name = W.name.trim(); if(!W.name){ $('#nm').classList.add('shake'); say('Type your name first'); return; } }
     if(W.step===2 && !W.petName.trim()) W.petName = names[W.pet][0];
     if(W.step<3){ W.step++; render(); if(W.step===1) say('Nice to meet you, '+W.name+'! Make your look.'); if(W.step===2) say('Pick a pet friend!'); return; }
-    const p = blankPlayer(W.name); p.avatar = W.av; p.settings.size = W.size;
+    const p = blankPlayer(W.name); p.avatar = W.av; p.settings.size = W.size; p.limit.pin = familyPin();
     const pet = {uid:uid(), kind:W.pet, name:W.petName.trim().slice(0,12), color:'natural', acc:'none'};
     p.pets.push(pet); p.activePet = pet.uid;
     DB.players[p.id] = p; DB.order.push(p.id); DB.last = p.id; P = p; saveNow();
@@ -3348,12 +3531,33 @@ SCREENS.stickers = () => {
 };
 
 /* ---- grown-ups ---- */
-function openGate(){
+function openGate(then){
+  if(typeof then!=='function') then = ()=>go('grown');
+  if(familyPin()) return askPin(then);
   const a = 6+Math.floor(Math.random()*4), b = 5+Math.floor(Math.random()*5);
   openModal(`<h2>Grown-ups only</h2><p>What is ${a} + ${b}?</p><input class="name-in" id="gate" inputmode="numeric" autocomplete="off" style="max-width:200px;text-align:center"><div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">Open</button></div>`, {
-    no: closeModal, ok: ()=>{ if(+$('#gate').value === a+b){ closeModal(); go('grown'); } else { $('#gate').classList.add('shake'); $('#gate').value=''; } }
+    no: closeModal, ok: ()=>{ if(+$('#gate').value === a+b){ closeModal(); then(); } else { $('#gate').classList.add('shake'); $('#gate').value=''; } }
   });
   $('#gate').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
+}
+// set or change the grown-up PIN (asked twice, so a typo can't lock grown-ups out)
+function setPinFlow(then){
+  let first = '';
+  const ask = (step) => {
+    openModal(`<h2>${step===1 ? (familyPin() ? 'New grown-up PIN' : 'Set a grown-up PIN') : 'Type it again'}</h2>
+      <p>${step===1 ? '4 numbers that only grown-ups know. It opens Grown-ups and adds play time.' : 'Same 4 numbers, to be sure.'}</p>
+      <input class="name-in pinin" id="pinset" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Grown-up PIN"><p class="note" id="pinmsg"></p>
+      <div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">${step===1?'Next':'Save PIN'}</button></div>`, {
+      no: closeModal,
+      ok: ()=>{ const v = $('#pinset').value.trim();
+        if(!/^\d{4}$/.test(v)){ $('#pinmsg').textContent = 'Use exactly 4 numbers.'; return; }
+        if(step===1){ first = v; ask(2); return; }
+        if(v !== first){ first = ''; ask(1); setTimeout(()=>{ const m=$('#pinmsg'); if(m) m.textContent = "Those didn't match. Try again."; }, 30); return; }
+        setFamilyPin(pinHash(v)); closeModal(); toast('<span style="font-size:30px">🔒</span> Grown-up PIN saved', 2400); then(); }
+    });
+    const i = $('#pinset'); i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
+  };
+  ask(1);
 }
 function encodeCode(players){ const json = JSON.stringify({v:1, app:'pawsandkeys', players}); return 'PAWS1.' + btoa(unescape(encodeURIComponent(json))); }
 function decodeCode(s){ s = s.replace(/\s+/g,''); if(!s.startsWith('PAWS1.')) throw new Error('That does not look like a Paws & Keys backup code.'); const d = JSON.parse(decodeURIComponent(escape(atob(s.slice(6))))); if(!d.players || !Array.isArray(d.players)) throw new Error('The code is missing player data.'); return d.players; }
@@ -3366,6 +3570,13 @@ SCREENS.grown = () => {
   let persisted = 'unknown';
   app.innerHTML = `<div class="topbar wrap"><button class="btn" data-act="gback">${ICON.back.replace('<svg','<svg width="26" height="26"')} Back</button><h2 style="font-size:30px">Grown-ups</h2></div>
   <div class="main wrap"><div class="grown">
+    <div class="card sec" id="glimit"><h2>Daily play limit</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Minutes a day</th><th>Today</th><th>Lessons</th><th></th></tr></thead><tbody>
+      ${list.map(p=>{ const t = playToday(p), on = limitOn(p); return `<tr><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${LIMIT_MINS.map(m=>`<button class="btn small ${(p.limit.mins||0)===m?'grass':''}" data-act="glim" data-id="${p.id}" data-m="${m}" aria-pressed="${(p.limit.mins||0)===m}">${m?m:'Off'}</button>`).join(' ')}</td>
+        <td style="white-space:nowrap">${on ? `${Math.round(t.ms/60000)} of ${p.limit.mins + (t.extra||0) + askGranted(p)} min${limitUsedUp(p)?' (done)':''}` : `${Math.round(t.ms/60000)} min`}</td>
+        <td style="white-space:nowrap"><button class="btn small ${p.limit.lessonsFree?'':'sun'}" data-act="glfree" data-id="${p.id}" data-v="0" aria-pressed="${!p.limit.lessonsFree}">Count</button> <button class="btn small ${p.limit.lessonsFree?'sun':''}" data-act="glfree" data-id="${p.id}" data-v="1" aria-pressed="${!!p.limit.lessonsFree}">Free</button></td>
+        <td>${on ? `<button class="btn small wave" data-act="gltime" data-id="${p.id}">+ time today</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
+      <div class="vrow"><b>Grown-up PIN</b><span class="note">${familyPin() ? 'Set. It opens Grown-ups and adds time.' : 'Not set yet. Set one before turning on a limit.'}</span><button class="btn small ${familyPin()?'':'sun'}" data-act="gpin">${familyPin() ? 'Change PIN' : 'Set PIN'}</button></div>
+      <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and a new player needs the PIN.</p></div>
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
       ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? 'unlimited' : (p.gate?p.gate.free:0)}</td>
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
@@ -3401,6 +3612,12 @@ SCREENS.grown = () => {
   SCR.grate = b => { DB.voiceRate = +b.dataset.r; saveNow(); go('grown'); speak('This is how fast I talk.'); };
   $('#gvsel').addEventListener('change', e=>{ DB.voiceName = e.target.value || null; loadVoices(); saveNow(); speak('Hi! This is my voice.'); });
   $('#gvbtn').textContent = 'Read aloud: ' + (allVoice?'On':'Off'); $('#gvbtn').classList.toggle('grass', allVoice);
+  SCR.glim = b => { const p = DB.players[b.dataset.id], m = +b.dataset.m; if(!LIMIT_MINS.includes(m)) return;
+    const apply = () => { p.limit.mins = m; p.updated = Date.now(); saveNow(); go('grown'); };
+    if(m && !familyPin()) setPinFlow(apply); else apply(); };
+  SCR.glfree = b => { const p = DB.players[b.dataset.id]; p.limit.lessonsFree = b.dataset.v==='1'; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.gltime = b => openGrant(DB.players[b.dataset.id]);
+  SCR.gpin = () => setPinFlow(()=>go('grown'));
   SCR.gback = () => { P = prevP && DB.players[prevP.id] ? DB.players[prevP.id] : null; go(P?'home':'profiles'); };
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
   SCR.gall = () => showCode('Backup code for everyone', list);
