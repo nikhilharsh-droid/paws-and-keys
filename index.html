@@ -230,6 +230,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .opt .nm{font-size:13px;font-weight:600;text-align:center;line-height:1.1}
 .opt.on{background:#D6F8E1;outline:4px solid var(--grass);outline-offset:2px}
 .opt .price{position:absolute;top:-10px;right:-8px;background:var(--sun);border:3px solid var(--line);border-radius:999px;font-family:var(--display);font-weight:800;font-size:15px;padding:0 8px 0 4px;display:flex;align-items:center;gap:2px}
+.opt .price.learn{background:#E3E0FF;padding:0 8px;font-size:14px}
 .opt .price svg{width:18px;height:18px}
 .opt.locked .th{filter:saturate(.5) brightness(.95)}
 .sw{width:64px;height:64px;border-radius:50%;border:3px solid var(--line)}
@@ -726,11 +727,15 @@ const OUTCOL = [
 const HAT = [
   {id:'none',name:'No hat',price:0},{id:'bow',name:'Big Bow',price:80},{id:'cap',name:'Ball Cap',price:80},{id:'beanie',name:'Beanie',price:100},{id:'party',name:'Party Hat',price:100},
   {id:'catears',name:'Cat Ears',price:120},{id:'bunnyears',name:'Bunny Ears',price:120},{id:'flowers',name:'Flower Crown',price:140},{id:'headphones',name:'Headphones',price:160},
-  {id:'wizard',name:'Wizard Hat',price:200},{id:'crown',name:'Crown',price:240}
+  {id:'wizard',name:'Wizard Hat',price:200},{id:'crown',name:'Crown',price:240},
+  // earned only in lessons (learn: what to do), never bought with coins
+  {id:'gradcap',name:'Grad Cap',price:9999,learn:{t:'days',n:2}},{id:'keycrown',name:'Key Crown',price:9999,learn:{t:'days',n:15}}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
-  {id:'shades',name:'Heart Shades',price:100},{id:'paint',name:'Face Paint',price:120},{id:'scarf',name:'Cozy Scarf',price:120}
+  {id:'shades',name:'Heart Shades',price:100},{id:'paint',name:'Face Paint',price:120},{id:'scarf',name:'Cozy Scarf',price:120},
+  // earned only in lessons (learn: what to do), never bought with coins
+  {id:'goldstar',name:'Gold Star Pin',price:9999,chest:true,learn:{t:'three',n:5}},{id:'medal',name:'Speedy Medal',price:9999,chest:true,learn:{t:'pb',n:3}}
 ];
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
@@ -739,7 +744,10 @@ const BG = [
   {id:'ocean',name:'Ocean',price:120,css:'radial-gradient(circle at 20% 80%,rgba(255,255,255,.5) 0 4%,transparent 5%),radial-gradient(circle at 70% 60%,rgba(255,255,255,.4) 0 3%,transparent 4%),linear-gradient(#7FD3FF,#2E86DE)'},
   {id:'candy',name:'Candy Land',price:120,css:'repeating-linear-gradient(45deg,#FFD6E8 0 20px,#FFF0F7 20px 40px)'},
   {id:'night',name:'Starry Night',price:140,css:'radial-gradient(circle at 20% 25%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 70% 15%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 85% 45%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 40% 40%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 78% 22%,#FFF3B0 0 7%,transparent 7.5%),linear-gradient(#1D2B64,#4B3F8C)'},
-  {id:'space',name:'Outer Space',price:160,css:'radial-gradient(circle at 25% 30%,#FF9F43 0 8%,transparent 8.5%),radial-gradient(circle at 80% 20%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 60% 50%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 15% 70%,#fff 0 .8%,transparent 1.3%),linear-gradient(#0B1340,#2B1B5A)'}
+  {id:'space',name:'Outer Space',price:160,css:'radial-gradient(circle at 25% 30%,#FF9F43 0 8%,transparent 8.5%),radial-gradient(circle at 80% 20%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 60% 50%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 15% 70%,#fff 0 .8%,transparent 1.3%),linear-gradient(#0B1340,#2B1B5A)'},
+  // earned only in lessons (learn: what to do), never bought with coins
+  {id:'library',name:'Story Library',price:9999,learn:{t:'days',n:6},css:'repeating-linear-gradient(0deg,#6B4423 0 8px,transparent 8px 60px),repeating-linear-gradient(90deg,#D9534F 0 12px,#4C8DFF 12px 22px,#F2C14E 22px 34px,#51CF66 34px 42px,#9775FA 42px 56px,#FF9F43 56px 64px)'},
+  {id:'chalk',name:'Chalkboard',price:9999,learn:{t:'days',n:10},css:'radial-gradient(circle at 22% 22%,rgba(255,255,255,.55) 0 2%,transparent 2.6%),radial-gradient(circle at 74% 30%,rgba(255,255,255,.4) 0 1.5%,transparent 2%),linear-gradient(#2F5D50,#24493F 84%,#8B5A2B 84% 90%,#6B4423 90%)'}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -755,7 +763,9 @@ const PETCOL = [
 ];
 const PETACC = [
   {id:'none',name:'Nothing',price:0},{id:'bow',name:'Bow',price:80},{id:'bandana',name:'Bandana',price:80},{id:'flower',name:'Flower',price:80},
-  {id:'specs',name:'Specs',price:100},{id:'tophat',name:'Top Hat',price:140},{id:'crown',name:'Tiny Crown',price:180}
+  {id:'specs',name:'Specs',price:100},{id:'tophat',name:'Top Hat',price:140},{id:'crown',name:'Tiny Crown',price:180},
+  // earned only in lessons (learn: what to do), never bought with coins
+  {id:'gradcap',name:'Tiny Grad Cap',price:9999,learn:{t:'days',n:4}}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -922,6 +932,9 @@ const BADGES = [
   {id:'builder',e:'🧱',name:'Builder',hint:'Place 30 blocks in your world'},
   {id:'evolve',e:'✨',name:'Growing Up',hint:'Your pet grows into a new form'}
 ];
+
+// what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
+const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} different days'], three:['3-star lesson','3-star lessons','Get 3 stars in a lesson {n} times'], pb:['speed record','speed records','Beat your best speed in a lesson {n} times']};
 /* ===== Art: avatar, pets, icons (all original inline SVG) ===== */
 let _sid = 0;
 const find = (list,id) => list.find(x=>x.id===id) || list[0];
@@ -993,6 +1006,8 @@ function hatSVG(h){
     case 'catears': return `<path d="M50,92 C56,44 144,44 150,92" fill="none" stroke="#22305A" stroke-width="8" stroke-linecap="round"/><path d="M56,64 L60,22 L90,50 Z M144,64 L140,22 L110,50 Z" fill="#3B4256" ${st}/><path d="M63,56 L65,34 L80,49 Z M137,56 L135,34 L120,49 Z" fill="#FF8FB1"/>`;
     case 'bunnyears': return `<path d="M50,92 C56,44 144,44 150,92" fill="none" stroke="#22305A" stroke-width="8" stroke-linecap="round"/><ellipse cx="78" cy="22" rx="13" ry="34" transform="rotate(-12 78 22)" fill="#fff" ${st}/><ellipse cx="124" cy="20" rx="13" ry="34" transform="rotate(14 124 20)" fill="#fff" ${st}/><ellipse cx="78" cy="24" rx="6" ry="24" transform="rotate(-12 78 24)" fill="#FFB3C7"/><ellipse cx="124" cy="22" rx="6" ry="24" transform="rotate(14 124 22)" fill="#FFB3C7"/>`;
     case 'party': return `<path d="M76,64 L100,0 L124,64 Z" fill="#51CF66" ${st}/><path d="M84,44 L116,44 M90,26 L110,26" stroke="#FFD43B" stroke-width="6"/><circle cx="100" cy="2" r="9" fill="#FF5D8F" ${st}/>`;
+    case 'gradcap': return `<path d="M62,64 L62,86 Q100,100 138,86 L138,64" fill="#3B4256" ${st}/><path d="M100,30 L172,52 L100,74 L28,52 Z" fill="#2B2F45" ${st}/><path d="M100,52 L150,60 L150,90" fill="none" stroke="#FFD43B" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="94" r="6" fill="#FFD43B" ${st}/><circle cx="100" cy="52" r="4" fill="#FFD43B"/>`;
+    case 'keycrown': return `<rect x="56" y="62" width="88" height="18" rx="7" fill="#FFD43B" ${st}/>${[[60,'F'],[89,'J'],[118,'★']].map(([x,t],i)=>`<rect x="${x}" y="${i===1?22:32}" width="24" height="26" rx="6" fill="#fff" ${st}/><rect x="${x+4}" y="${(i===1?22:32)+3}" width="16" height="16" rx="4" fill="#E9EEF8"/><text x="${x+12}" y="${(i===1?22:32)+17}" text-anchor="middle" font-family="Fredoka,Baloo 2,system-ui,sans-serif" font-weight="700" font-size="14" fill="#22305A">${t}</text>`).join('')}<circle cx="100" cy="71" r="4" fill="#FF5D8F"/>`;
     case 'headphones': return `<path d="M46,108 C42,30 158,30 154,108" fill="none" stroke="#22305A" stroke-width="10" stroke-linecap="round"/><path d="M46,108 C42,30 158,30 154,108" fill="none" stroke="#9775FA" stroke-width="5" stroke-linecap="round"/><rect x="30" y="92" width="24" height="38" rx="10" fill="#9775FA" ${st}/><rect x="146" y="92" width="24" height="38" rx="10" fill="#9775FA" ${st}/>`;
   }
   return '';
@@ -1016,6 +1031,8 @@ function extraSVG(x, front){
   if(!front){
     if(x==='freckles') return [[68,126],[74,131],[63,132],[132,126],[126,131],[137,132]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2" fill="#B5714A"/>`).join('');
     if(x==='paint') return STAR(134,128,8,'#4DABF7')+`<path d="M66,124 C60,118 54,126 66,134 C78,126 72,118 66,124 Z" fill="#FF5D8F"/>`;
+    if(x==='goldstar') return `<path d="M120,214 L116,232 L126,226 L134,232 L130,214 Z" fill="#FF5D8F" ${st}/>`+STAR(125,204,13,'#FFD43B','#22305A');
+    if(x==='medal') return `<path d="M84,158 L100,194 L116,158" fill="none" stroke="#22305A" stroke-width="10" stroke-linejoin="round"/><path d="M84,158 L100,194 L116,158" fill="none" stroke="#4C8DFF" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="204" r="14" fill="#FFC83D" ${st}/><path d="M103,195 L94,206 L100,206 L96,215 L107,202 L101,202 Z" fill="#fff" stroke="#22305A" stroke-width="1.5" stroke-linejoin="round"/>`;
     if(x==='scarf') return `<rect x="70" y="156" width="60" height="18" rx="9" fill="#FF5D8F" ${st}/><path d="M112,168 L118,200 L104,200 L102,170 Z" fill="#FF5D8F" ${st}/><path d="M76,165 L124,165" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`;
     return '';
   }
@@ -1135,6 +1152,7 @@ function petAccSVG(a){
     case 'flower': return `<g>${[0,72,144,216,288].map(d=>`<circle cx="${(82+Math.cos(d*Math.PI/180)*6).toFixed(1)}" cy="${(28+Math.sin(d*Math.PI/180)*6).toFixed(1)}" r="5" fill="#FFD43B" ${st}/>`).join('')}<circle cx="82" cy="28" r="4" fill="#FF8FB1" ${st}/></g>`;
     case 'specs': return `<circle cx="49" cy="50" r="9" fill="rgba(255,255,255,.2)" ${st}/><circle cx="71" cy="50" r="9" fill="rgba(255,255,255,.2)" ${st}/><path d="M58,50 L62,50" ${st}/>`;
     case 'tophat': return `<rect x="47" y="2" width="26" height="22" rx="3" fill="#3B4256" ${st}/><rect x="47" y="16" width="26" height="5" fill="#FF5C6C"/><ellipse cx="60" cy="25" rx="20" ry="5" fill="#3B4256" ${st}/>`;
+    case 'gradcap': return `<path d="M50,16 L50,24 Q60,29 70,24 L70,16" fill="#3B4256" ${st}/><path d="M60,5 L83,12 L60,19 L37,12 Z" fill="#2B2F45" ${st}/><path d="M60,12 L77,15 L77,25" stroke="#FFD43B" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="77" cy="27" r="3" fill="#FFD43B" stroke="#22305A" stroke-width="1.5"/>`;
     case 'crown': return `<path d="M46,26 L46,10 L54,18 L60,6 L66,18 L74,10 L74,26 Z" fill="#FFD43B" ${st}/><circle cx="60" cy="20" r="2.5" fill="#FF5D8F"/>`;
   }
   return '';
@@ -1906,6 +1924,9 @@ function fixPlayer(p){
     p.lessons = moved; p.v = 2;
   }
   if(p.gate===undefined) p.gate = {free:2};  // saves from before play rounds get 2 to start
+  if(!p.learn || typeof p.learn!=='object') p.learn = {days:0,last:'',three:0,pb:0};
+  for(const k of ['days','three','pb']) if(typeof p.learn[k]!=='number' || !(p.learn[k]>=0)) p.learn[k] = 0;
+  if(typeof p.learn.last!=='string') p.learn.last = '';
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
   if(!['gentle','standard'].includes(p.settings.speedLevel)) p.settings.speedLevel = 'gentle';
@@ -1956,7 +1977,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[]};
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}};
 }
 
 /* ---------- sound + voice ---------- */
@@ -2040,7 +2061,42 @@ const lessonUnlocked = i => i===0 || lessonDone(i) || (lessonDone(i-1) && !(prac
 const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
-  const item = find(CATS[cat], id); return item.price===0 || P.owned.includes(cat+':'+id);
+  const item = find(CATS[cat], id); return (item.price===0 && !item.learn) || P.owned.includes(cat+':'+id);
+}
+/* ---------- lesson rewards: items only lessons can unlock ---------- */
+const lessonToday = () => !!(P && P.learn && P.learn.last === dayStr());
+function learnItems(){ const out = []; for(const cat of ['hat','extra','bg','petAcc']) for(const it of CATS[cat]) if(it.learn) out.push([cat, it]); return out; }
+const learnHave = (it, p=P) => Math.min(it.learn.n, (p.learn && p.learn[it.learn.t]) || 0);
+function learnText(it){ return LEARN_WHAT[it.learn.t][2].replace('{n}', it.learn.n); }
+function priceTag(it){ return it.learn ? `<span class="price learn">🎓 ${learnHave(it)}/${it.learn.n}</span>` : `<span class="price">${ICON.coin}${it.price}</span>`; }
+// after a lesson run: count it, then hand out any reward that is now earned
+function learnTick({day=false, three=false, pb=false}={}){
+  const L = P.learn, d = dayStr(), firstToday = day && L.last !== d;
+  if(firstToday){ L.days++; L.last = d; }
+  if(three) L.three++;
+  if(pb) L.pb++;
+  const got = [];
+  for(const [cat, it] of learnItems()) if(learnHave(it) >= it.learn.n && !P.owned.includes(cat+':'+it.id)){ P.owned.push(cat+':'+it.id); got.push([cat, it]); }
+  return {got, firstToday};
+}
+function learnToasts(r, at=1400){
+  const msgs = [];
+  if(r.firstToday){
+    const next = learnItems().map(x=>x[1]).filter(it=>it.learn.t==='days' && learnHave(it) < it.learn.n).sort((a,b)=>a.learn.n-b.learn.n)[0];
+    msgs.push([`<span style="font-size:30px">📚</span> Lesson day ${P.learn.days}! Games are open today.${next ? ` ${next.learn.n - P.learn.days} more for ${esc(next.name)}.` : ''}`, false]);
+  }
+  for(const [cat, it] of r.got) msgs.push([`<span style="font-size:30px">🎓</span> Lesson reward: <b>${esc(it.name)}</b>! Find it in ${cat==='petAcc'?'Pets':'Dress Up'}.`, true]);
+  msgs.forEach(([m, big], i)=>setTimeout(()=>{ toast(m, 3000); if(big){ sfx('badge'); confetti(); } }, at + i*3200));
+  if(r.got.length) setTimeout(()=>say(`You earned ${r.got.map(x=>x[1].name).join(' and ')} in lessons!`), at + (r.firstToday?3200:0));
+}
+function learnInfo(cat, it){
+  const have = learnHave(it);
+  sfx('pet');
+  openModal(`<div style="font-size:64px;line-height:1">🎓</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned in lessons!</p>
+    <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
+    <div class="meter" role="img" aria-label="${have} of ${it.learn.n}"><i style="width:${Math.round(have/it.learn.n*100)}%"></i><span>${have} of ${it.learn.n}</span></div>
+    <div class="acts"><button class="btn" data-m="no">Okay</button><button class="btn big grass" data-m="go" data-default>Go to lessons</button></div>`, {no:closeModal, go:()=>go('map')});
+  say(learnText(it));
 }
 function gameLetters(){ let k = knownNow().replace(/[^a-z]/g,''); if(k.length < 2) k = (LESSONS[1].keys||'fj').replace(/[^a-z]/g,''); const u = [...new Set(k)]; const f = focusKeys().filter(c=>u.includes(c)); return f.length ? [...u, ...f, ...f, ...f] : u; }
 function gameKeysHTML(){ const L = [...new Set(gameLetters())]; const t = L.length>=26 ? 'all 26 letters' : L.length>10 ? L.length+' letters' : L.join(' '); return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
@@ -2062,7 +2118,7 @@ function keyChipsHTML(keys){ return keys.map(k=>`<span class="kchip" style="--fc
 // call when a game ends; acc is 0..1
 function practiceResult(acc){
   const was = practicing();
-  if(!was && !allLessonsDone()) P.gate.free = Math.max(0, (P.gate.free||0) - 1);
+  if(!was && !(allLessonsDone() && lessonToday())) P.gate.free = Math.max(0, (P.gate.free||0) - 1);
   const blk = rewardBlocks(blocksFor(acc));
   if(!was){ save(); return {note:blk+roundsNote(), after:nextStep(), was}; }
   const keys = focusKeys();
@@ -2767,6 +2823,7 @@ SCREENS.lesson = idx => {
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
     const target = lessonTarget(idx), needAcc = L.acc || 0, accOK = acc >= needAcc, fast = wpm >= target && accOK;
     const passedBefore = lessonDone(idx), passed = passedBefore || fast;
+    const onPath = idx === nextLesson() || (lessonDone(LESSONS.length-1) && idx > CORE_LAST);   // your next lesson, or any extra lesson once all are done
     const firstTime = !passedBefore && fast;
     const oldBest = speedBest(P), oldGoal = speedGoal(P);
     logSpeed(wpm, acc, idx);
@@ -2785,6 +2842,7 @@ SCREENS.lesson = idx => {
     if(eyes) P.tech.eyesUpLessons++;
     addCoins(coins);
     const goalMsg = recordActivity(Date.now()-S.start);
+    learnToasts(learnTick({day: onPath, three: stars===3 && passed, pb: (prev.plays||0) > 0 && wpm > (prev.bestWpm||0) && accOK}));
     const badges = checkBadges({sharp: S.firstOK===S.chars});
     if(!passed){
       sfx('pet');
@@ -3251,6 +3309,7 @@ SCREENS.dig = () => {
 
 /* ---- buying ---- */
 function buy(cat, item, onDone){
+  if(item.learn) return learnInfo(cat, item);
   if(P.coins < item.price){
     sfx('miss'); say(`You need ${item.price-P.coins} more coins`);
     openModal(`<h2>Almost!</h2><p>${esc(item.name)} costs ${item.price} coins. You need <b>${item.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn" data-m="ok">Okay</button><button class="btn big grass" data-m="play" data-default>Go play</button></div>`, {ok:closeModal, play:()=>go('home')});
@@ -3271,6 +3330,7 @@ SCREENS.studio = (tab='hair') => {
     const list = CATS[tab];
     const thumb = it => {
       if(tab==='hairColor'||tab==='outfitColor'||tab==='skin') return `<span class="sw" style="background:${it.c==='rainbow'?'linear-gradient(135deg,#FF6B6B,#FFD43B,#51CF66,#4DABF7,#B197FC)':it.c}"></span>`;
+      if(tab==='extra' && it.chest) return avatarSVG({...P.avatar, extra:it.id}).replace('viewBox="0 0 200 244"','viewBox="40 140 120 104"');
       if(tab==='bg') return `<span style="width:84px;height:84px;border-radius:12px;border:3px solid var(--line);background:${it.css}"></span>`;
       const av = {...P.avatar, [tab]:it.id}; if(tab==='hair') av.hat='none'; if(tab==='eyes' && /glasses|shades/.test(av.extra)) av.extra='none';
       return (tab==='outfit') ? avatarSVG(av).replace('viewBox="0 0 200 244"','viewBox="20 120 160 124"') : faceSVG(av).replace('viewBox="30 30 140 140"', tab==='hat'?'viewBox="20 -6 160 160"':'viewBox="30 30 140 140"');
@@ -3279,7 +3339,7 @@ SCREENS.studio = (tab='hair') => {
       <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css}">${avatarSVG(P.avatar)}</div><div style="padding:12px;font-family:var(--display);font-weight:800;font-size:24px;text-align:center">Looking good, ${esc(P.name)}!</div></div>
       <div class="card panel"><div class="tabs">${STUDIO_TABS.map(([k,n])=>`<button class="tab ${k===tab?'on':''}" data-act="stab" data-k="${k}">${n}</button>`).join('')}</div>
         <div class="opts">${list.map(it=>{ const own = owns(tab,it.id), on = P.avatar[tab]===it.id;
-          return `<button class="opt ${on?'on':''} ${own?'':'locked'}" data-act="sopt" data-id="${it.id}"><span class="th">${thumb(it)}</span><span class="nm">${esc(it.name)}</span>${own?'':`<span class="price">${ICON.coin}${it.price}</span>`}</button>`; }).join('')}</div></div>
+          return `<button class="opt ${on?'on':''} ${own?'':'locked'}" data-act="sopt" data-id="${it.id}"><span class="th">${thumb(it)}</span><span class="nm">${esc(it.name)}</span>${own?'':priceTag(it)}</button>`; }).join('')}</div></div>
     </div></div>`;
   };
   SCR.stab = b => { tab = b.dataset.k; render(); };
@@ -3300,7 +3360,7 @@ SCREENS.pets = (tab='mine') => {
     if(tab==='mine') opts = P.pets.map(p=>`<button class="opt ${p.uid===P.activePet?'on':''}" data-act="pchoose" data-id="${p.uid}"><span class="th">${petSVG(p)}</span><span class="nm">${esc(p.name)}</span></button>`).join('');
     if(tab==='adopt') opts = PETS.map(k=>{ const own=owns('pet',k.id); return `<button class="opt ${own?'on':'locked'}" data-act="padopt" data-id="${k.id}"><span class="th">${petSVG({kind:k.id})}</span><span class="nm">${esc(k.name)}${own?' (yours)':''}</span>${own?'':`<span class="price">${ICON.coin}${k.price}</span>`}</button>`; }).join('');
     if(tab==='color') opts = PETCOL.map(c=>{ const own=owns('petColor',c.id); return `<button class="opt ${pet.color===c.id?'on':''} ${own?'':'locked'}" data-act="pcol" data-id="${c.id}"><span class="th">${petSVG({...pet,color:c.id,acc:'none'})}</span><span class="nm">${esc(c.name)}</span>${own?'':`<span class="price">${ICON.coin}${c.price}</span>`}</button>`; }).join('');
-    if(tab==='acc') opts = PETACC.map(a=>{ const own=owns('petAcc',a.id); return `<button class="opt ${pet.acc===a.id?'on':''} ${own?'':'locked'}" data-act="pacc" data-id="${a.id}"><span class="th">${petSVG({...pet,acc:a.id})}</span><span class="nm">${esc(a.name)}</span>${own?'':`<span class="price">${ICON.coin}${a.price}</span>`}</button>`; }).join('');
+    if(tab==='acc') opts = PETACC.map(a=>{ const own=owns('petAcc',a.id); return `<button class="opt ${pet.acc===a.id?'on':''} ${own?'':'locked'}" data-act="pacc" data-id="${a.id}"><span class="th">${petSVG({...pet,acc:a.id})}</span><span class="nm">${esc(a.name)}</span>${own?'':priceTag(a)}</button>`; }).join('');
     app.innerHTML = topbar() + `<div class="main wrap fit"><div class="studio">
       <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css};display:grid;place-items:center"><span data-act="petme" style="width:70%;max-width:220px;display:block">${petSVG(pet).replace('class="pt"','class="ptbig" style="width:100%"')}</span></div>
         <div style="padding:10px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><b style="font-family:var(--display);font-size:28px">${esc(pet.name)}</b><span class="note">Tap ${esc(pet.name)} to give a cuddle</span><button class="btn small" data-act="prename">Rename</button>
@@ -3367,10 +3427,11 @@ SCREENS.grown = () => {
   app.innerHTML = `<div class="topbar wrap"><button class="btn" data-act="gback">${ICON.back.replace('<svg','<svg width="26" height="26"')} Back</button><h2 style="font-size:30px">Grown-ups</h2></div>
   <div class="main wrap"><div class="grown">
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
-      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? 'unlimited' : (p.gate?p.gate.free:0)}</td>
+      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? (p.learn.last===dayStr() ? 'open today' : 'after a lesson today') + (p.gate.free ? ' (+'+p.gate.free+')' : '') : (p.gate?p.gate.free:0)}</td>
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
-      <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p></div>
+      <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p>
+      <p class="note">After the letter lessons, games open for the day once the player finishes a lesson that day: their next lesson, or any extra lesson once every lesson is done. Lesson days so far: ${list.map(p=>esc(p.name)+' '+p.learn.days).join(', ')}. Some dress-up items and a pet hat can only be earned in lessons (🎓), never bought with coins.</p></div>
     <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th></tr></thead><tbody>
       ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p></div>
@@ -3469,17 +3530,21 @@ function checkEvolution(){
 /* ---------- play rounds: games are earned by doing lessons ---------- */
 const GATED_GAMES = ['bubble','dash','dig','catch','battle'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
-const gameAllowed = () => allLessonsDone() || practicing() || (P.gate && P.gate.free > 0);
+// after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
+const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
 const ROUNDS_PER_LESSON = 3;
 function grantRounds(){ P.gate.free = Math.min(9, (P.gate.free||0) + ROUNDS_PER_LESSON); }
 function roundsNote(){
-  if(allLessonsDone() || practicing()) return '';
+  if((allLessonsDone() && lessonToday()) || practicing()) return '';
+  if(allLessonsDone() && !(P.gate.free > 0)) return `<p class="roundsout">📚 Games are resting. One lesson today wakes them up!</p>`;
   const n = P.gate.free||0;
   return n>0 ? `<p class="note">🎮 ${n} free game round${n===1?'':'s'} left. Each new lesson gives ${ROUNDS_PER_LESSON} more!</p>`
     : `<p class="roundsout">🎮 Games are resting. Your next lesson wakes them up!</p>`;
 }
 function roundsBar(){
-  if(allLessonsDone()) return '';
+  if(allLessonsDone() && lessonToday()) return '';
+  if(allLessonsDone()){ const n = P.gate.free||0; return n>0 ? `<div class="roundsbar on">🎮 ${n} free game round${n===1?'':'s'} left. A lesson today opens games for the whole day!</div>`
+    : `<div class="roundsbar off">📚 Do one lesson today to open the games, and earn 🎓 lesson rewards!</div>`; }
   if(practicing()) return `<div class="roundsbar on">🎮 Practice time! Games help you master ${keyChipsHTML(focusKeys())}.</div>`;
   const n = P.gate.free||0, s = nextStep();
   const nl = s.kind==='lesson' ? LESSONS[s.idx].title : '';
@@ -3489,6 +3554,15 @@ function roundsBar(){
 function lockedGame(){
   const s = nextStep();
   sfx('miss');
+  if(allLessonsDone()){
+    const idx = nextLesson();
+    openModal(`<div style="font-size:64px;line-height:1">📚</div><h2>One lesson first</h2>
+      <p>Do one lesson today and the games open for the rest of the day. Every lesson day also counts toward 🎓 lesson rewards!</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn" data-m="map">Pick a lesson</button><button class="btn big grass" data-m="go" data-default>${esc(LESSONS[idx].title)}</button></div>`,
+      {no:closeModal, map:()=>go('map'), go:()=>go('lesson', idx)});
+    say('Do one lesson today to open the games!');
+    return;
+  }
   openModal(`<div style="font-size:64px;line-height:1">😴</div><h2>Games are resting</h2>
     <p>Learn something new to wake them up! Your next lesson is <b>${esc(s.kind==='lesson' ? LESSONS[s.idx].title : 'ready')}</b>.</p>
     <p class="note">Every new lesson gives you ${ROUNDS_PER_LESSON} game rounds, and the games after a lesson help you master its keys.</p>
