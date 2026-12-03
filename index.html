@@ -700,6 +700,10 @@ body::before{background:
 .askwait .dots i{width:10px;height:10px;border-radius:50%;background:var(--grape,#7a5af8);animation:adot 1.2s ease-in-out infinite}
 .askwait .dots i:nth-child(2){animation-delay:.2s}.askwait .dots i:nth-child(3){animation-delay:.4s}
 @keyframes adot{50%{transform:translateY(-6px);opacity:.5}}
+.askcode{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;border-top:2px solid var(--line);padding-top:12px;margin-top:4px}
+.askcode label{flex-basis:100%;text-align:center;font-weight:700}
+.askcode .pinin{max-width:220px;letter-spacing:.3em}
+.askcode .note{flex-basis:100%;text-align:center;margin:0;min-height:1.2em}
 .askdemo{border:3px dashed var(--line);border-radius:14px;padding:8px 12px;font-size:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 #glimit .vrow{flex-wrap:wrap}
 @media (prefers-reduced-motion: reduce){.timerbtn.low,.timesup,.askwait .dots i{animation:none}}
@@ -2295,10 +2299,7 @@ const limitDay = () => { const n = new Date(nowTrusted()); try{ const s = ETFMT.
 function playToday(p){ const d = limitDay(); if(!p.play || p.play.day !== d) p.play = {day:d, ms:0, extra:0}; return p.play; }
 function limitLeft(p){ if(!limitOn(p)) return Infinity; const t = playToday(p); return Math.max(0, (p.limit.mins + (t.extra||0) + askGranted(p))*60000 - t.ms); }
 const limitUsedUp = p => limitOn(p) && limitLeft(p) <= 0;
-function pinHash(pin){ let h = 2166136261; for(const c of 'pk-grownup-'+pin){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'h'+h.toString(36); }
-function familyPin(){ for(const id of DB.order){ const p = DB.players[id]; if(p && p.limit && p.limit.pin) return p.limit.pin; } return ''; }
 const anyLimit = () => DB.order.some(id=>limitOn(DB.players[id]));
-function setFamilyPin(h){ for(const id of DB.order){ const p = DB.players[id]; if(!p) continue; p.limit.pin = h; p.updated = Date.now(); } saveNow(); }
 // keep the larger count when two computers both played today, so playing on two Chromebooks can't reset the clock
 function mergePlay(keep, other){
   if(!keep || !other || !keep.play || !other.play || keep.play.day !== other.play.day) return;
@@ -2334,9 +2335,9 @@ function limitDoneHTML(p){
   return `<div class="timesup limitdone" aria-hidden="true">🌙</div>
     <h2>That's all for today!</h2>
     <p class="big">Great playing, <b>${esc(p.name)}</b>! Your progress is saved. Come back tomorrow for more.</p>
-    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${ASK.ready && !ASK.denied[p.id] ? `<button class="btn sun" data-m="ask">${ASK.pending[p.id] ? 'Waiting for a grown-up' : 'Ask for more time'}</button>` : ''}<button class="btn" data-m="more">Grown-up: add time</button></div>`;
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${ASK.ready && !ASK.denied[p.id] ? `<button class="btn sun" data-m="ask">${ASK.pending[p.id] ? 'Waiting for a grown-up' : 'Ask for more time'}</button>` : ''}</div>`;
 }
-const limitDoneHandlers = p => ({ok: ()=>{ closeModal(); P = null; go('profiles'); }, more: ()=>askPin(()=>openGrant(p)), ask: ()=> ASK.pending[p.id] ? askShow(p) : askSend(p)});
+const limitDoneHandlers = p => ({ok: ()=>{ closeModal(); P = null; go('profiles'); }, ask: ()=> ASK.pending[p.id] ? askShow(p) : askSend(p)});
 function limitDone(){
   const p = P; P.updated = Date.now(); saveNow();
   if(busyScreen()) go('home');
@@ -2345,16 +2346,40 @@ function limitDone(){
   openModal(limitDoneHTML(p), limitDoneHandlers(p));
   askCheck(p).then(()=>{ if(MODAL && MODAL.ov.querySelector('.limitdone') && ASK.ready){ const h = MODAL.ov.querySelector('.acts'); if(h && !h.querySelector('[data-m="ask"]')) openModal(limitDoneHTML(p), limitDoneHandlers(p)); } });
 }
-// the grown-up PIN: 4 digits, set in Grown-ups. Until one is set, the old adding question guards Grown-ups.
-function askPin(then, title='Grown-ups only'){
-  const h = familyPin();
-  if(!h){ openGate(then); return; }
-  openModal(`<h2>${esc(title)}</h2><p>Type the grown-up PIN.</p><input class="name-in pinin" id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Grown-up PIN">
-    <p class="note">Forgot it? Ask whoever set up the game to reset it.</p>
-    <div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">Open</button></div>`, {
-    no: closeModal, ok: ()=>{ const v = $('#pinin').value.trim(); if(pinHash(v) === familyPin()){ closeModal(); then(); } else { $('#pinin').classList.add('shake'); $('#pinin').value=''; setTimeout(()=>{ const x=$('#pinin'); x && x.classList.remove('shake'); }, 500); } }
-  });
-  const i = $('#pinin'); i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
+// Grown-ups check. With no daily limit on, the old adding question guards Grown-ups. With a limit on, a grown-up
+// asks for a code, the family server emails it to the grown-ups, and typing it opens Grown-ups on this Chromebook
+// for 10 minutes. The code is checked on the server, works once and only for 15 minutes.
+let GROWN_UNTIL = 0;
+const grownOpen = () => Date.now() < GROWN_UNTIL;
+async function codeFetch(body){
+  if(ASK_DEMO) return body.action === 'settings' ? {ok:true, sent:true} : (body.code === '123456' ? {ok:true, unlocked:true} : {ok:false, error:'wrong'});
+  const r = await fetch(ASK_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  noteServerClock(r); return r.json();
+}
+function grownCheck(then, title='Grown-ups only'){
+  if(grownOpen()) return then();
+  if(!anyLimit()) return openGate(then);
+  const card = (msg, sent) => `<h2>${esc(title)}</h2>
+    <p>${sent ? 'We emailed a 6-number code to the grown-ups. Type it here.' : 'A daily limit is on, so Grown-ups needs a code. Tap below and the grown-ups get a code by email.'}</p>
+    ${sent ? '<input class="name-in pinin" id="gcin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Code from the email">' : ''}
+    <p class="note" id="gcmsg">${msg||''}</p>
+    <div class="acts"><button class="btn" data-m="no">Cancel</button>${sent ? '<button class="btn small" data-m="send">Send a new code</button><button class="btn big wave" data-m="ok">Open</button>' : '<button class="btn big wave" data-m="send">Email a code</button>'}</div>`;
+  const show = (msg, sent) => {
+    openModal(card(msg, sent), {
+      no: closeModal,
+      send: async ()=>{ const m = $('#gcmsg'); if(m) m.textContent = 'Sending...';
+        try{ const d = await codeFetch({action:'settings'}); if(d && d.sent) show('', true); else show(d && d.error==='too many' ? 'Too many codes today. Try again tomorrow.' : "The code didn't send. Try again.", false); }
+        catch(e){ show("Can't reach the family server. Check the internet and try again.", false); } },
+      ok: async ()=>{ const i = $('#gcin'), v = (i.value||'').replace(/\D/g,''); if(v.length !== 6){ $('#gcmsg').textContent = 'Type all 6 numbers.'; return; }
+        try{ const d = await codeFetch({action:'settingscode', code:v});
+          if(d && d.ok){ GROWN_UNTIL = Date.now() + 10*60000; closeModal(); then(); return; }
+          i.classList.add('shake'); i.value = ''; setTimeout(()=>i.classList.remove('shake'), 500);
+          $('#gcmsg').textContent = d && d.error==='locked' ? 'Too many wrong tries. Send a new code.' : d && d.error==='no code' ? 'That code ran out. Send a new one.' : "That's not the code. Try again."; }
+        catch(e){ $('#gcmsg').textContent = "Can't reach the family server. Try again."; } }
+    });
+    const i = $('#gcin'); if(i){ i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } }); }
+  };
+  show('', false);
 }
 function openGrant(p){
   const t = playToday(p);
@@ -2374,26 +2399,27 @@ function openLimitInfo(){
   openModal(`<div class="timesup small" aria-hidden="true">⏰</div>
     <h2><span class="tnum">${timerText(left)}</span> left today</h2>
     <p class="big">A grown-up set ${P.limit.mins} minutes a day${P.play.extra ? `, plus ${P.play.extra} extra today` : ''}. The clock only runs while you play${P.limit.lessonsFree ? ', and lessons are free' : ''}.</p>
-    <div class="acts"><button class="btn big grass" data-m="keep" data-default>Keep playing</button><button class="btn" data-m="more">Grown-up: add time</button></div>`,
-    {keep: ()=>closeModal(), more: ()=>askPin(()=>openGrant(P))});
+    <div class="acts"><button class="btn big grass" data-m="keep" data-default>Keep playing</button></div>`,
+    {keep: ()=>closeModal()});
   const n = MODAL.ov.querySelector('.tnum'), iv = setInterval(()=>{ if(!n.isConnected || !P) return clearInterval(iv); n.textContent = timerText(limitLeft(P)); }, 500);
 }
 
-/* ---------- ask a grown-up for more time, from far away ----------
-   The kid taps "Ask for more time". The family server keeps the request and emails the grown-ups; a grown-up
-   approves or says no on a page behind the family Google sign-in. Approved minutes live on the server, not in the save,
+/* ---------- ask a grown-up for more time, by email ----------
+   The kid taps "Ask for more time". The family server keeps the request and emails both grown-ups a link (+10 minutes
+   or No, no sign-in) and a 6-number code a grown-up in the room can type here. Link and code work once, for that kid,
+   that day, for 15 minutes, and are checked on the server. Approved minutes live on the server, not in the save,
    so a kid can't add them, and they count only for that day. If the server can't take requests, the button stays hidden. */
 var ASK_URL = '/api/timeask', ASK_DEMO = typeof PREVIEW_ASK_DEMO !== 'undefined' && PREVIEW_ASK_DEMO;
-var ASK = {ready: ASK_DEMO, grants:{}, pending:{}, denied:{}};   // grants[id] = {day, mins}
+var ASK = {ready: ASK_DEMO, grants:{}, pending:{}, denied:{}, expires:{}, full:{}};   // grants[id] = {day, mins}
 function askGranted(p){ const g = ASK && ASK.grants[p.id]; return g && g.day === limitDay() ? g.mins : 0; }
 async function askFetch(method, q){
   const r = await fetch(ASK_URL + (method==='GET' ? '?player='+encodeURIComponent(q.player) : ''), method==='GET' ? {cache:'no-store'} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(q)});
-  noteServerClock(r); const d = await r.json(); if(!d || !d.ok) throw new Error('no'); return d;
+  noteServerClock(r); const d = await r.json(); if(!d || (!d.ok && !d.day)) throw new Error('no'); return d;
 }
 function askTake(p, d){
   ASK.ready = true;
   if(d.day){ ASK.grants[p.id] = {day:d.day, mins: Math.max(0, Math.min(240, +d.granted||0))}; }
-  ASK.pending[p.id] = !!d.pending; ASK.denied[p.id] = !!d.denied;
+  ASK.pending[p.id] = !!d.pending; ASK.denied[p.id] = d.last === 'no'; ASK.expires[p.id] = +d.expires || 0; ASK.full[p.id] = !!d.limit;
 }
 async function askCheck(p){
   if(ASK_DEMO || !cloudOn() || !p) return;
@@ -2403,30 +2429,47 @@ let askPoll = null;
 function askStopPoll(){ clearInterval(askPoll); askPoll = null; }
 function askSend(p){
   ASK.pending[p.id] = true; ASK.denied[p.id] = false;
-  if(!ASK_DEMO) askFetch('POST', {player:p.id, name:p.name, played: Math.round(playToday(p).ms/60000)}).then(d=>askTake(p,d)).catch(()=>{ ASK.pending[p.id] = false; askShow(p, true); });
+  if(ASK_DEMO){ ASK.expires[p.id] = Date.now() + 15*60000; askShow(p); return; }
   askShow(p);
+  askFetch('POST', {action:'ask', player:p.id}).then(d=>{ askTake(p,d); if(d.limit && !d.pending) askShow(p, 'full'); })
+    .catch(()=>{ ASK.pending[p.id] = false; askShow(p, 'failed'); });
 }
-function askShow(p, failed){
+function askShow(p, trouble){
   askStopPoll();
-  const waiting = !failed && ASK.pending[p.id];
-  openModal(`<div class="timesup small" aria-hidden="true">${failed ? '📭' : '💌'}</div>
-    <h2>${failed ? "The message didn't go" : 'Asked a grown-up!'}</h2>
-    <p class="big">${failed ? 'Check the internet and try again, or find a grown-up.' : `A grown-up got a message. When they say yes, your time comes back right here.`}</p>
+  const waiting = !trouble && ASK.pending[p.id];
+  const head = trouble==='failed' ? "The message didn't go" : trouble==='full' ? 'That’s all the asking for today' : trouble==='expired' ? 'No answer yet' : 'Asked a grown-up!';
+  const body = trouble==='failed' ? 'Check the internet and try again, or find a grown-up.'
+    : trouble==='full' ? 'You asked a few times already today. Find a grown-up, or come back tomorrow!'
+    : trouble==='expired' ? 'The grown-ups didn’t answer in time. You can ask again.'
+    : 'The grown-ups got an email. When one says yes, your time comes back right here.';
+  openModal(`<div class="timesup small" aria-hidden="true">${trouble ? '📭' : '💌'}</div>
+    <h2>${head}</h2><p class="big">${body}</p>
     ${waiting ? '<p class="askwait" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span> Waiting for an answer</p>' : ''}
-    ${ASK_DEMO && waiting ? `<div class="askdemo"><b>Preview only:</b> pretend to be the grown-up. <button class="btn small grass" data-m="dyes">Say yes: +10 min</button> <button class="btn small" data-m="dno">Say no</button></div>` : ''}
-    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${failed ? '<button class="btn" data-m="again">Try again</button>' : ''}</div>`, {
+    ${waiting ? `<div class="askcode"><label for="akin">Grown-up here? Type the code from the email:</label><input class="name-in pinin" id="akin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Code from the email"><button class="btn wave" data-m="code">Use code</button><p class="note" id="akmsg"></p></div>` : ''}
+    ${ASK_DEMO && waiting ? `<div class="askdemo"><b>Preview only:</b> pretend to be a grown-up tapping the email. <button class="btn small grass" data-m="dyes">+10 minutes</button> <button class="btn small" data-m="dno">No</button> <span>The code in this preview is 123456.</span></div>` : ''}
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${trouble==='failed' || trouble==='expired' ? '<button class="btn sun" data-m="again">Ask again</button>' : ''}</div>`, {
     ok: ()=>{ askStopPoll(); closeModal(); if(P && limitUsedUp(P)){ P = null; go('profiles'); } },
     again: ()=>askSend(p),
+    code: async ()=>{ const i = $('#akin'), v = (i.value||'').replace(/\D/g,''), m = $('#akmsg');
+      if(v.length !== 6){ m.textContent = 'Type all 6 numbers.'; return; }
+      const before = askGranted(p);
+      if(ASK_DEMO){ if(v === '123456'){ ASK.grants[p.id] = {day: limitDay(), mins: before + 10}; ASK.pending[p.id] = false; askAnswered(p, 10); } else { m.textContent = "That's not the code."; i.value=''; } return; }
+      try{ const d = await askFetch('POST', {action:'code', player:p.id, code:v}); askTake(p, d);
+        if(d.ok){ askAnswered(p, askGranted(p) - before); return; }
+        i.value = ''; m.textContent = d.error==='locked' ? 'Too many wrong tries. Use the email link, or ask again.' : d.error==='no ask' ? 'That request ended. Ask again.' : "That's not the code. Try again.";
+        if(d.error==='locked' || d.error==='no ask'){ ASK.pending[p.id] = false; setTimeout(()=>askShow(p, 'expired'), 1600); } }
+      catch(e){ m.textContent = "Can't reach the family server. Try again."; } },
     dyes: ()=>{ ASK.grants[p.id] = {day: limitDay(), mins: askGranted(p) + 10}; ASK.pending[p.id] = false; askAnswered(p, 10); },
     dno: ()=>{ ASK.pending[p.id] = false; ASK.denied[p.id] = true; askAnswered(p, 0); }
   });
+  const ci = $('#akin'); if(ci) ci.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.code(); } });
   if(waiting && !ASK_DEMO){
     const before = askGranted(p);
     askPoll = setInterval(async ()=>{
       if(!MODAL){ askStopPoll(); return; }
       await askCheck(p);
-      if(!ASK.pending[p.id]) askAnswered(p, askGranted(p) - before);
-    }, 15000);
+      if(!ASK.pending[p.id]){ if(askGranted(p) > before || ASK.denied[p.id]) askAnswered(p, askGranted(p) - before); else askShow(p, 'expired'); }
+    }, 8000);
   }
 }
 function askAnswered(p, added){
@@ -2735,7 +2778,7 @@ SCREENS.profiles = () => {
   SCR.pick = b => { const p = DB.players[b.dataset.id];
     if(limitUsedUp(p)){ sfx('miss'); openModal(limitDoneHTML(p), {...limitDoneHandlers(p), ok: closeModal}); askCheck(p).then(()=>{ if(!limitUsedUp(p) && MODAL){ closeModal(); P = p; DB.last = p.id; go('home'); } }); return; }
     P = p; DB.last = P.id; saveNow(); sfx('pet'); go('home'); if(limitOn(P)){ cloudPull(); askCheck(P); } };
-  SCR.new = () => anyLimit() ? askPin(()=>go('create'), 'Grown-ups: new player') : go('create');
+  SCR.new = () => anyLimit() ? grownCheck(()=>go('create'), 'Grown-ups: new player') : go('create');
 };
 
 /* ---- create player ---- */
@@ -2776,7 +2819,7 @@ SCREENS.create = () => {
     if(W.step===0){ W.name = W.name.trim(); if(!W.name){ $('#nm').classList.add('shake'); say('Type your name first'); return; } }
     if(W.step===2 && !W.petName.trim()) W.petName = names[W.pet][0];
     if(W.step<3){ W.step++; render(); if(W.step===1) say('Nice to meet you, '+W.name+'! Make your look.'); if(W.step===2) say('Pick a pet friend!'); return; }
-    const p = blankPlayer(W.name); p.avatar = W.av; p.settings.size = W.size; p.limit.pin = familyPin();
+    const p = blankPlayer(W.name); p.avatar = W.av; p.settings.size = W.size;
     const pet = {uid:uid(), kind:W.pet, name:W.petName.trim().slice(0,12), color:'natural', acc:'none'};
     p.pets.push(pet); p.activePet = pet.uid;
     DB.players[p.id] = p; DB.order.push(p.id); DB.last = p.id; P = p; saveNow();
@@ -3533,31 +3576,12 @@ SCREENS.stickers = () => {
 /* ---- grown-ups ---- */
 function openGate(then){
   if(typeof then!=='function') then = ()=>go('grown');
-  if(familyPin()) return askPin(then);
+  if(anyLimit()) return grownCheck(then);
   const a = 6+Math.floor(Math.random()*4), b = 5+Math.floor(Math.random()*5);
   openModal(`<h2>Grown-ups only</h2><p>What is ${a} + ${b}?</p><input class="name-in" id="gate" inputmode="numeric" autocomplete="off" style="max-width:200px;text-align:center"><div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">Open</button></div>`, {
     no: closeModal, ok: ()=>{ if(+$('#gate').value === a+b){ closeModal(); then(); } else { $('#gate').classList.add('shake'); $('#gate').value=''; } }
   });
   $('#gate').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
-}
-// set or change the grown-up PIN (asked twice, so a typo can't lock grown-ups out)
-function setPinFlow(then){
-  let first = '';
-  const ask = (step) => {
-    openModal(`<h2>${step===1 ? (familyPin() ? 'New grown-up PIN' : 'Set a grown-up PIN') : 'Type it again'}</h2>
-      <p>${step===1 ? '4 numbers that only grown-ups know. It opens Grown-ups and adds play time.' : 'Same 4 numbers, to be sure.'}</p>
-      <input class="name-in pinin" id="pinset" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Grown-up PIN"><p class="note" id="pinmsg"></p>
-      <div class="acts"><button class="btn" data-m="no">Cancel</button><button class="btn big wave" data-m="ok">${step===1?'Next':'Save PIN'}</button></div>`, {
-      no: closeModal,
-      ok: ()=>{ const v = $('#pinset').value.trim();
-        if(!/^\d{4}$/.test(v)){ $('#pinmsg').textContent = 'Use exactly 4 numbers.'; return; }
-        if(step===1){ first = v; ask(2); return; }
-        if(v !== first){ first = ''; ask(1); setTimeout(()=>{ const m=$('#pinmsg'); if(m) m.textContent = "Those didn't match. Try again."; }, 30); return; }
-        setFamilyPin(pinHash(v)); closeModal(); toast('<span style="font-size:30px">🔒</span> Grown-up PIN saved', 2400); then(); }
-    });
-    const i = $('#pinset'); i.focus(); i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); MODAL.handlers.ok(); } });
-  };
-  ask(1);
 }
 function encodeCode(players){ const json = JSON.stringify({v:1, app:'pawsandkeys', players}); return 'PAWS1.' + btoa(unescape(encodeURIComponent(json))); }
 function decodeCode(s){ s = s.replace(/\s+/g,''); if(!s.startsWith('PAWS1.')) throw new Error('That does not look like a Paws & Keys backup code.'); const d = JSON.parse(decodeURIComponent(escape(atob(s.slice(6))))); if(!d.players || !Array.isArray(d.players)) throw new Error('The code is missing player data.'); return d.players; }
@@ -3575,8 +3599,8 @@ SCREENS.grown = () => {
         <td style="white-space:nowrap">${on ? `${Math.round(t.ms/60000)} of ${p.limit.mins + (t.extra||0) + askGranted(p)} min${limitUsedUp(p)?' (done)':''}` : `${Math.round(t.ms/60000)} min`}</td>
         <td style="white-space:nowrap"><button class="btn small ${p.limit.lessonsFree?'':'sun'}" data-act="glfree" data-id="${p.id}" data-v="0" aria-pressed="${!p.limit.lessonsFree}">Count</button> <button class="btn small ${p.limit.lessonsFree?'sun':''}" data-act="glfree" data-id="${p.id}" data-v="1" aria-pressed="${!!p.limit.lessonsFree}">Free</button></td>
         <td>${on ? `<button class="btn small wave" data-act="gltime" data-id="${p.id}">+ time today</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
-      <div class="vrow"><b>Grown-up PIN</b><span class="note">${familyPin() ? 'Set. It opens Grown-ups and adds time.' : 'Not set yet. Set one before turning on a limit.'}</span><button class="btn small ${familyPin()?'':'sun'}" data-act="gpin">${familyPin() ? 'Change PIN' : 'Set PIN'}</button></div>
-      <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and a new player needs the PIN.</p></div>
+      <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and opening Grown-ups or adding a player needs a code the grown-ups get by email.</p>
+      <p class="note">When time runs out, a kid can tap "Ask for more time". You and the other grown-up get an email: tap the link to give 10 more minutes or say no, or type the code on the Chromebook if you're there. The link and code work once and only for 15 minutes, and a kid can ask up to 4 times a day.</p></div>
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
       ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? 'unlimited' : (p.gate?p.gate.free:0)}</td>
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
@@ -3614,10 +3638,9 @@ SCREENS.grown = () => {
   $('#gvbtn').textContent = 'Read aloud: ' + (allVoice?'On':'Off'); $('#gvbtn').classList.toggle('grass', allVoice);
   SCR.glim = b => { const p = DB.players[b.dataset.id], m = +b.dataset.m; if(!LIMIT_MINS.includes(m)) return;
     const apply = () => { p.limit.mins = m; p.updated = Date.now(); saveNow(); go('grown'); };
-    if(m && !familyPin()) setPinFlow(apply); else apply(); };
+    apply(); };
   SCR.glfree = b => { const p = DB.players[b.dataset.id]; p.limit.lessonsFree = b.dataset.v==='1'; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gltime = b => openGrant(DB.players[b.dataset.id]);
-  SCR.gpin = () => setPinFlow(()=>go('grown'));
   SCR.gback = () => { P = prevP && DB.players[prevP.id] ? DB.players[prevP.id] : null; go(P?'home':'profiles'); };
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
   SCR.gall = () => showCode('Backup code for everyone', list);
