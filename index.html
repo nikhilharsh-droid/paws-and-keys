@@ -1976,6 +1976,7 @@ function fixPlayer(p){
   if(!p.learn || typeof p.learn!=='object') p.learn = {days:0,last:'',three:0,pb:0};
   for(const k of ['days','three','pb']) if(typeof p.learn[k]!=='number' || !(p.learn[k]>=0)) p.learn[k] = 0;
   if(typeof p.learn.last!=='string') p.learn.last = '';
+  if(!p.gameKeys || typeof p.gameKeys!=='object' || Array.isArray(p.gameKeys)) p.gameKeys = {};
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
   if(!['gentle','standard'].includes(p.settings.speedLevel)) p.settings.speedLevel = 'gentle';
@@ -2030,7 +2031,7 @@ function blankPlayer(name){
     stats:{keys:0,correct:0,ms:0,lessonsDone:0,bestWpm:0,recentWpm:[]},
     daily:{day:'',count:0,claimed:false,gift:'',opened:''}, streak:{count:0,last:''},
     path:{lesson:-1,m:0,plays:0},
-    fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{},
+    fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{}, gameKeys:{},
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
@@ -2793,6 +2794,49 @@ function recFinger(ch, ok){
 const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x.ok/(x.ok+x.miss) : null; };
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
 function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,n).map(e=>e[0]); }
+/* ---- Game Coach: what each kid finds hard in games feeds a warm-up line in their lessons ---- */
+const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build'];
+// per key: [right first try, missed, ms total, timed presses]; capitals count as '⇧'. Older results fade.
+function recGame(ch, ok, ms){
+  if(!P || !P.gameKeys || !COACH_SCREENS.includes(currentScreen) || ch==null || ch===' ') return;
+  const k = /[A-Z]/.test(ch) ? '⇧' : ch;
+  const g = P.gameKeys[k] || (P.gameKeys[k] = [0,0,0,0]);
+  ok ? g[0]++ : g[1]++;
+  if(ok && ms>0 && ms<3000){ g[2] += Math.round(ms); g[3]++; }
+  if(g[0]+g[1] > 60) for(let i=0;i<4;i++) g[i] = Math.floor(g[i]/2);
+}
+// keys that look hard in games: under 85% right (10+ tries), or much slower than the kid's usual key
+function gameStruggles(known, p=P, n=3){
+  const G = (p && p.gameKeys) || {}, ents = Object.entries(G).filter(([k,g])=>Array.isArray(g) && g.length===4);
+  let ms=0, cnt=0; for(const [,g] of ents) if(g[3]>=5){ ms+=g[2]; cnt+=g[3]; }
+  const avg = cnt>=40 ? ms/cnt : 0, out = [];
+  for(const [k,g] of ents){
+    if(known!=null && !(k==='⇧' ? /[A-Z]/.test(known) : known.includes(k))) continue;
+    const tries = g[0]+g[1]; if(tries < 10) continue;
+    const acc = g[0]/tries, kms = g[3]>=6 ? g[2]/g[3] : 0, slow = !!(avg && kms > avg*1.6 && kms > 700);
+    if(acc < .85 || slow) out.push({k, acc, slow, score:(1-acc)*3 + (slow ? kms/avg-1 : 0)});
+  }
+  return out.sort((a,b)=>b.score-a.score).slice(0,n);
+}
+const coachKeyName = k => k==='⇧' ? 'big letters' : /[a-z]/.test(k) ? k.toUpperCase() : k;
+function coachLine(idx){
+  const L = LESSONS[idx]; if(!L || idx===0 || L.kind==='hands' || L.timed || !P.gameKeys) return null;
+  const known = knownKeysFor(Math.max(idx, L.keys?idx:idx-1));
+  const st = gameStruggles(known); if(!st.length) return null;
+  const letters = [...new Set(known.replace(/[^a-z]/g,''))], digits = [...new Set(known.replace(/[^0-9]/g,''))];
+  const words = WORDS.filter(w=>w.length>=2 && [...w].every(c=>letters.includes(c)));
+  if(!words.length) return null;
+  const gens = st.map(({k}) => {
+    if(k==='⇧') return () => { const w = rnd(words); return w[0].toUpperCase()+w.slice(1); };
+    if(/[a-z]/.test(k)){ const ws = words.filter(w=>w.includes(k)), h = HOME_KEY[fingerOf(k)]; return () => ws.length && Math.random()<.7 ? rnd(ws) : (h && h!==k ? h+k+h : k+k+k); }
+    if(/[0-9]/.test(k)) return () => k + rnd(digits.length ? digits : [k]);
+    if(k==="'"){ const ap = APOS_WORDS.filter(w=>[...w.replace("'",'')].every(c=>letters.includes(c))); return () => ap.length ? rnd(ap) : rnd(words); }
+    return () => rnd(words) + k;
+  });
+  const len = P.settings.size==='short' ? 14 : 22;
+  let i = 0;
+  return {text: fillTo(len, () => gens[(i++) % gens.length]()), keys: st.map(s=>s.k)};
+}
 const eyesUpUnlocked = () => LESSONS.every((l,i)=>l.stage!==0 || lessonDone(i));
 function sleeper(){ let alive = true; cleanups.push(()=>{ alive=false; }); return { alive:()=>alive, wait: ms => new Promise((res,rej)=>setTimeout(()=>alive?res():rej('stop'), ms)) }; }
 function waitKey(want, onWrong){
@@ -2808,18 +2852,19 @@ function makeTyper(el, text, cb){
   T.key = (ch, raw) => {
     if(caseful && raw!=null) ch = raw;
     const now = performance.now();
+    const gap = T.last ? now - T.last : 0;
     if(T.last) T.activeMs += Math.min(now - T.last, 3000);
     T.last = now; T.keys++;
     const exp = text[T.pos];
     if(ch === exp){
-      if(!T.errAt.has(T.pos)){ T.firstOK++; recFinger(exp, true); }
+      if(!T.errAt.has(T.pos)){ T.firstOK++; recFinger(exp, true); recGame(exp, true, gap); }
       sp[T.pos].classList.remove('cur','err'); sp[T.pos].classList.add('done');
       kbFlash(ch, true); sfx('key');
       T.pos++;
       cb.onCorrect && cb.onCorrect(T);
       if(T.pos >= text.length){ kbHighlight(null); cb.onDone && cb.onDone(T); } else setCur();
     } else {
-      if(!T.errAt.has(T.pos)) recFinger(exp, false);
+      if(!T.errAt.has(T.pos)){ recFinger(exp, false); recGame(exp, false); }
       T.errAt.add(T.pos); sp[T.pos].classList.add('err');
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       kbFlash(ch, false); sfx('miss');
@@ -3065,7 +3110,9 @@ SCREENS.map = () => {
 SCREENS.lesson = idx => {
   if(LESSONS[idx].kind==='hands') return SCREENS.handshome(idx);
   currentScreen='lesson';
-  const L = LESSONS[idx], lines = lessonLines(idx), pet = activePet();
+  const coach = coachLine(idx), warm = coach ? 1 : 0;   // warm-up on keys the games show are hard; not counted
+  const L = LESSONS[idx], lines = coach ? [coach.text, ...lessonLines(idx)] : lessonLines(idx), pet = activePet();
+  const coachNote = coach ? `<p class="note coachnote">🎮 In your games, ${coach.keys.map(k=>`<b>${esc(coachKeyName(k))}</b>`).join(coach.keys.length>2?', ':' and ')} ${coach.keys.length>1?'were':'was'} tricky. The first line is a warm-up for ${coach.keys.length>1?'them':'it'} and does not count toward your speed.</p>` : '';
   const known = knownKeysFor(idx) + ' ';
   let li = 0, typer = null, run = 0, tipI = Math.floor(Math.random()*TECH_TIPS.length);
   const S = {keys:0, firstOK:0, chars:0, ms:0, start:Date.now(), miss:{}};
@@ -3084,11 +3131,12 @@ SCREENS.lesson = idx => {
   const cheer = t => { talk.textContent = t; const pt = $('.buddy .pt'); pt && pt.animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:420}); };
   const startLine = () => {
     $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
-    if(li>0) cheer(TECH_TIPS[(tipI++)%TECH_TIPS.length]);
+    if(li<warm){ lbl.textContent = '🎮 Warm-up: tricky keys from your games'; cheer('Warm-up! These keys were tricky in your games.'); }
+    else { if(warm && li===warm) lbl.textContent = `${STAGES[L.stage].name}: ${L.title}`; if(li>0) cheer(TECH_TIPS[(tipI++)%TECH_TIPS.length]); }
     typer = makeTyper(lineEl, lines[li], {
       onCorrect: T => { if(L.timed && !S.t0) S.t0 = Date.now(); kb.classList.remove('peek'); run++; if(run && run%12===0) cheer(run%24===0 ? TECH_TIPS[(tipI++)%TECH_TIPS.length] : rnd(CHEERS)); },
       onWrong: (T, exp, ch) => {
-        if(L.timed && !S.t0) S.t0 = Date.now(); run=0; S.miss[exp] = (S.miss[exp]||0)+1; kb.classList.add('peek');
+        if(L.timed && !S.t0) S.t0 = Date.now(); run=0; if(li>=warm) S.miss[exp] = (S.miss[exp]||0)+1; kb.classList.add('peek');
         const fe = fingerOf(exp), fc = fingerOf(ch);
         const m = capsOn && /[a-z]/i.test(exp) ? 'Caps Lock is on! Turn it off and use Shift for big letters.' : exp===' ' ? 'Thumb on the space bar!' :
           baseKey(ch)===baseKey(exp) && isShifted(exp) ? `Hold Shift with your ${shiftSide(exp)==='L'?'left':'right'} pinky for ${sayKey(exp)}!` :
@@ -3096,7 +3144,7 @@ SCREENS.lesson = idx => {
         talk.textContent = m; if(T.errAt.size<=3) say(m);
       },
       onDone: T => {
-        S.keys+=T.keys; S.firstOK+=T.firstOK; S.chars+=T.text.length; S.ms+=T.activeMs;
+        if(li>=warm){ S.keys+=T.keys; S.firstOK+=T.firstOK; S.chars+=T.text.length; S.ms+=T.activeMs; }
         li++; sfx('line'); $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
         if(li < lines.length){ cheer(rnd(CHEERS)); keyHandler=null; setTimeout(()=>{ if(currentScreen==='lesson'){ startLine(); keyHandler = (k,r)=>typer.key(k,r); } }, 350); }
         else { clearInterval(clock); finish(); }
@@ -3193,7 +3241,7 @@ SCREENS.lesson = idx => {
   const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[fingerOf(k)]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   const setIntro = (msg, extra='') => { intro.innerHTML = `${nk.length?`<div class="chips">${keyChips}</div>`:''}<p class="istep">${msg}</p>${extra}`; };
   if(!nk.length){
-    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
+    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
     say(L.tip + ' Press the space bar to start.');
     waitKey(' ').then(()=>{ if(T0.alive()) begin(); });
     return;
@@ -3227,7 +3275,7 @@ SCREENS.lesson = idx => {
         cheer(rnd(CHEERS)); kbHighlight(null); await T0.wait(350);
       }
       $$('.kchip').forEach(c=>c.classList.remove('on'));
-      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div><p class="note">or press the space bar</p>`);
+      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
       say('Now type the lines. Fingers back home after every reach. Press the space bar to start.');
       await waitKey(' ');
       if(T0.alive()) begin();
@@ -3486,7 +3534,7 @@ function playBubble(sp){
       const live = bubs.filter(b=>!b.dead).length;
       if(spawned<total && spawnT<=0 && live<4){ spawn(); spawnT = (1.7 + Math.random()*.6) * (60/sp.v); }
       for(const b of bubs){ if(b.dead) continue; b.y -= b.v*dt; b.ph += dt*2; const x = b.x + Math.sin(b.ph)*10; b.el.style.transform=`translate(${x}px,${b.y}px)`;
-        if(b.y < -90){ b.dead=true; missed++; combo=0; $('#combo').textContent=''; b.el.remove(); } }
+        if(b.y < -90){ b.dead=true; missed++; recGame(b.ch, false); combo=0; $('#combo').textContent=''; b.el.remove(); } }
       bubs = bubs.filter(b=>!b.dead || b.el.isConnected);
       const u = bubs.filter(b=>!b.dead).sort((a,b)=>a.y-b.y)[0];
       const uch = u ? u.ch : null; if(uch!==urgent){ urgent=uch; kbHighlight(uch); }
@@ -3497,6 +3545,7 @@ function playBubble(sp){
   keyHandler = ch => {
     if(paused) return;
     const m = bubs.filter(b=>!b.dead && b.ch===ch).sort((a,b)=>a.y-b.y)[0];
+    if(m) recGame(m.ch, true); else { const u = bubs.filter(b=>!b.dead).sort((a,b)=>a.y-b.y)[0]; if(u) recGame(u.ch, false); }
     if(m){ m.dead=true; m.el.classList.add('popped'); setTimeout(()=>m.el.remove(),300); popped++; combo++; bestCombo=Math.max(bestCombo,combo);
       sfx('pop'); kbFlash(ch,true); $('#bp').textContent=popped; $('#combo').textContent = combo>=3 ? `Combo x${combo}!` : '';
       if(combo>0 && combo%8===0) addCoins(1);
@@ -3751,12 +3800,12 @@ SCREENS.grown = () => {
     <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th></tr></thead><tbody>
       ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p></div>
-    <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Technique</th></tr></thead><tbody>
+    <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Tricky in games</th><th>Technique</th></tr></thead><tbody>
       ${list.map(p=>{ const pc = f => { const x=p.fingers&&p.fingers[f]; if(!x||x.ok+x.miss<15) return '<td class="note">-</td>'; const v=Math.round(x.ok/(x.ok+x.miss)*100); return `<td${v<85?' style="color:var(--berry-d);font-weight:700"':''}>${v}%</td>`; };
         const tk = Object.entries(p.keyMiss||{}).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,3).map(e=>esc(e[0])).join(' ') || '-';
         const t = p.tech||{};
-        return `<tr><td><b>${esc(p.name)}</b></td>${FINGER_ORDER.map(pc).join('')}${pc('th')}<td>${tk}</td><td style="min-width:220px">Hands Home ${p.lessons&&p.lessons[0]&&p.lessons[0].stars?'done':'not yet'}, quiz best ${t.quizBest||0}/10, ${t.gymDone||0} drills, ${t.eyesUpLessons||0} Eyes Up lessons</td></tr>`; }).join('')}</tbody></table></div>`:''}
-      <p class="note">Right on the first try, per finger, across lessons and games. A dash means fewer than 15 keys so far. Red means under 85%. The Finger Gym tile points your child to the weakest finger.</p></div>
+        return `<tr><td><b>${esc(p.name)}</b></td>${FINGER_ORDER.map(pc).join('')}${pc('th')}<td>${tk}</td><td>${gameStruggles(null, p).map(s=>esc(coachKeyName(s.k))+' '+(s.acc<.85?Math.round(s.acc*100)+'%':'slow')).join(', ') || '-'}</td><td style="min-width:220px">Hands Home ${p.lessons&&p.lessons[0]&&p.lessons[0].stars?'done':'not yet'}, quiz best ${t.quizBest||0}/10, ${t.gymDone||0} drills, ${t.eyesUpLessons||0} Eyes Up lessons</td></tr>`; }).join('')}</tbody></table></div>`:''}
+      <p class="note">"Tricky in games" lists keys a player gets under 85% right in games, or presses much slower than usual. Their next lessons start with a short warm-up line on those keys that does not count toward the speed goal. Older game results fade, so a key drops off once it improves.</p><p class="note">Right on the first try, per finger, across lessons and games. A dash means fewer than 15 keys so far. Red means under 85%. The Finger Gym tile points your child to the weakest finger.</p></div>
     <div class="card sec"><h2>Voice</h2>
       <div class="vrow"><button class="btn" id="gvbtn" data-act="gvoice">Read aloud</button><span class="note">for every player on this Chromebook</span></div>
       <div class="vrow"><label for="gvsel"><b>Voice</b></label><select id="gvsel"></select><button class="btn wave" data-act="gvtest">Test</button></div>
