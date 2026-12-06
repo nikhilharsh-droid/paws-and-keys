@@ -857,11 +857,27 @@ const LESSONS = [
   {stage:6,title:'All the Marks',keys:'',set:'marks',label:"? ' !",goal:[12,19],tip:'Questions, shouts and short words, all mixed up.'},
   {stage:7,title:'Tiny Stories',keys:'',story:3,acc:.95,label:'📖',goal:[13,21],tip:'A little story, one sentence at a time.'},
   {stage:7,title:'Big Stories',keys:'',story:6,acc:.95,label:'📚',goal:[14,23],tip:'A longer story with six sentences. Steady fingers!'},
-  {stage:7,title:'Speed Check',keys:'',timed:60,acc:.95,label:'⏱️',goal:[15,25],tip:'Type a story for one minute. Steady wins!'}
+  {stage:7,title:'Speed Check',keys:'',timed:60,acc:.95,label:'⏱️',goal:[15,25],tip:'Type a story for one minute. Steady wins!'},
+  // Speed Builders (added Dec 6): practice that ramps speed up step by step before All the Marks. They sit at the end of this list
+  // so saved lesson numbers never move, and LESSON_ORDER puts them on the path right after Exclamation Mark.
+  {stage:8,title:'Quick Words',keys:'',set:'quick',fill:1,label:'🐇',goal:[10,15],acc:.95,tip:'Short words you type all the time. Soft, quick taps!'},
+  {stage:8,title:'Pinky Power',keys:'',set:'pinky',fill:1,label:'p q z',goal:[10,15],acc:.95,tip:'Words for your pinkies: P, Q, A and Z. Little fingers, big jobs!'},
+  {stage:8,title:'Steady Fingers',keys:'',set:'steady',fill:1,label:'s l k',goal:[11,16],acc:.95,tip:'Words full of S, L, K, D, E and I. Every finger goes back home.'},
+  {stage:8,title:'Speedy Sentences',keys:'',set:'speedy',label:'Aa.',goal:[11,16],acc:.95,tip:'Big letter at the start, period at the end. Keep a steady beat.'},
+  {stage:8,title:'Ask and Answer',keys:'',set:'qa',label:'? .',goal:[12,17],acc:.95,tip:'A question, then the answer. Shift with the other hand for the question mark.'},
+  {stage:8,title:'Wow Words',keys:'',set:'wow2',label:"! '",goal:[12,17],acc:.95,tip:'Shouts and short words like it\'s and I\'m, all mixed up.'},
+  {stage:8,title:'Mini Stories',keys:'',story:2,label:'📗',goal:[12,18],acc:.95,tip:'Two-sentence stories. Eyes on the screen!'},
+  {stage:8,title:'Marks Race',keys:'',set:'marks2',label:"?!'",goal:[13,18],acc:.95,tip:'All the marks, a little faster. You are ready for All the Marks next!'}
 ];
 // the letter lessons end here: games stay letters-only and unlimited games and the Keyboard Champ badge come from finishing these
 const CORE_LAST = 22;
-const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'}];
+// the order kids meet lessons in: Speed Builders (37-44) come between Exclamation Mark and All the Marks
+const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33,34,35,36];
+const LAST_LESSON = 36;  // Speed Check stays the finale
+const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
+const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
+const STAGE_ORDER = [0,1,2,3,4,5,6,8,7];
+const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'},{name:'Speed Builders',col:'#FFCFC4'}];
 function knownKeysFor(idx){
   let s=''; for(let i=0;i<=idx&&i<LESSONS.length;i++) s+=LESSONS[i].keys; return s;
 }
@@ -879,6 +895,13 @@ const WORDS = ('a add ads all ask dad sad lad fad gal has had hall fall ash dash
  'zoo zip zap zebra buzz lazy fizz ' +
  'kite jump juice jelly kick king like lake lamp love fish wish dish duck sock rock clock truck pink sky fly cry play day sing ring song long jungle star moon rain wind').split(' ').filter(Boolean);
 const SETS = {
+  quick:['the','and','you','can','see','we','go','is','it','to','up','my','big','run','fun','day','was','for','get','had','not','but','did','her','his','ask','yes','say','now','old','new','all','one','two','too','out','how','may','way','who','sit','top','hop','let','put'],
+  pinky:['pup','pop','zap','zip','zoo','quiz','quit','apple','paper','puppy','pizza','happy','pal','pass','plum','pea','pan','lap','map','nap','zigzag','quack','aqua','squeak','prize','plaza','papa','oops','pair'],
+  steady:['slide','sled','kiss','silk','skill','kids','idle','sleek','lake','like','kid','sail','seal','desk','dial','silly','skid','island','ladle','kettle','sizzle','lid','sliced','fiddle','kite','side','deal','leaf','field','sleds'],
+  speedy:['The dog ran to the gate.','We ate soup for lunch.','A frog sat on a rock.','My kite went up high.','Sam has a red sled.','The cat took a long nap.','I like to draw stars.','We swam in the lake.','The bus is very big.','A bird sang a song.','Mom made pancakes today.','The snow is soft and cold.'],
+  qa:['Is it hot? Yes, it is.','Can you hop? I can.','Who is it? It is Max.','Do you like jam? I do.','Where is my cap? On the bed.','Is the sky blue? Yes.','Can fish swim? They can.','What is that? A big bug.','Do cats bark? No, they meow.','Is it lunch time? Not yet.'],
+  wow2:["Wow! It's huge!","I'm so happy!","Yay! It's snowing!","Oh no! It's gone!","Look! I'm flying!","Hooray! We're here!","It's my birthday!","Yes! I'm the winner!","Oops! It's wet!","Let's go! It's fun!"],
+  marks2:["Who's next? It's me!","Is that Mia's cat? Yes!","Can't you see it? Look!","Wow! Isn't it cool?","Where's my sock? Oh!","Let's race! Are you ready?","It's 3 o'clock! Hurry!","Don't stop! You're fast!","What's that? A frog!","I'm done! Did you win?"],
   animals:['cat','dog','fish','bird','frog','duck','pig','cow','hen','fox','owl','bat','bee','ant','bear','deer','goat','lamb','mouse','horse','zebra','tiger','lion','panda','koala','snake','whale','shark','crab','seal','sheep','camel','llama','otter','puppy','kitten','bunny','turtle'],
   short:['i like my cat.','the sun is hot.','we can run fast.','my dog can jump.','i see a red bus.','the fish can swim.','a big bug sat.','we play all day.','i love pizza.','the sky is blue.','my hat is green.','we hug a lot.','i can read.','the bee is buzzy.','a cat naps.','i have a pet.'],
   silly:['the pig can fly a kite.','my cat has a tall hat.','a duck ate my socks.','the frog sang a song.','my dog wants a cookie.','a fox wore pink boots.','the moon ate a pie.','a bear rode a bike.','the cow went to the zoo.','my sock can dance.','an owl said moo.','the fish has a car.'],
@@ -892,6 +915,15 @@ const SETS = {
   super:['the quick fox jumps over the lazy dog.','my friends and i like to play outside.','we went to the park and saw a big duck.','the little bunny hopped into the garden.','i can type fast with all my fingers.','a happy whale sang a song in the sea.','after lunch we read a book about space.','the dragon flew over the tall green hills.']
 };
 // stories: each is typed one sentence at a time
+const STORIES2 = [
+  ['Pip the pup found a stick.','He ran to show his friend.'],
+  ['The sun came out at last.','We ran outside to play.'],
+  ['A snail had a tiny house.','It took the house everywhere.'],
+  ['Nell baked a big pie.','Her dog ate half of it!'],
+  ['The moon looked like a cookie.','I wanted to take a bite.'],
+  ['Two ducks went for a swim.','They quacked all the way home.'],
+  ['My robot can sweep the floor.','It also sweeps up my socks!']
+];
 const STORIES3 = [
   ['Kip the cat sat on a mat.','A bug buzzed by his nose.','Kip sneezed and the bug flew away!'],
   ['Mia found a shiny shell.','She held it up to her ear.','It sounded like the sea.'],
@@ -922,6 +954,7 @@ const BADGES = [
   {id:'numbers',e:'🔢',name:'Number Ninja',hint:'Finish all Number Row lessons'},
   {id:'marks',e:'❓',name:'Mark Maker',hint:'Finish all Marks lessons'},
   {id:'stories',e:'📖',name:'Story Typer',hint:'Finish the Speed Check'},
+  {id:'speedbuild',e:'🐇',name:'Speed Builder',hint:'Finish all Speed Builders lessons'},
   {id:'stars25',e:'🌟',name:'Star Collector',hint:'Earn 25 stars'},
   {id:'keys500',e:'⌨️',name:'500 Keys',hint:'Type 500 keys'},
   {id:'keys5000',e:'🚀',name:'Super Typer',hint:'Type 5,000 keys'},
@@ -2080,8 +2113,8 @@ const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);  // a lesson ear
 // each lesson asks for a little more speed; Gentle suits a beginner, Standard an older kid. Set per kid in Grown-ups.
 function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
-const nextLesson = () => { for(let i=0;i<LESSONS.length;i++) if(!lessonDone(i)) return i; return LESSONS.length-1; };
-const lessonUnlocked = i => i===0 || lessonDone(i) || (lessonDone(i-1) && !(practicing() && P.path.lesson===i-1));
+const nextLesson = () => { for(const i of LESSON_ORDER) if(!lessonDone(i)) return i; return LAST_LESSON; };
+const lessonUnlocked = i => { const pv = prevLessonOf(i); return i===0 || lessonDone(i) || (pv>=0 && lessonDone(pv) && !(practicing() && P.path.lesson===pv)); };
 const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
@@ -2123,12 +2156,14 @@ function learnInfo(cat, it){
   say(learnText(it));
 }
 function gameLetters(){ let k = knownNow().replace(/[^a-z]/g,''); if(k.length < 2) k = (LESSONS[1].keys||'fj').replace(/[^a-z]/g,''); const u = [...new Set(k)]; const f = focusKeys().filter(c=>u.includes(c)); return f.length ? [...u, ...f, ...f, ...f] : u; }
-function gameKeysHTML(){ const L = [...new Set(gameLetters())]; const t = L.length>=26 ? 'all 26 letters' : L.length>10 ? L.length+' letters' : L.join(' '); return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
+function gameKeysHTML(){ const L = [...new Set(gameLetters())]; let t = L.length>=26 ? 'all 26 letters' : L.length>10 ? L.length+' letters' : L.join(' ');
+  if(lessonDone(CORE_LAST) && !practicing()){ const S = gameSkills(), more = [S.caps?'Aa':'', S.digits.length?'123':'', [S.ask?'?':'',S.apos?"'":'',S.wow?'!':''].join('')].filter(Boolean); if(more.length) t += ' + ' + more.join(' '); }
+  return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
 const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle'};
 const GAME_ORDER = ['bubble','catch','dash','battle','dig'];
-function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===p.lesson+1 && !lessonDone(p.lesson+1)); }
+function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===nextLessonOf(p.lesson) && !lessonDone(p.lesson+1)); }
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
 function nextStep(){
   if(practicing()) return {kind:'game', game:GAME_ORDER[P.path.plays % GAME_ORDER.length]};
@@ -2168,7 +2203,49 @@ function gameWords(){
   const L = gameLetters();
   let w = WORDS.filter(x=>[...x].every(c=>L.includes(c)));
   if(w.length < 6){ const extra=[]; for(let i=0;i<20;i++){ let s=''; const n=2+Math.floor(Math.random()*2); for(let j=0;j<n;j++) s+=rnd(L); extra.push(s);} w = w.concat(extra); }
-  return [...new Set(w)];
+  return levelUpWords([...new Set(w)]);
+}
+/* ---------- games keep pace with lessons (added Dec 6) ----------
+   After the letter lessons, games grow with each later lesson a kid finishes: longer words, then capitals,
+   numbers, ? ' and !, each only once that kid's lessons have taught it. Practice for new keys is left alone. */
+function gameSkills(){
+  const known = knownNow();
+  const past = LESSONS.filter((l,i)=>i>CORE_LAST && lessonDone(i)).length;   // later lessons finished
+  return { past, caps: /[A-Z]/.test(known), digits: [...new Set(known.replace(/[^0-9]/g,''))], ask: known.includes('?'), apos: known.includes("'"), wow: known.includes('!') };
+}
+const APOS_WORDS = ["it's","can't","don't","let's","that's","we're","you're","i'm","he's","she's","isn't","won't","i'll","we'll"];
+function levelUpWords(w){
+  if(practicing() || !lessonDone(CORE_LAST)) return w;   // still learning letters: games stay as they were
+  const S = gameSkills();
+  const minLen = Math.min(5, 3 + Math.floor(S.past/4));     // words get longer as later lessons pile up
+  const longer = w.filter(x=>x.length>=minLen); if(longer.length>=12) w = longer;
+  const share = Math.min(.45, .2 + S.past*.02);             // how many words get a capital, number or mark
+  const cap = x => x[0].toUpperCase()+x.slice(1);
+  const fix = x => x.replace(/^i(?=['\s]|$)/,'I');
+  const out = [];
+  for(const x0 of w){
+    let x = x0;
+    if(Math.random() < share){
+      const kinds = [];
+      if(S.caps) kinds.push('cap','cap');
+      if(S.digits.length>=3) kinds.push('num');
+      if(S.ask) kinds.push('ask'); if(S.wow) kinds.push('wow'); if(S.apos) kinds.push('apos');
+      const k = kinds.length ? rnd(kinds) : '';
+      if(k==='cap') x = cap(x);
+      else if(k==='num'){ const d = S.digits; x = Math.random()<.5 ? rnd(d) : rnd(d.filter(c=>c!=='0')) + rnd(d); }
+      else if(k==='ask') x = (S.caps ? cap(x) : x) + '?';
+      else if(k==='wow') x = (S.caps ? cap(x) : x) + '!';
+      else if(k==='apos'){ x = rnd(APOS_WORDS); if(S.caps) x = fix(x); }
+    }
+    out.push(x);
+  }
+  return [...new Set(out)];
+}
+// the keys a game's keyboard shows: letters, plus Shift, numbers and marks once lessons have taught them
+function gameKeysStr(){
+  let s = gameLetters().join('') + ' ';
+  if(lessonDone(CORE_LAST) && !practicing()){ const S = gameSkills(); if(S.caps) s += 'A'; s += S.digits.join(''); if(S.ask) s += '?'; if(S.apos) s += "'"; if(S.wow) s += '!'; }
+  return s;
 }
 
 function addCoins(n){
@@ -2224,7 +2301,7 @@ function checkBadges(extra={}){
   const conds = {
     first: s.lessonsDone>=1, perfect: Object.values(P.lessons).some(l=>l.stars>=3),
     home: stageDone(0), top: stageDone(1), bottom: stageDone(2), champ: LESSONS.every((l,i)=>i>CORE_LAST || lessonDone(i)),
-    bigletters: stageDone(4), numbers: stageDone(5), marks: stageDone(6), stories: lessonDone(LESSONS.length-1),
+    bigletters: stageDone(4), numbers: stageDone(5), marks: stageDone(6), stories: lessonDone(LAST_LESSON), speedbuild: stageDone(8),
     stars25: totalStars()>=25, keys500: s.keys>=500, keys5000: s.keys>=5000, speed15: s.bestWpm>=15,
     sharp: !!extra.sharp, streak3: P.streak.count>=3, streak7: P.streak.count>=7,
     bubble: !!extra.bubble, racer: P.games.dash.wins>=1, digger: Object.keys(P.stickers).length>=10,
@@ -2762,7 +2839,7 @@ function lessonLines(idx){
   const punct = [...known].filter(c=>c===','||c==='.');
   const words = WORDS.filter(w=>[...w].every(c=>letters.includes(c)));
   const lines = [];
-  if(L.story) return [...rnd(L.story===3 ? STORIES3 : STORIES6)];
+  if(L.story) return [...rnd(L.story===2 ? STORIES2 : L.story===3 ? STORIES3 : STORIES6)];
   if(L.timed) return shuffle(STORIES6).flat();
   if(L.gen==='capsL' || L.gen==='capsR'){
     // capitals: letters typed by one hand, with Shift held by the other hand's pinky
@@ -2974,14 +3051,14 @@ function openChest(){
 SCREENS.map = () => {
   currentScreen='map';
   const nl = nextLesson();
-  app.innerHTML = topbar() + `<div class="main wrap"><div class="map">${STAGES.map((st,si)=>`
-    <div class="card island" style="background:${st.col}"><h2>${st.name}</h2><div class="nodes">${LESSONS.map((l,i)=>{ if(l.stage!==si) return '';
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="map">${STAGE_ORDER.map(si=>[STAGES[si],si]).map(([st,si])=>`
+    <div class="card island" style="background:${st.col}"><h2>${st.name}</h2><div class="nodes">${LESSON_ORDER.map(i=>{ const l = LESSONS[i]; if(l.stage!==si) return '';
       const un = lessonUnlocked(i), s = (P.lessons[i]&&P.lessons[i].stars)||0;
       return `<button class="node ${!un?'locked':''} ${i===nl&&!lessonDone(i)?'next':''}" data-act="lesson" data-i="${i}" ${un?'':'aria-disabled="true"'}>
         <span class="k">${un? (l.kind==='hands' ? '✋' : esc(l.label || (l.keys? [...l.keys].join(' ') : (l.set? 'Aa' : 'abc')))) : ICON.lock.replace('<svg','<svg width="30" height="30"')}</span><span class="t">${esc(l.title)}</span>
         <span class="st">${[1,2,3].map(n=>n<=s?ICON.star:ICON.starOff).join('')}</span></button>`; }).join('')}</div></div>`).join('')}</div></div>`;
   { const nx = $('.node.next'); if(nx && nl > 6) try{ nx.scrollIntoView({block:'center'}); }catch(e){} }  // show where the next lesson is on a long map
-  SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); const msg = lessonDone(i-1) ? 'Master your new keys in a practice game to unlock this one!' : 'Finish the lesson before it to unlock this one!'; toast(msg); say(msg); return; } go('lesson', i); };
+  SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); const msg = lessonDone(prevLessonOf(i)) ? 'Master your new keys in a practice game to unlock this one!' : 'Finish the lesson before it to unlock this one!'; toast(msg); say(msg); return; } go('lesson', i); };
 };
 
 /* ---- lesson ---- */
@@ -3053,7 +3130,7 @@ SCREENS.lesson = idx => {
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
     const target = lessonTarget(idx), needAcc = L.acc || 0, accOK = acc >= needAcc, fast = wpm >= target && accOK;
     const passedBefore = lessonDone(idx), passed = passedBefore || fast;
-    const onPath = idx === nextLesson() || (lessonDone(LESSONS.length-1) && idx > CORE_LAST);   // your next lesson, or any extra lesson once all are done
+    const onPath = idx === nextLesson() || (lessonDone(LAST_LESSON) && idx > CORE_LAST);   // your next lesson, or any extra lesson once all are done
     const firstTime = !passedBefore && fast;
     const oldBest = speedBest(P), oldGoal = speedGoal(P);
     logSpeed(wpm, acc, idx);
@@ -3086,7 +3163,7 @@ SCREENS.lesson = idx => {
       return;
     }
     sfx('win'); if(stars===3) confetti();
-    const hasNext = idx < LESSONS.length-1;
+    const nx = nextLessonOf(idx), hasNext = nx >= 0;
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
     say(stars===3 ? 'Perfect! Three stars!' : stars===2 ? 'Great job! Two stars!' : 'You did it! Keep practicing for more stars.');
     openModal(`<h2>${stars===3?'Perfect!':stars===2?'Great job!':'You did it!'}</h2>
@@ -3096,14 +3173,14 @@ SCREENS.lesson = idx => {
       ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
       ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
-      ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[idx+1].title)}</b></p>`:''}
+      ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[nx].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
       ${practicing() && P.path.lesson===idx ? `<div class="pathnote"><p>Now practice ${keyChipsHTML(focusKeys())} in a game until you master them!</p>${meterHTML(P.path.m)}</div>` : ''}
       ${savedNote()}<div class="acts">${practicing() && P.path.lesson===idx
         ? `<button class="btn" data-m="again">Try again</button><button class="btn big grass" data-m="step" data-default>${esc(stepLabel(nextStep()))}</button>`
         : `<button class="btn" data-m="map">Map</button><button class="btn" data-m="again">Try again</button>${hasNext?'<button class="btn big grass" data-m="next" data-default>Next lesson</button>':'<button class="btn big grass" data-m="home" data-default>Home</button>'}`}</div>`, {
-      map:()=>go('map'), again:()=>go('lesson', idx), next:()=>go('lesson', idx+1), home:()=>go('home'), step:()=>goStep(nextStep())
+      map:()=>go('map'), again:()=>go('lesson', idx), next:()=>go('lesson', nx), home:()=>go('home'), step:()=>goStep(nextStep())
     });
     setTimeout(()=>badgeToasts(badges), 900);
   };
@@ -3249,7 +3326,7 @@ SCREENS.handshome = idx => {
 /* ---- Finger Gym ---- */
 // drills and quizzes pay full coins twice a day, then 1 coin, so coins come from new lessons
 function gymPay(full){ const t = dayStr(); if(P.pay.day!==t){ P.pay.day=t; P.pay.n=0; } P.pay.n++; return P.pay.n<=2 ? full : 1; }
-function knownNow(){ const last = LESSONS.length-1; if(lessonDone(last)) return knownKeysFor(last); const n = nextLesson(); return n>0 ? knownKeysFor(n-1) : ''; }
+function knownNow(){ const last = LAST_LESSON; if(lessonDone(last)) return knownKeysFor(last); const n = nextLesson(); return n>0 ? knownKeysFor(n-1) : ''; }
 function fingerKeys(f, known){ return Object.keys(FINGER).filter(k=>fingerOf(k)===f && known.includes(k)); }
 SCREENS.gym = () => {
   currentScreen='gym';
@@ -3372,10 +3449,10 @@ SCREENS.bubble = () => {
     <div class="acts">${speeds.map((s,i)=>`<button class="btn big ${['grass','sun','berry'][i]}" data-m="${s.id}" ${i===0?'data-default':''}>${s.name}</button>`).join('')}</div>
     <p class="note">Faster bubbles give more coins.</p><div class="acts"><button class="btn small" data-m="back">Back home</button></div>`,
     Object.assign({back:()=>go('home')}, ...speeds.map(s=>({[s.id]:()=>{ closeModal(); playBubble(s); }}))));
-  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area bubbles-bg" id="area"></div>${keyboardHTML(gameLetters().join('')+' ', false)}</div></div>`;
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area bubbles-bg" id="area"></div>${keyboardHTML(gameKeysStr(), false)}</div></div>`;
 };
 function playBubble(sp){
-  const area = $('#area'); const letters = gameLetters();
+  const area = $('#area'); const letters = gameLetters().concat(lessonDone(CORE_LAST) && !practicing() ? gameSkills().digits : []);
   const total = P.settings.size==='short' ? 20 : 30;
   let spawned=0, popped=0, missed=0, combo=0, bestCombo=0, bubs=[], raf=0, last=performance.now(), spawnT=0, urgent=null, start=Date.now();
   area.innerHTML = `<div class="hud"><span class="chip">${ICON.star}<span id="bp">0</span> / ${total}</span><span class="combo" id="combo"></span><span class="spacer"></span><button class="btn icon-btn" data-act="bpause" aria-label="Pause">${ICON.pause}</button></div>`;
@@ -3449,7 +3526,7 @@ SCREENS.dash = () => {
       <div class="runner" id="rPet" style="left:7%;top:2px;width:66px">${petSVG(pet)}</div>
       <div class="runner" id="rSnail" style="left:7%;top:76px;width:58px;transition:none">${snailSVG()}</div></div>
     <div class="card wordbox"><div class="lbl" id="wcount">Word 1 of ${N}</div><div class="line" id="line"></div><div class="note" id="talk">Type the word to help ${esc(pet.name)} run! Shelly the snail wants to race.</div></div>
-    ${keyboardHTML(gameLetters().join('')+' ', false)}
+    ${keyboardHTML(gameKeysStr(), false)}
   </div></div>`;
   let wi=0, typer=null, started=0, raf=0, snailDone=false, keys=0, firstOK=0, chars=0;
   const rPet=$('#rPet'), rSnail=$('#rSnail'), talk=$('#talk');
@@ -3470,7 +3547,7 @@ SCREENS.dash = () => {
         keys+=T.keys; firstOK+=T.firstOK; chars+=T.text.length;
         wi++; rPet.style.left = pos(wi/N); rPet.classList.remove('hop'); void rPet.offsetWidth; rPet.classList.add('hop'); sfx('hop');
         if(wi>=N) return finish();
-        keyHandler=null; setTimeout(()=>{ if(currentScreen==='dash'){ nextWord(); keyHandler=k=>typer.key(k);} }, 300);
+        keyHandler=null; setTimeout(()=>{ if(currentScreen==='dash'){ nextWord(); keyHandler=(k,r)=>typer.key(k,r);} }, 300);
       }
     });
   };
@@ -3490,7 +3567,7 @@ SCREENS.dash = () => {
       {home:()=>go('home'), again:()=>go('dash'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
   };
-  nextWord(); keyHandler = k=>typer.key(k);
+  nextWord(); keyHandler = (k,r)=>typer.key(k,r);
 };
 
 /* ---- treasure dig ---- */
@@ -3505,7 +3582,7 @@ SCREENS.dig = () => {
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="dig-grid" id="grid">${loot.map((_,i)=>`<div class="tilesand${i===0?' next':''}" data-t="${i}"></div>`).join('')}</div>
     <div class="card wordbox"><div class="lbl" id="wcount">Type the word to dig! 1 of ${N}</div><div class="line" id="line"></div></div>
-    ${keyboardHTML(gameLetters().join('')+' ', false)}
+    ${keyboardHTML(gameKeysStr(), false)}
   </div></div>`;
   let wi=0, typer=null, start=Date.now(), coins=0, found=[], keys=0, firstOK=0;
   const nextWord = () => {
@@ -3520,7 +3597,7 @@ SCREENS.dig = () => {
       save(); wi++;
       if(wi>=N) return setTimeout(finish, 500);
       $(`[data-t="${wi}"]`).classList.add('next');
-      keyHandler=null; setTimeout(()=>{ if(currentScreen==='dig'){ nextWord(); keyHandler=k=>typer.key(k);} }, 300);
+      keyHandler=null; setTimeout(()=>{ if(currentScreen==='dig'){ nextWord(); keyHandler=(k,r)=>typer.key(k,r);} }, 300);
     }});
   };
   const finish = () => {
@@ -3534,7 +3611,7 @@ SCREENS.dig = () => {
       {book:()=>go('stickers'), again:()=>go('dig'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
   };
-  nextWord(); keyHandler = k=>typer.key(k);
+  nextWord(); keyHandler = (k,r)=>typer.key(k,r);
 };
 
 /* ---- buying ---- */
@@ -3915,7 +3992,7 @@ SCREENS.catch = () => {
       <div class="cr-name" id="cName"></div>
     </div>
     <div class="card wordbox"><div class="lbl" id="wlbl"></div><div class="line" id="line"></div></div>
-    ${keyboardHTML(gameLetters().join('')+' ', false)}
+    ${keyboardHTML(gameKeysStr(), false)}
   </div></div>`;
   const area = $('#area'), wild = $('#wild'), lbl = $('#wlbl');
   const T0 = sleeper();
@@ -3983,11 +4060,11 @@ SCREENS.catch = () => {
             await T0.wait(1800); nextCritter(); return;
           }
           await T0.wait(250);
-          nextWord(); keyHandler = k=>typer.key(k);
+          nextWord(); keyHandler = (k,r)=>typer.key(k,r);
         }catch(e){}
       }
     });
-    keyHandler = k=>typer.key(k);
+    keyHandler = (k,r)=>typer.key(k,r);
   };
   const finish = () => {
     keyHandler = null;
@@ -4077,7 +4154,7 @@ function playBattle(partner){
     <div class="bmsg" id="bmsg">${esc(foe.name)} wants to battle!</div>
     <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
   const typing = $('.typing');
-  typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameLetters().join('')+' ', false)}`);
+  typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}`);
   requestAnimationFrame(()=>layoutDots());
   const msg = t => { $('#bmsg').innerHTML = t; };
   const bars = () => { $('#hpMe').style.width = Math.max(0,me.hp/me.max*100)+'%'; $('#hpFoe').style.width = Math.max(0,foe.hp/foe.max*100)+'%';
@@ -4120,7 +4197,7 @@ function playBattle(partner){
         }catch(e){}
       }
     });
-    keyHandler = k=>typer.key(k);
+    keyHandler = (k,r)=>typer.key(k,r);
   };
   const end = result => {
     keyHandler = null; kbHighlight(null);

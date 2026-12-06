@@ -201,7 +201,7 @@
           retarget();
         }
       });
-      keyHandler = k => typer && typer.key(k);
+      keyHandler = (k, r) => typer && typer.key(k, r);
     }
     function zap(m){
       const x = m.x*CELL, y = (m.y - 1)*CELL;
