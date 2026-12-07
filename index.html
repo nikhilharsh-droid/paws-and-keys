@@ -1251,7 +1251,8 @@ const HABITATS = [
   {name:'Splash Cove', col:'#BFE8FF', bg:'radial-gradient(circle at 18% 22%,#fff 0 4%,transparent 4.5%),linear-gradient(#A9E4FF,#E7F8FF 46%,#4FB3F0 46%,#2E86DE 76%,#F4D58A 76%)'},
   {name:'Cloud Peaks', col:'#E3DBFF', bg:'radial-gradient(circle at 25% 30%,#fff 0 9%,transparent 9.5%),radial-gradient(circle at 70% 22%,#fff 0 7%,transparent 7.5%),linear-gradient(#B7A6FF,#E9E3FF 60%,#FFFFFF 60%,#DCD3FF)'},
   {name:'Sunset Dunes', col:'#FFE0B0', bg:'radial-gradient(circle at 78% 24%,#FFD43B 0 8%,transparent 8.5%),radial-gradient(ellipse at 22% 58%,#F7CF8C 0 22%,transparent 22.5%),linear-gradient(#FF9F7A,#FFD7A8 52%,#F4C27A 52%,#E8A85A)'},
-  {name:'Glimmer Caves', col:'#DCD4FA', bg:'radial-gradient(circle at 16% 28%,#9FE3FF 0 2.5%,transparent 3%),radial-gradient(circle at 84% 22%,#FF9FCB 0 2.5%,transparent 3%),radial-gradient(circle at 60% 12%,#E6DCFF 0 2%,transparent 2.5%),radial-gradient(circle at 36% 18%,#FFF3B0 0 1.5%,transparent 2%),linear-gradient(#5A4C8C,#7B6BB5 56%,#9A8AD6 56%,#6E5FA8)'}
+  {name:'Glimmer Caves', col:'#DCD4FA', bg:'radial-gradient(circle at 16% 28%,#9FE3FF 0 2.5%,transparent 3%),radial-gradient(circle at 84% 22%,#FF9FCB 0 2.5%,transparent 3%),radial-gradient(circle at 60% 12%,#E6DCFF 0 2%,transparent 2.5%),radial-gradient(circle at 36% 18%,#FFF3B0 0 1.5%,transparent 2%),linear-gradient(#5A4C8C,#7B6BB5 56%,#9A8AD6 56%,#6E5FA8)'},
+  {name:'Toadstool Hollow', col:'#FFD9D2', bg:'radial-gradient(ellipse at 18% 62%,#FF6B5E 0 7%,transparent 7.5%),radial-gradient(ellipse at 84% 58%,#FFB347 0 6%,transparent 6.5%),radial-gradient(circle at 70% 18%,#FFF6C9 0 4%,transparent 4.5%),linear-gradient(#BFE3C6,#E8F6E2 54%,#7DBE72 54%,#5A9E55)'}
 ];
 // lesson: the lesson that must be finished to meet it (-1 = from the start). rare: 1 common .. 4 legend
 const CRITTERS = [
@@ -1294,7 +1295,20 @@ const CRITTERS = [
   {id:'shardpaw',name:'Shardpaw',hab:5,lesson:8,rare:2,fact:'Its little crystals hum when it is happy.',a:{shape:'round',c:'#9D8CFF',b:'#E6E0FF',ears:'crest',feet:1,gem:'#C9F0FF'}},
   {id:'lanternfin',name:'Lanternfin',hab:5,lesson:14,rare:2,fact:'A cave fish that brings its own little light.',a:{shape:'long',c:'#5B8BD0',b:'#D8E7FA',tail:'fish',ears:'antenna',eyes:'sparkle',mouth:'o'}},
   {id:'opalowl',name:'Opalowl',hab:5,lesson:27,rare:3,fact:'An owl whose eyes shine in the dark.',a:{shape:'round',c:'#C7B8FF',b:'#F3EEFF',ears:'crest',wings:'feather',mouth:'beak',gem:'#FFFFFF',feet:1}},
-  {id:'geodrake',name:'Geodrake',hab:5,lesson:36,rare:4,fact:'A gentle dragon made of glittering crystal.',a:{shape:'tall',c:'#B197FC',b:'#EDE6FF',ears:'horns',wings:'bat',tail:'spike',pat:'stars',pc:'#FFFFFF',feet:1,gem:'#7FE3FF',mouth:'fang'}}
+  {id:'geodrake',name:'Geodrake',hab:5,lesson:36,rare:4,fact:'A gentle dragon made of glittering crystal.',a:{shape:'tall',c:'#B197FC',b:'#EDE6FF',ears:'horns',wings:'bat',tail:'spike',pat:'stars',pc:'#FFFFFF',feet:1,gem:'#7FE3FF',mouth:'fang'}},
+  // Dec 2026 set: Toadstool Hollow, plus one more friend in every other habitat
+  {id:'capling',name:'Capling',hab:6,lesson:-1,rare:1,fact:'A tiny mushroom friend who wears its home as a hat.',a:{shape:'pear',c:'#FFF1DE',b:'#FFFFFF',ears:'cap',pc:'#FF6B5E',feet:1}},
+  {id:'snailette',name:'Snailette',hab:6,lesson:4,rare:1,fact:'Leaves a sparkly trail so it never gets lost.',a:{shape:'long',c:'#F7C59F',b:'#FFE9D6',ears:'antenna',pc:'#FFB347',tail:'shell',eyes:'sleepy'}},
+  {id:'puffshroom',name:'Puffshroom',hab:6,lesson:12,rare:2,fact:'Puffs out a little cloud when it laughs.',a:{shape:'blob',c:'#C9A7F5',b:'#F1E6FF',ears:'cap',pc:'#8E6BE0',mouth:'o',fuzz:1}},
+  {id:'fernfrog',name:'Fernfrog',hab:6,lesson:24,rare:2,fact:'Hides under ferns and croaks hello.',a:{shape:'pear',c:'#7ED18C',b:'#E1F7E3',ears:'leaf',pat:'spots',pc:'#4FA65E',feet:1,mouth:'w'}},
+  {id:'mossmole',name:'Mossmole',hab:6,lesson:37,rare:2,fact:'Digs cozy tunnels and plants seeds as it goes.',a:{shape:'round',c:'#8C7A6B',b:'#E8DCCF',ears:'round',claws:1,feet:1,eyes:'sleepy',cheek:'#FFB3C7'}},
+  {id:'grandcap',name:'Grandcap',hab:6,lesson:44,rare:4,fact:'The oldest mushroom in the hollow. It tells the best stories.',a:{shape:'tall',c:'#FFE8C7',b:'#FFFFFF',ears:'cap',pc:'#E8443A',pat:'hearts',feet:1,eyes:'sparkle'}},
+  {id:'ladybop',name:'Ladybop',hab:0,lesson:26,rare:2,fact:'Counts its spots every morning. Today it has seven.',a:{shape:'round',c:'#FF5A4E',b:'#FFE1DB',ears:'antenna',pc:'#22305A',wings:'bug',pat:'spots',feet:1}},
+  {id:'acornip',name:'Acornip',hab:1,lesson:20,rare:1,fact:'Hides acorns and forgets half of them, so trees grow.',a:{shape:'pear',c:'#D98A4E',b:'#FBE3CC',ears:'pointy',tail:'curl',feet:1,gem:'#9C6A3A'}},
+  {id:'ottertot',name:'Ottertot',hab:2,lesson:38,rare:2,fact:'Holds paws with its friends while it naps on the water.',a:{shape:'long',c:'#A8774E',b:'#F2DCC4',ears:'round',tail:'fish',feet:1,mouth:'w'}},
+  {id:'humplet',name:'Humplet',hab:4,lesson:39,rare:2,fact:'Carries snacks in its hump for long walks.',a:{shape:'tall',c:'#E8B86B',b:'#FFEED0',ears:'round',tail:'ribbon',pc:'#FF8FB1',feet:1,eyes:'sleepy'}},
+  {id:'kitepup',name:'Kitepup',hab:3,lesson:41,rare:3,fact:'A puppy with a kite tail that flies on windy days.',a:{shape:'round',c:'#FFFFFF',b:'#EEF3FF',ears:'long',tail:'ribbon',pc:'#6C9BFF',wings:'feather',feet:1,eyes:'sparkle'}},
+  {id:'quartzling',name:'Quartzling',hab:5,lesson:42,rare:3,fact:'Its heart crystals glow when someone is kind.',a:{shape:'pear',c:'#FFB3D6',b:'#FFE9F3',ears:'crest',pat:'hearts',pc:'#FFFFFF',feet:1,gem:'#FFFFFF'}}
 ];
 const RARE_NAME = ['','Common','Uncommon','Rare','Legend'];
 const RARE_COL = ['','#8C98B8','#3FBF73','#8C6BF2','#FF9F43'];
@@ -1341,7 +1355,19 @@ const CRITTER_EVO = {
   shardpaw:[['Shardcub',{claws:1}],['Crystalbear',{shape:'tall',ears:'round',claws:1,pat:'stars',pc:'#FFFFFF',crown:1}]],
   lanternfin:[['Glowfin',{pat:'spots',pc:'#FFE27A'}],['Beaconfin',{c:'#3F6FB8',ears:'crest',pat:'stars',pc:'#FFE27A',gem:'#FFE27A'}]],
   opalowl:[['Opalseer',{pat:'stars',pc:'#FFFFFF'}],['Prismowl',{shape:'tall',c:'#B197FC',pat:'stars',pc:'#FFE27A',eyes:'sparkle'}]],
-  geodrake:[['Geowyrm',{claws:1}],['Crystaldrake',{c:'#9775FA',claws:1,crown:1,eyes:'sparkle'}]]
+  geodrake:[['Geowyrm',{claws:1}],['Crystaldrake',{c:'#9775FA',claws:1,crown:1,eyes:'sparkle'}]],
+  capling:[['Capleaf',{pat:'spots',pc:'#FFFFFF'}],['Capcastle',{shape:'tall',crown:1,pat:'spots',pc:'#FFD9D2',eyes:'sparkle'}]],
+  snailette:[['Snailspin',{pat:'stripes',pc:'#FFD8B0'}],['Shellstride',{shape:'pear',pat:'stars',pc:'#FFFFFF',gem:'#FFB347',eyes:'open'}]],
+  puffshroom:[['Puffcap',{pat:'spots',pc:'#FFFFFF'}],['Dreamshroom',{c:'#A98AF0',pat:'stars',pc:'#FFF3B0',eyes:'sparkle',wings:'bug'}]],
+  fernfrog:[['Ferncroak',{ears:'crest'}],['Jungletoad',{shape:'tall',ears:'leaf',crown:1,pat:'stripes',pc:'#3E9B50',eyes:'sparkle'}]],
+  mossmole:[['Mossdigger',{gem:'#4CC46A',eyes:'open'}],['Gardenmole',{shape:'pear',ears:'leaf',pat:'spots',pc:'#6FD884',eyes:'sparkle'}]],
+  grandcap:[['Elderspore',{wings:'bug'}],['Mushmonarch',{crown:1,wings:'feather',pat:'stars',pc:'#FFFFFF'}]],
+  ladybop:[['Ladybloom',{gem:'#FF8FB1'}],['Ladyluck',{shape:'pear',pat:'hearts',pc:'#22305A',crown:1,eyes:'sparkle'}]],
+  acornip:[['Oakscamp',{pat:'stripes',pc:'#B86B35'}],['Acornarch',{shape:'tall',ears:'horns',gem:'#FFD43B',eyes:'sparkle'}]],
+  ottertot:[['Otterpaddle',{pat:'spots',pc:'#8A5E3A'}],['Rivermarsh',{c:'#8A5E3A',pat:'stars',pc:'#BFE8FF',crown:1,eyes:'sparkle'}]],
+  humplet:[['Humptrek',{gem:'#3FA9F5'}],['Dunecaravan',{pat:'stripes',pc:'#D9A35A',crown:1,eyes:'open'}]],
+  kitepup:[['Kitebound',{pat:'stars',pc:'#BFD3FF'}],['Skywoof',{shape:'tall',c:'#EAF0FF',pat:'stars',pc:'#6C9BFF',gem:'#FFD43B'}]],
+  quartzling:[['Quartzglow',{eyes:'sparkle'}],['Rosequartz',{shape:'tall',c:'#FF8FC3',crown:1,wings:'feather',eyes:'sparkle'}]]
 };
 CRITTERS.forEach(c=>{ c.evo = CRITTER_EVO[c.id] || []; });
 function critterStageFor(c, n){ let s = 0; for(let i=1; i<=c.evo.length; i++) if((n||0) >= CRITTER_EVO_AT[i]) s = i; return s; }
@@ -1372,6 +1398,8 @@ function critterSVG(c, cls='cr'){
   if(a.tail==='flame') back += `<path d="M88,${S.bot-14} Q108,${S.bot-20} 104,${S.bot-36}" fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round"/><path d="M88,${S.bot-14} Q108,${S.bot-20} 104,${S.bot-36}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M104,${S.bot-58} C96,${S.bot-48} 94,${S.bot-36} 104,${S.bot-32} C114,${S.bot-36} 114,${S.bot-48} 104,${S.bot-58} Z" fill="#FFC83D" ${st}/><path d="M104,${S.bot-48} C101,${S.bot-42} 101,${S.bot-37} 104,${S.bot-35} C107,${S.bot-37} 107,${S.bot-42} 104,${S.bot-48} Z" fill="#FF7A3D"/>`;
   if(a.tail==='fish') back += `<path d="M96,${S.bot-22} L116,${S.bot-36} L112,${S.bot-16} L116,${S.bot-2} Z" fill="${dk}" ${st}/>`;
   if(a.tail==='spike') back += `<path d="M88,${S.bot-12} Q106,${S.bot-12} 112,${S.bot-30} L104,${S.bot-26} L106,${S.bot-36} L96,${S.bot-24}" fill="${col}" ${st}/>`;
+  if(a.tail==='shell') back += `<circle cx="84" cy="${S.bot-34}" r="24" fill="${a.pc||dk}" ${st}/><path d="M84,${S.bot-34} m0,-4 a4,4 0 1 1 -4,4 a9,9 0 1 1 9,9 a15,15 0 1 1 -15,-15" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  if(a.tail==='ribbon') back += `<path d="M88,${S.bot-16} Q104,${S.bot-30} 100,${S.bot-48} Q96,${S.bot-62} 110,${S.bot-74}" fill="none" stroke="${ink}" stroke-width="3"/><path d="M100,${S.bot-36} l8,-4 l-2,8 Z M101,${S.bot-56} l-8,-3 l5,7 Z" fill="${a.pc||'#FF8FB1'}" ${st} stroke-width="2"/><path d="M110,${S.bot-74} l-8,-6 l12,0 Z" fill="${a.pc||'#FF8FB1'}" ${st} stroke-width="2"/>`;
   // wings
   if(a.wings==='bug') back += `<ellipse cx="28" cy="${ey-4}" rx="16" ry="22" transform="rotate(-25 28 ${ey-4})" fill="rgba(255,255,255,.7)" ${st}/><ellipse cx="92" cy="${ey-4}" rx="16" ry="22" transform="rotate(25 92 ${ey-4})" fill="rgba(255,255,255,.7)" ${st}/>`;
   if(a.wings==='feather') back += `<path d="M30,${ey+6} Q4,${ey-6} 8,${ey-30} Q20,${ey-16} 34,${ey-14} Z" fill="${lt}" ${st}/><path d="M90,${ey+6} Q116,${ey-6} 112,${ey-30} Q100,${ey-16} 86,${ey-14} Z" fill="${lt}" ${st}/>`;
@@ -1385,6 +1413,7 @@ function critterSVG(c, cls='cr'){
   if(a.ears==='horns') top1 += `<path d="M${L-2},${top+8} Q${L-14},${top-6} ${L-6},${top-18} Q${L-4},${top-4} ${L+8},${top+4} Z M${R+2},${top+8} Q${R+14},${top-6} ${R+6},${top-18} Q${R+4},${top-4} ${R-8},${top+4} Z" fill="#FFE8A3" ${st}/>`;
   if(a.ears==='antenna') top1 += `<path d="M${L+4},${top+4} Q${L-4},${top-12} ${L-8},${top-18} M${R-4},${top+4} Q${R+4},${top-12} ${R+8},${top-18}" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><circle cx="${L-8}" cy="${top-19}" r="6" fill="${a.pc||'#FF8FB1'}" ${st}/><circle cx="${R+8}" cy="${top-19}" r="6" fill="${a.pc||'#FF8FB1'}" ${st}/>`;
   if(a.ears==='crest') top1 += `<path d="M48,${top+6} L42,${top-14} L54,${top} L60,${top-20} L66,${top} L78,${top-14} L72,${top+6} Z" fill="${dk}" ${st}/>`;
+  if(a.ears==='cap'){ const cc = a.pc||'#FF6B5E'; top1 += `<path d="M28,${top+12} C28,${top-22} 92,${top-22} 92,${top+12} Q60,${top+20} 28,${top+12} Z" fill="${cc}" ${st}/><g fill="#fff"><circle cx="44" cy="${top-2}" r="5"/><circle cx="64" cy="${top-9}" r="4"/><circle cx="78" cy="${top+3}" r="4.5"/></g>`; }
   if(a.ears==='fin') top1 += `<path d="M46,${top+6} Q58,${top-22} 76,${top+4} Z" fill="${dk}" ${st}/>`;
   // body
   let body = `<path d="${S.d}" fill="${col}" ${st}/>`;
@@ -1393,6 +1422,7 @@ function critterSVG(c, cls='cr'){
   if(a.pat==='spots') inside += `<g fill="${a.pc||dk}" opacity=".7"><circle cx="34" cy="${ey+18}" r="5"/><circle cx="86" cy="${ey+14}" r="6"/><circle cx="80" cy="${ey+30}" r="4"/><circle cx="40" cy="${ey+32}" r="3.5"/></g>`;
   if(a.pat==='stripes') inside += `<g fill="${a.pc||dk}" opacity=".85"><rect x="0" y="${ey+14}" width="120" height="7"/><rect x="0" y="${ey+28}" width="120" height="7"/></g>`;
   if(a.pat==='stars') inside += STAR(36,ey+20,6,a.pc||'#fff')+STAR(84,ey+16,7,a.pc||'#fff')+STAR(78,ey+34,5,a.pc||'#fff');
+  if(a.pat==='hearts'){ const H=(x,y,r)=>`<path d="M${x},${y+r} C${x-r*1.6},${y} ${x-r},${y-r*1.1} ${x},${y-r*.3} C${x+r},${y-r*1.1} ${x+r*1.6},${y} ${x},${y+r} Z" fill="${a.pc||'#FF5D8F'}"/>`; inside += `<g opacity=".85">${H(36,ey+20,6)}${H(84,ey+16,7)}${H(78,ey+34,5)}</g>`; }
   if(a.pat==='keys'){ let k=''; for(let r=0;r<2;r++) for(let i=0;i<5;i++) k+=`<rect x="${27+i*14+r*6}" y="${56+r*13}" width="11" height="10" rx="3" fill="#fff" stroke="${ink}" stroke-width="2"/>`; inside += `<path d="M24,82 C24,62 40,52 60,52 C82,52 98,62 98,82 Z" fill="${dk}"/>`+k; }
   if(a.fuzz) inside += `<g fill="#fff" opacity=".6"><circle cx="38" cy="${top+14}" r="6"/><circle cx="52" cy="${top+6}" r="5"/></g>`;
   body += `<clipPath id="${clip}"><path d="${S.d}"/></clipPath><g clip-path="url(#${clip})">${inside}</g><path d="${S.d}" fill="none" ${st}/>`;
