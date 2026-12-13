@@ -2137,7 +2137,7 @@ const VOICE_HOST = 'https://paws-voice.nikhil-apps.workers.dev';
 let CLIP_READY = null, clipListAt = 0, clipAudio = null, speakSeq = 0;
 function loadClipList(){
   if(Date.now() - clipListAt < 10*60*1000) return; clipListAt = Date.now();
-  try{ fetch(VOICE_HOST+'/ready').then(r=>r.ok?r.json():null).then(j=>{ if(j && Array.isArray(j.ready)) CLIP_READY = new Set(j.ready); }).catch(()=>{}); }catch(e){}
+  try{ fetch(VOICE_HOST+'/ready').then(r=>r.ok?r.json():null).then(j=>{ if(j && Array.isArray(j.ready)){ CLIP_READY = new Set(j.ready); if(P) askNameClips(); } }).catch(()=>{}); }catch(e){}
 }
 function stopClip(){ if(clipAudio){ try{ clipAudio.pause(); }catch(e){} clipAudio = null; } }
 async function clipHash(t){
@@ -2160,6 +2160,28 @@ function speak(t){
   }).catch(fallback);
 }
 try{ setTimeout(loadClipList, 500); }catch(e){}
+/* Lines with this player's name and pet names: ask the voice service to make them (it makes them on its next runs, within the free allowance). */
+function nameClipLines(p){
+  if(!p || !p.name) return [];
+  const pets = (p.pets||[]).filter(x=>x && x.name), ap = pets.find(x=>x.uid===p.activePet) || pets[0];
+  const out = [`Time's up, ${p.name}! Great playing today. Your progress is saved.`, `That's all for today, ${p.name}! Great playing. Your progress is saved.`, `${p.name} wants to battle!`, `Battle with ${p.name}! Type clean words to hit.`];
+  pets.forEach(x=>out.push(`${x.name} is your buddy!`));
+  if(ap){ out.push(`${ap.name} wins!`, `Night is here! Protect ${ap.name}! Type the words to zap the monsters.`);
+    try{ const nf = PET_FORMS[playerStage(p)+1]; if(nf) out.push(`${ap.name} is growing! ${nf.name} form!`); }catch(e){} }
+  return out.map(t=>String(t).replace(/\s+/g,' ').trim());
+}
+async function askNameClips(){
+  try{
+    if(!P || !CLIP_READY || !(window.crypto && crypto.subtle)) return;
+    let sent = {}; try{ sent = JSON.parse(localStorage.getItem('pk.voiceWant')||'{}') || {}; }catch(e){}
+    const day = Math.floor(Date.now()/864e5), want = [];
+    Object.keys(sent).forEach(h=>{ if(day - sent[h] > 30) delete sent[h]; });
+    for(const t of nameClipLines(P)){ const h = await clipHash(t); if(CLIP_READY.has(h) || (sent[h] && day - sent[h] < 3)) continue; want.push(t); sent[h] = day; }
+    if(!want.length) return;
+    fetch(VOICE_HOST+'/want', {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({lines: want.slice(0,20)})}).catch(()=>{});
+    try{ localStorage.setItem('pk.voiceWant', JSON.stringify(sent)); }catch(e){}
+  }catch(e){}
+}
 function say(t){ if(P && !P.settings.voice) return; speak(t); }
 const sayKey = ch => KEY_SAY[ch] || (ch!==ch.toLowerCase() ? 'capital '+ch : ch.toUpperCase());
 let capsOn = false, tapShift = false;
@@ -2687,6 +2709,7 @@ function go(name, arg){
   cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[]; keyHandler=null; SCR={}; closeModal();
   try{ stopClip(); window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   SCREENS[name](arg);
+  if(name==='home') setTimeout(askNameClips, 2000);
   requestAnimationFrame(()=>layoutDots());
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
