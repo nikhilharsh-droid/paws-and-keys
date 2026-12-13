@@ -2117,7 +2117,7 @@ function loadVoices(){
   }catch(e){}
 }
 try{ if(window.speechSynthesis){ speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices); } }catch(e){}
-function speak(t){
+function speakTTS(t){
   try{
     const s = window.speechSynthesis; if(!s) return;
     if(!VOICES.length) loadVoices();
@@ -2132,6 +2132,34 @@ function speak(t){
     if(s.speaking || s.pending){ s.cancel(); setTimeout(go, 60); } else go();
   }catch(e){}
 }
+/* Natural voice: Thalia clips made by the paws-voice service. A line plays as a clip once its clip is ready; anything else uses the Chromebook voice. */
+const VOICE_HOST = 'https://paws-voice.nikhil-apps.workers.dev';
+let CLIP_READY = null, clipListAt = 0, clipAudio = null, speakSeq = 0;
+function loadClipList(){
+  if(Date.now() - clipListAt < 10*60*1000) return; clipListAt = Date.now();
+  try{ fetch(VOICE_HOST+'/ready').then(r=>r.ok?r.json():null).then(j=>{ if(j && Array.isArray(j.ready)) CLIP_READY = new Set(j.ready); }).catch(()=>{}); }catch(e){}
+}
+function stopClip(){ if(clipAudio){ try{ clipAudio.pause(); }catch(e){} clipAudio = null; } }
+async function clipHash(t){
+  const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function speak(t){
+  const my = ++speakSeq; stopClip(); loadClipList();
+  const n = String(t).replace(/\s+/g,' ').trim();
+  const fallback = () => { if(my===speakSeq){ stopClip(); speakTTS(t); } };
+  if(!n || !CLIP_READY || !CLIP_READY.size || !(window.crypto && crypto.subtle) || typeof Audio==='undefined') return speakTTS(t);
+  clipHash(n).then(h=>{
+    if(my!==speakSeq) return;
+    if(!CLIP_READY.has(h)) return speakTTS(t);
+    try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+    const a = new Audio(VOICE_HOST+'/c/'+h+'.mp3'); clipAudio = a;
+    try{ a.playbackRate = DB.voiceRate || 1; }catch(e){}
+    a.onerror = () => { if(clipAudio===a) fallback(); };
+    const pr = a.play(); if(pr && pr.catch) pr.catch(()=>{ if(clipAudio===a) fallback(); });
+  }).catch(fallback);
+}
+try{ setTimeout(loadClipList, 500); }catch(e){}
 function say(t){ if(P && !P.settings.voice) return; speak(t); }
 const sayKey = ch => KEY_SAY[ch] || (ch!==ch.toLowerCase() ? 'capital '+ch : ch.toUpperCase());
 let capsOn = false, tapShift = false;
@@ -2657,7 +2685,7 @@ const SCREENS = {};
 function go(name, arg){
   if(P && GATED_GAMES.includes(name) && !gameAllowed()){ lockedGame(); return; }
   cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[]; keyHandler=null; SCR={}; closeModal();
-  try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  try{ stopClip(); window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   SCREENS[name](arg);
   requestAnimationFrame(()=>layoutDots());
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -3840,7 +3868,7 @@ SCREENS.grown = () => {
       <div class="vrow"><button class="btn" id="gvbtn" data-act="gvoice">Read aloud</button><span class="note">for every player on this Chromebook</span></div>
       <div class="vrow"><label for="gvsel"><b>Voice</b></label><select id="gvsel"></select><button class="btn wave" data-act="gvtest">Test</button></div>
       <div class="vrow"><b>Speed</b>${[[.85,'Slower'],[1,'Normal'],[1.12,'Faster']].map(([r,n])=>`<button class="btn small ${(DB.voiceRate||1)===r?'sun':''}" data-act="grate" data-r="${r}">${n}</button>`).join('')}</div>
-      <p class="note">Voices come from this Chromebook, not the game. The ones marked Natural or Google sound most like a real person, and Google voices need the internet. "Best available" picks one for you.</p></div>
+      <p class="note">Most lines are read by Thalia, a natural voice made for the game, and more lines get her voice each day. The voice picked here reads everything else. Voices in this list come from this Chromebook, not the game. The ones marked Natural or Google sound most like a real person, and Google voices need the internet. "Best available" picks one for you.</p></div>
     <div class="card sec"><h2>Saving</h2>
       <p>${cloudOn() ? 'Progress saves to your Google Drive (the "Paws & Keys saves" sheet) and to this browser, so each player can play on any computer.' : 'Progress saves automatically in this browser, on this device.'} ${storageOK?'Saving is working.':'<b style="color:var(--berry-d)">This browser is blocking saving right now.</b>'} <span id="persist"></span></p>
       <p class="note">${cloudOn() ? 'Without internet the game keeps saving in this browser and copies to Drive later. The Backups tab in the sheet keeps older copies, and a backup code still works too.' : 'Clearing browsing data, a guest or incognito window, or a different Chromebook will not have this progress. Make a backup code now and then, and paste it below to bring a player back.'}</p>
