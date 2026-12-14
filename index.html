@@ -709,6 +709,32 @@ body::before{background:
 #glimit .vrow{flex-wrap:wrap}
 @media (prefers-reduced-motion: reduce){.timerbtn.low,.timesup,.askwait .dots i{animation:none}}
 @media (prefers-reduced-motion: reduce){.tile:hover,.tile:nth-child(even):hover,.btn:hover{transform:none}.overlay .modal{animation:none}}
+/* Hogwarts (Dec 14) */
+.tile.hogt{background:#E2D6FF} .tile.duelt{background:#FFD3C9} .tile.wandt{background:#FFE7A8} .tile.hogles{background:#D6E4FF} .tile.castlet{background:#C9F0DA}
+.tile.hogt .art{display:block}
+.hogtop{display:flex;gap:16px;align-items:center;padding:14px;margin-bottom:14px;background:linear-gradient(#2B2F6E,#6A5AAE);color:#fff;flex-wrap:wrap}
+.hogtop h2{margin:0;font-size:34px;color:#fff}.hogtop .btn:not(.grass){color:var(--ink)}.hogtop .note{color:#E9E3FF}
+.hogcastle{width:150px;height:125px;flex:0 0 auto}
+.hogtx{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px}.hogtx p{margin:0}
+.hogtiles{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hchip{display:inline-block;background:var(--hc);color:#fff;border:3px solid var(--hc2);border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:800}
+.housepick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.hp-b{background:var(--hc);color:#fff;border:4px solid var(--hc2);border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;box-shadow:0 4px 0 var(--line)}
+.hp-b b{font-family:var(--display);font-size:22px}.hp-b small{opacity:.92}.hp-b .hp-e{font-size:40px;line-height:1}
+.hp-b:hover,.hp-b:focus-visible{transform:translateY(-2px);outline:3px solid var(--ink)}
+.wandlist{display:flex;flex-direction:column;gap:8px;margin:8px 0;text-align:left}
+.wandrow{display:flex;align-items:center;gap:10px;border:3px solid var(--line);border-radius:16px;padding:6px 10px;background:var(--paper)}
+.wandrow.on{background:#FFF3C4}.wandrow .wtx{flex:1;min-width:0;display:flex;flex-direction:column}.wandrow small{opacity:.8}
+.duelarena{background:linear-gradient(#3D2C6E,#6A5AAE 58%,#8C7A5A 58%,#6B5A40)!important}
+.duelarena .fart svg{width:100%;height:auto;max-height:100%}
+.dstars{font-size:18px;letter-spacing:1px}.dstars .dim{filter:grayscale(1);opacity:.3}
+.dcharge{position:relative;width:min(420px,90%);margin:8px auto 0;height:22px;border:3px solid var(--line);border-radius:999px;background:var(--paper);overflow:hidden;margin-top:8px}
+.dcharge i{position:absolute;inset:0 auto 0 0;width:0;background:#B197FC;transition:background .2s}.dcharge i.hot{background:#FF6B5E}
+.dcharge span{position:relative;display:block;text-align:center;font-size:14px;font-weight:700;line-height:16px}
+.zapbolt{position:absolute;top:42%;width:40px;height:14px;border-radius:999px;background:radial-gradient(#fff,#FFE066 45%,#FF9F43);box-shadow:0 0 18px #FFE066;pointer-events:none}
+.zapbolt.fromme{left:22%;animation:zapR .6s ease-in forwards}.zapbolt.fromfoe{right:22%;animation:zapL .6s ease-in forwards;background:radial-gradient(#fff,#9FE3FF 45%,#7048E8);box-shadow:0 0 18px #9FE3FF}
+@keyframes zapR{to{left:72%}}@keyframes zapL{to{right:72%}}
+@media (prefers-reduced-motion: reduce){.zapbolt{animation:none;display:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -732,7 +758,8 @@ const EYES = [{id:'dots',name:'Bright',price:0},{id:'sparkly',name:'Sparkly',pri
 const MOUTH = [{id:'smile',name:'Smile',price:0},{id:'grin',name:'Big Grin',price:0},{id:'tongue',name:'Silly',price:60},{id:'ooh',name:'Ooh!',price:60}];
 const OUTFIT = [
   {id:'tee',name:'T-shirt',price:0},{id:'stripes',name:'Stripes',price:0},{id:'hoodie',name:'Hoodie',price:120},{id:'dress',name:'Dress',price:120},
-  {id:'overalls',name:'Overalls',price:140},{id:'jersey',name:'Team Jersey',price:140},{id:'star',name:'Star Sweater',price:160},{id:'hero',name:'Super Cape',price:240}
+  {id:'overalls',name:'Overalls',price:140},{id:'jersey',name:'Team Jersey',price:140},{id:'star',name:'Star Sweater',price:160},{id:'hero',name:'Super Cape',price:240},
+  {id:'robe',name:'Wizard Robe',price:200}
 ];
 const OUTCOL = [
   {id:'red',name:'Red',c:'#FF5C6C',price:0},{id:'orange',name:'Orange',c:'#FF9F43',price:0},{id:'yellow',name:'Yellow',c:'#FFD43B',price:0},{id:'green',name:'Green',c:'#51CF66',price:0},{id:'blue',name:'Blue',c:'#4C8DFF',price:0},
@@ -749,8 +776,12 @@ const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
   {id:'shades',name:'Heart Shades',price:100},{id:'paint',name:'Face Paint',price:120},{id:'scarf',name:'Cozy Scarf',price:120},
   // earned only in lessons (learn: what to do), never bought with coins
-  {id:'goldstar',name:'Gold Star Pin',price:9999,chest:true,learn:{t:'three',n:5}},{id:'medal',name:'Speedy Medal',price:9999,chest:true,learn:{t:'pb',n:3}}
+  {id:'goldstar',name:'Gold Star Pin',price:9999,chest:true,learn:{t:'three',n:5}},{id:'medal',name:'Speedy Medal',price:9999,chest:true,learn:{t:'pb',n:3}},
+  // Hogwarts (Dec 14): house scarves and round glasses
+  {id:'roundglasses',name:'Round Glasses',price:80},{id:'scarfG',name:'Gryffindor Scarf',price:120},{id:'scarfH',name:'Hufflepuff Scarf',price:120},{id:'scarfR',name:'Ravenclaw Scarf',price:120},{id:'scarfS',name:'Slytherin Scarf',price:120}
 ];
+// a castle on a hill under the stars, drawn here (Dec 14)
+const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
   {id:'meadow',name:'Meadow',price:0,css:'radial-gradient(circle at 80% 20%,#FFE27A 0 9%,transparent 10%),linear-gradient(#CFF3FF,#F2FBFF 55%,#8ED89A 55%)'},
@@ -761,7 +792,8 @@ const BG = [
   {id:'space',name:'Outer Space',price:160,css:'radial-gradient(circle at 25% 30%,#FF9F43 0 8%,transparent 8.5%),radial-gradient(circle at 80% 20%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 60% 50%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 15% 70%,#fff 0 .8%,transparent 1.3%),linear-gradient(#0B1340,#2B1B5A)'},
   // earned only in lessons (learn: what to do), never bought with coins
   {id:'library',name:'Story Library',price:9999,learn:{t:'days',n:6},css:'repeating-linear-gradient(0deg,#6B4423 0 8px,transparent 8px 60px),repeating-linear-gradient(90deg,#D9534F 0 12px,#4C8DFF 12px 22px,#F2C14E 22px 34px,#51CF66 34px 42px,#9775FA 42px 56px,#FF9F43 56px 64px)'},
-  {id:'chalk',name:'Chalkboard',price:9999,learn:{t:'days',n:10},css:'radial-gradient(circle at 22% 22%,rgba(255,255,255,.55) 0 2%,transparent 2.6%),radial-gradient(circle at 74% 30%,rgba(255,255,255,.4) 0 1.5%,transparent 2%),linear-gradient(#2F5D50,#24493F 84%,#8B5A2B 84% 90%,#6B4423 90%)'}
+  {id:'chalk',name:'Chalkboard',price:9999,learn:{t:'days',n:10},css:'radial-gradient(circle at 22% 22%,rgba(255,255,255,.55) 0 2%,transparent 2.6%),radial-gradient(circle at 74% 30%,rgba(255,255,255,.4) 0 1.5%,transparent 2%),linear-gradient(#2F5D50,#24493F 84%,#8B5A2B 84% 90%,#6B4423 90%)'},
+  {id:'castle',name:'Castle Night',price:160,css:CASTLE_BG}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -867,17 +899,27 @@ const LESSONS = [
   {stage:8,title:'Ask and Answer',keys:'',set:'qa',label:'? .',goal:[12,17],acc:.95,tip:'A question, then the answer. Shift with the other hand for the question mark.'},
   {stage:8,title:'Wow Words',keys:'',set:'wow2',label:"! '",goal:[12,17],acc:.95,tip:'Shouts and short words like it\'s and I\'m, all mixed up.'},
   {stage:8,title:'Mini Stories',keys:'',story:2,label:'📗',goal:[12,18],acc:.95,tip:'Two-sentence stories. Eyes on the screen!'},
-  {stage:8,title:'Marks Race',keys:'',set:'marks2',label:"?!'",goal:[13,18],acc:.95,tip:'All the marks, a little faster. You are ready for All the Marks next!'}
+  {stage:8,title:'Marks Race',keys:'',set:'marks2',label:"?!'",goal:[13,18],acc:.95,tip:'All the marks, a little faster. You are ready for All the Marks next!'},
+  // Hogwarts (added Dec 14): spells, names and castle sentences. Appended so saved lesson numbers never move;
+  // LESSON_ORDER puts them on the path right after All the Marks, before the Stories.
+  {stage:9,title:'Sorting Day',keys:'',set:'hpnames',fill:1,label:'🎩',goal:[11,16],acc:.95,tip:'Names start with a big letter. Hold Shift with the other hand, then type the rest.'},
+  {stage:9,title:'First Spells',keys:'',set:'spells1',fill:1,label:'🪄',goal:[10,15],acc:.95,tip:'Spell words are long and funny. Say each one in your head as you type it.'},
+  {stage:9,title:'Big Spells',keys:'',set:'spells2',label:'✨',goal:[10,15],acc:.95,tip:'Two-word spells with a big letter and a ! at the end. Slow and steady casts best!'},
+  {stage:9,title:'Potions Class',keys:'',set:'potions',label:'🧪',goal:[11,16],acc:.95,tip:'Recipes need numbers. Reach up to the number row and come back home.'},
+  {stage:9,title:'Owl Post',keys:'',set:'owlpost',label:"? '",goal:[12,17],acc:.95,tip:"Letters by owl, full of questions and words like it's and don't."},
+  {stage:9,title:'Magical Creatures',keys:'',set:'beasts',fill:1,label:'🐉',goal:[12,17],acc:.95,tip:'Creature names, big and small. Keep a steady beat.'},
+  {stage:9,title:'Castle Stories',keys:'',story:'h',label:'🏰',goal:[12,18],acc:.95,tip:'A little story from the castle, one sentence at a time.'},
+  {stage:9,title:'Quidditch Cup',keys:'',set:'quidditch',label:'🧹',goal:[13,18],acc:.95,tip:'Fast like a broom! Cheers, scores and big letters, all mixed up.'}
 ];
 // the letter lessons end here: games stay letters-only and unlimited games and the Keyboard Champ badge come from finishing these
 const CORE_LAST = 22;
 // the order kids meet lessons in: Speed Builders (37-44) come between Exclamation Mark and All the Marks
-const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33,34,35,36];
+const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33, 45,46,47,48,49,50,51,52, 34,35,36];
 const LAST_LESSON = 36;  // Speed Check stays the finale
 const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
 const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
-const STAGE_ORDER = [0,1,2,3,4,5,6,8,7];
-const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'},{name:'Speed Builders',col:'#FFCFC4'}];
+const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7];
+const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'},{name:'Speed Builders',col:'#FFCFC4'},{name:'Hogwarts',col:'#E2D6FF'}];
 function knownKeysFor(idx){
   let s=''; for(let i=0;i<=idx&&i<LESSONS.length;i++) s+=LESSONS[i].keys; return s;
 }
@@ -912,6 +954,13 @@ const SETS = {
   apos:["I'm happy.","It's sunny.","I can't stop.","Don't run.","We're here.","It's my turn.","That's my dog.","I'll be back.","You're fast.","Let's play.","Max's hat is red.","I've got it."],
   wow:['Wow!','Yay! We won!','Look out!','I did it!','Go team!','That was fun!','Yum! Pizza!','Hooray!','Stop the bus!','You can do it!','We made it!','It snowed!'],
   marks:["Can't we play?","Wow! It's a frog!","Is it Max's hat?","Yes! I'm ready.","Who's there?","Don't go! It's fun!","Can you count to 10?","Let's go! It's time.","Isn't it big?","I'm 1 of 3 kids!"],
+  hpnames:['Harry','Hermione','Ron','Hagrid','Dumbledore','Neville','Luna','Ginny','Fred','George','Hedwig','Dobby','Gryffindor','Hufflepuff','Ravenclaw','Slytherin','Hogwarts','Snape','Draco','Cedric','Fawkes','Sirius','Lupin','Minerva','Percy','Dean','Cho'],
+  spells1:['Lumos','Nox','Accio','Reparo','Incendio','Aguamenti','Protego','Silencio','Episkey','Engorgio','Reducio','Tergeo','Finite','Stupefy','Expelliarmus','Alohomora','Diffindo','Orchideous'],
+  spells2:['Wingardium Leviosa!','Expecto Patronum!','Petrificus Totalus!','Riddikulus!','Alohomora! The door opens.','Accio broom! It zooms to me.','Lumos! Now I can see.','Reparo! My glasses are fixed.','Expelliarmus! The wand flies away.','Nox! Time for bed.','Orchideous! Flowers for you.','Aguamenti! Splash!'],
+  potions:['Add 3 frog eggs.','Stir it 7 times.','Wait 10 minutes.','Drop in 2 owl feathers.','Heat it for 5 minutes.','Add 4 drops of honey.','Stir 6 times to the left.','Add 1 pinch of moon dust.','Cauldron 9 is mine.','Our potion turned blue!','Use 8 drops, not 80!','Bottle it in 12 jars.'],
+  owlpost:["Did Hedwig bring a letter?","It's from Hagrid!","Can you come to tea on Friday?","Where's my wand? Oh, here!","Is it a birthday cake?","Ron's owl is very tiny.","Who sent me these sweets?","Don't let the owl eat it!","What's in the package?","I'll write back today."],
+  beasts:['owl','toad','cat','rat','dragon','unicorn','phoenix','griffin','hippogriff','niffler','centaur','troll','pixie','goblin','gnome','mermaid','spider','thestral','kneazle','bowtruckle','mandrake','snake','giant','elf'],
+  quidditch:['Fly fast, Seeker!','Gryffindor scores 10 points!','Catch the Golden Snitch!','The Bludger is coming! Duck!','Pass the Quaffle to Ginny.','Hufflepuff wins 150 to 90!','Is it raining? We still play.',"Who's the Keeper today?",'The crowd cheers so loud!',"Ravenclaw's team is so fast!",'Slytherin needs 20 more points.'],
   super:['the quick fox jumps over the lazy dog.','my friends and i like to play outside.','we went to the park and saw a big duck.','the little bunny hopped into the garden.','i can type fast with all my fingers.','a happy whale sang a song in the sea.','after lunch we read a book about space.','the dragon flew over the tall green hills.']
 };
 // stories: each is typed one sentence at a time
@@ -940,6 +989,17 @@ const STORIES6 = [
   ['Our class has a pet fish named Bubbles.','Bubbles is orange and very fast.','Every day we feed Bubbles at 9.','Once, Bubbles hid in a plant.','We looked and looked for him.',"He was there all along!"],
   ['Do you know what a dragon eats?','This dragon eats pancakes!','He likes them with jam on top.','One day, the jam ran out.',"The dragon was so sad he cried.",'So I made him some more jam!'],
   ['Ava had 3 seeds and a pot.','She gave them water every day.',"At first, nothing grew.","Then, one day, she saw a sprout!",'It grew into a giant sunflower.',"It's taller than Ava now!"]
+];
+// Hogwarts stories (Dec 14): our own short stories with Harry Potter names
+const HP_STORIES = [
+  ['Harry got a letter from an owl.','It said he could go to Hogwarts!','He jumped up and down for joy.'],
+  ['Hermione read 10 books in one week.','She knew every spell in them.','Then she helped Ron with his homework.'],
+  ['Hagrid has a very big dog.','His name is Fang, and he is shy.','He hides when a spider walks by!'],
+  ["Neville's toad ran away again.",'We looked under every bed.',"It was sitting in Neville's hat!"],
+  ['The stairs at Hogwarts can move.','Ron took the wrong stairs.','He ended up in the kitchen with the elves!'],
+  ['Luna saw a tiny creature in the grass.','It had wings and a long tail.','She drew a picture of it for us.'],
+  ['Dobby loves to wear socks.','He has a red one and a green one.','He says they are the best gift ever!'],
+  ['Ginny can fly very fast.','She zoomed past the Bludger.','Then she scored 3 goals in a row!']
 ];
 const CHEERS = ['Great job!','You rock!','Keep going!','Super!','Wow!','Nice one!','Awesome!','Yay!'];
 
@@ -977,7 +1037,9 @@ const BADGES = [
   {id:'catch10',e:'📖',name:'Critter Keeper',hint:'Have 10 critters in your Critter Book'},
   {id:'battle1',e:'🛡️',name:'Battle Buddy',hint:'Win a Critter Battle'},
   {id:'builder',e:'🧱',name:'Builder',hint:'Place 30 blocks in your world'},
-  {id:'evolve',e:'✨',name:'Growing Up',hint:'Your pet grows into a new form'}
+  {id:'evolve',e:'✨',name:'Growing Up',hint:'Your pet grows into a new form'},
+  {id:'hogwarts',e:'🏰',name:'Hogwarts Star',hint:'Finish all Hogwarts lessons'},
+  {id:'duel1',e:'🪄',name:'Duel Winner',hint:'Win a Wizard Duel'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -1038,6 +1100,7 @@ function outfitSVG(type, oc, uid){
     case 'star': return `<path d="${base}" fill="${oc}" ${st}/>${STAR(100,206,22,'#FFE066','#22305A')}<path d="M80,165 Q100,178 120,165" fill="none" ${st}/>`;
     case 'hero': { const cape = oc==='#FF5C6C'?'#FFD43B':'#FF5C6C';
       return `<path d="M64,170 L28,242 L172,242 L136,170 Z" fill="${cape}" ${st}/><path d="${base}" fill="${oc}" ${st}/><circle cx="100" cy="204" r="18" fill="#fff" ${st}/><path d="M104,190 L92,206 L101,206 L96,218 L109,201 L100,201 Z" fill="${cape}" stroke="#22305A" stroke-width="2"/>`; }
+    case 'robe': return `<path d="M40,244 L44,204 Q48,170 80,162 L120,162 Q152,170 156,204 L160,244 Z" fill="#2B2F45" ${st}/><path d="M80,163 L100,212 L120,163" fill="${oc}" ${st}/><path d="M86,164 L100,198 L114,164" fill="#fff" stroke="#22305A" stroke-width="2"/><path d="M96,170 L104,170 L106,208 L100,216 L94,208 Z" fill="${oc}" stroke="#22305A" stroke-width="2"/><path d="M95,182 L105,186 M95,194 L105,198" stroke="${d}" stroke-width="3"/><path d="M100,212 L100,244" stroke="#151826" stroke-width="3"/><path d="M128,200 L144,200 L144,214 Q136,222 128,214 Z" fill="${oc}" stroke="#22305A" stroke-width="2"/>`;
     default: return `<path d="${base}" fill="${oc}" ${st}/><path d="M82,164 Q100,178 118,164" fill="none" ${st}/>`;
   }
 }
@@ -1073,6 +1136,7 @@ function mouthSVG(m){
   if(m==='ooh') return `<ellipse cx="100" cy="138" rx="7" ry="9" fill="#B83B5E" stroke="${ink}" stroke-width="3"/>`;
   return `<path d="M86,132 Q100,146 114,132" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
 }
+const HOUSE_SCARF = {scarfG:['#A6262C','#F2C14E'], scarfH:['#F2C14E','#2B2B2B'], scarfR:['#2350A8','#C08A4E'], scarfS:['#1E7B4A','#C9D1D9']};
 function extraSVG(x, front){
   const st='stroke="#22305A" stroke-width="3"';
   if(!front){
@@ -1080,9 +1144,11 @@ function extraSVG(x, front){
     if(x==='paint') return STAR(134,128,8,'#4DABF7')+`<path d="M66,124 C60,118 54,126 66,134 C78,126 72,118 66,124 Z" fill="#FF5D8F"/>`;
     if(x==='goldstar') return `<path d="M120,214 L116,232 L126,226 L134,232 L130,214 Z" fill="#FF5D8F" ${st}/>`+STAR(125,204,13,'#FFD43B','#22305A');
     if(x==='medal') return `<path d="M84,158 L100,194 L116,158" fill="none" stroke="#22305A" stroke-width="10" stroke-linejoin="round"/><path d="M84,158 L100,194 L116,158" fill="none" stroke="#4C8DFF" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="204" r="14" fill="#FFC83D" ${st}/><path d="M103,195 L94,206 L100,206 L96,215 L107,202 L101,202 Z" fill="#fff" stroke="#22305A" stroke-width="1.5" stroke-linejoin="round"/>`;
+    if(HOUSE_SCARF[x]){ const [m,k] = HOUSE_SCARF[x]; return `<rect x="70" y="156" width="60" height="18" rx="9" fill="${m}" ${st}/><path d="M112,168 L118,204 L104,204 L102,170 Z" fill="${m}" ${st}/><path d="M104,180 L115,180 M104,190 L117,190" stroke="${k}" stroke-width="4"/><path d="M84,157 L84,173 M100,157 L100,173 M116,157 L116,173" stroke="${k}" stroke-width="4"/><path d="M104,204 L104,210 M109,204 L109,210 M114,204 L114,210" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/>`; }
     if(x==='scarf') return `<rect x="70" y="156" width="60" height="18" rx="9" fill="#FF5D8F" ${st}/><path d="M112,168 L118,200 L104,200 L102,170 Z" fill="#FF5D8F" ${st}/><path d="M76,165 L124,165" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`;
     return '';
   }
+  if(x==='roundglasses') return `<circle cx="80" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><circle cx="120" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><path d="M93,111 Q100,105 107,111 M67,110 L54,106 M133,110 L146,106" fill="none" stroke="#22305A" stroke-width="3"/>`;
   if(x==='glasses') return `<circle cx="80" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><circle cx="120" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><path d="M95,112 Q100,106 105,112" fill="none" ${st}/>`;
   if(x==='shades') { const h=(cx)=>`<path d="M${cx},${122} C${cx-24},${106} ${cx-14},${92} ${cx},${104} C${cx+14},${92} ${cx+24},${106} ${cx},${122} Z" fill="#FF5D8F" opacity=".9" ${st}/>`; return h(80)+h(120)+`<path d="M92,108 L108,108" ${st}/>`; }
   if(x==='clips') return STAR(64,84,9,'#FFD43B','#22305A')+STAR(80,76,7,'#FF8FB1','#22305A');
@@ -1252,7 +1318,8 @@ const HABITATS = [
   {name:'Cloud Peaks', col:'#E3DBFF', bg:'radial-gradient(circle at 25% 30%,#fff 0 9%,transparent 9.5%),radial-gradient(circle at 70% 22%,#fff 0 7%,transparent 7.5%),linear-gradient(#B7A6FF,#E9E3FF 60%,#FFFFFF 60%,#DCD3FF)'},
   {name:'Sunset Dunes', col:'#FFE0B0', bg:'radial-gradient(circle at 78% 24%,#FFD43B 0 8%,transparent 8.5%),radial-gradient(ellipse at 22% 58%,#F7CF8C 0 22%,transparent 22.5%),linear-gradient(#FF9F7A,#FFD7A8 52%,#F4C27A 52%,#E8A85A)'},
   {name:'Glimmer Caves', col:'#DCD4FA', bg:'radial-gradient(circle at 16% 28%,#9FE3FF 0 2.5%,transparent 3%),radial-gradient(circle at 84% 22%,#FF9FCB 0 2.5%,transparent 3%),radial-gradient(circle at 60% 12%,#E6DCFF 0 2%,transparent 2.5%),radial-gradient(circle at 36% 18%,#FFF3B0 0 1.5%,transparent 2%),linear-gradient(#5A4C8C,#7B6BB5 56%,#9A8AD6 56%,#6E5FA8)'},
-  {name:'Toadstool Hollow', col:'#FFD9D2', bg:'radial-gradient(ellipse at 18% 62%,#FF6B5E 0 7%,transparent 7.5%),radial-gradient(ellipse at 84% 58%,#FFB347 0 6%,transparent 6.5%),radial-gradient(circle at 70% 18%,#FFF6C9 0 4%,transparent 4.5%),linear-gradient(#BFE3C6,#E8F6E2 54%,#7DBE72 54%,#5A9E55)'}
+  {name:'Toadstool Hollow', col:'#FFD9D2', bg:'radial-gradient(ellipse at 18% 62%,#FF6B5E 0 7%,transparent 7.5%),radial-gradient(ellipse at 84% 58%,#FFB347 0 6%,transparent 6.5%),radial-gradient(circle at 70% 18%,#FFF6C9 0 4%,transparent 4.5%),linear-gradient(#BFE3C6,#E8F6E2 54%,#7DBE72 54%,#5A9E55)'},
+  {name:'Castle Grounds', col:'#E2D6FF', bg:'radial-gradient(circle at 80% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 46% 22%,#fff 0 .8%,transparent 1.3%),radial-gradient(ellipse at 50% 58%,#4B3F6E 0 16%,transparent 16.5%),linear-gradient(#2B2F6E,#6A5AAE 56%,#5E9E6A 56%,#3F7E4F)'}
 ];
 // lesson: the lesson that must be finished to meet it (-1 = from the start). rare: 1 common .. 4 legend
 const CRITTERS = [
@@ -1308,7 +1375,16 @@ const CRITTERS = [
   {id:'ottertot',name:'Ottertot',hab:2,lesson:38,rare:2,fact:'Holds paws with its friends while it naps on the water.',a:{shape:'long',c:'#A8774E',b:'#F2DCC4',ears:'round',tail:'fish',feet:1,mouth:'w'}},
   {id:'humplet',name:'Humplet',hab:4,lesson:39,rare:2,fact:'Carries snacks in its hump for long walks.',a:{shape:'tall',c:'#E8B86B',b:'#FFEED0',ears:'round',tail:'ribbon',pc:'#FF8FB1',feet:1,eyes:'sleepy'}},
   {id:'kitepup',name:'Kitepup',hab:3,lesson:41,rare:3,fact:'A puppy with a kite tail that flies on windy days.',a:{shape:'round',c:'#FFFFFF',b:'#EEF3FF',ears:'long',tail:'ribbon',pc:'#6C9BFF',wings:'feather',feet:1,eyes:'sparkle'}},
-  {id:'quartzling',name:'Quartzling',hab:5,lesson:42,rare:3,fact:'Its heart crystals glow when someone is kind.',a:{shape:'pear',c:'#FFB3D6',b:'#FFE9F3',ears:'crest',pat:'hearts',pc:'#FFFFFF',feet:1,gem:'#FFFFFF'}}
+  {id:'quartzling',name:'Quartzling',hab:5,lesson:42,rare:3,fact:'Its heart crystals glow when someone is kind.',a:{shape:'pear',c:'#FFB3D6',b:'#FFE9F3',ears:'crest',pat:'hearts',pc:'#FFFFFF',feet:1,gem:'#FFFFFF'}},
+  // Castle Grounds (Dec 14): one creature for each Hogwarts lesson. Our own drawings.
+  {id:'pygmypuff',name:'Pygmy Puff',hab:7,lesson:45,rare:1,fact:'A tiny pink puffball that hums when it is happy.',a:{shape:'round',c:'#FF8FC3',b:'#FFD6EA',fuzz:1,feet:1,eyes:'sparkle'}},
+  {id:'bowtruckle',name:'Bowtruckle',hab:7,lesson:46,rare:2,fact:'A little stick creature that guards the tree it lives in.',a:{shape:'tall',c:'#7DBE72',b:'#CDEBC4',ears:'leaf',feet:1,eyes:'open'}},
+  {id:'niffler',name:'Niffler',hab:7,lesson:47,rare:2,fact:'Loves anything shiny. Keep an eye on your coins!',a:{shape:'round',c:'#3E3B52',b:'#6C6889',ears:'round',feet:1,gem:'#FFD43B',claws:1}},
+  {id:'mandrake',name:'Mandrake',hab:7,lesson:48,rare:2,fact:'A plant with a very loud voice. Earmuffs on!',a:{shape:'pear',c:'#C9A27A',b:'#EED9C0',ears:'leaf',feet:1,mouth:'o'}},
+  {id:'kneazle',name:'Kneazle',hab:7,lesson:49,rare:2,fact:'A clever cat that can always find its way home.',a:{shape:'pear',c:'#E8B86B',b:'#FFEED0',ears:'pointy',tail:'fluff',pat:'spots',pc:'#B07D4F',feet:1}},
+  {id:'fwooper',name:'Fwooper',hab:7,lesson:50,rare:3,fact:'A bright bird whose silly song makes everyone giggle.',a:{shape:'round',c:'#FF9F43',b:'#FFE3C2',wings:'feather',ears:'crest',pat:'stripes',pc:'#FF5D8F',mouth:'beak'}},
+  {id:'pixie',name:'Cornish Pixie',hab:7,lesson:51,rare:3,fact:'A tiny blue prankster that loves to make a mess.',a:{shape:'tall',c:'#4C8DFF',b:'#C9DDFF',ears:'pointy',wings:'bug',feet:1,mouth:'fang'}},
+  {id:'hippogriff',name:'Hippogriff',hab:7,lesson:52,rare:4,fact:'Bow to it politely, and it may take you for a ride.',a:{shape:'tall',c:'#C9D1E0',b:'#FFFFFF',wings:'feather',ears:'crest',claws:1,mouth:'beak',feet:1,eyes:'sparkle'}}
 ];
 const RARE_NAME = ['','Common','Uncommon','Rare','Legend'];
 const RARE_COL = ['','#8C98B8','#3FBF73','#8C6BF2','#FF9F43'];
@@ -1367,7 +1443,15 @@ const CRITTER_EVO = {
   ottertot:[['Otterpaddle',{pat:'spots',pc:'#8A5E3A'}],['Rivermarsh',{c:'#8A5E3A',pat:'stars',pc:'#BFE8FF',crown:1,eyes:'sparkle'}]],
   humplet:[['Humptrek',{gem:'#3FA9F5'}],['Dunecaravan',{pat:'stripes',pc:'#D9A35A',crown:1,eyes:'open'}]],
   kitepup:[['Kitebound',{pat:'stars',pc:'#BFD3FF'}],['Skywoof',{shape:'tall',c:'#EAF0FF',pat:'stars',pc:'#6C9BFF',gem:'#FFD43B'}]],
-  quartzling:[['Quartzglow',{eyes:'sparkle'}],['Rosequartz',{shape:'tall',c:'#FF8FC3',crown:1,wings:'feather',eyes:'sparkle'}]]
+  quartzling:[['Quartzglow',{eyes:'sparkle'}],['Rosequartz',{shape:'tall',c:'#FF8FC3',crown:1,wings:'feather',eyes:'sparkle'}]],
+  pygmypuff:[['Puffball',{pat:'hearts',pc:'#FFFFFF'}],['Puffcloud',{c:'#C9A6FF',pat:'stars',pc:'#FFFFFF',crown:1}]],
+  bowtruckle:[['Twigguard',{pat:'spots',pc:'#3E9B50'}],['Treekeeper',{c:'#5FA845',ears:'horns',gem:'#FFD43B',eyes:'sparkle'}]],
+  niffler:[['Goldsniff',{pat:'spots',pc:'#FFD43B'}],['Treasurenose',{gem:'#FFD43B',crown:1,eyes:'sparkle'}]],
+  mandrake:[['Leafshout',{gem:'#7DBE72'}],['Mandraking',{shape:'tall',crown:1,pat:'spots',pc:'#7DBE72'}]],
+  kneazle:[['Sly Kneazle',{eyes:'sparkle'}],['Kneazle Queen',{c:'#D9A35A',crown:1,pat:'stripes',pc:'#8C5E33'}]],
+  fwooper:[['Fwoopsong',{pat:'stars',pc:'#FFF3B0'}],['Rainbow Fwooper',{c:'#9775FA',pat:'stripes',pc:'#FFD43B',gem:'#51CF66',eyes:'sparkle'}]],
+  pixie:[['Prankpixie',{pat:'stars',pc:'#FFFFFF'}],['Pixie Boss',{c:'#3D5AFE',crown:1,eyes:'sparkle'}]],
+  hippogriff:[['Skygriff',{pat:'stars',pc:'#FFFFFF'}],['Stormgriff',{c:'#8E99B3',gem:'#FFD43B',crown:1,pat:'stars',pc:'#FFE27A'}]]
 };
 CRITTERS.forEach(c=>{ c.evo = CRITTER_EVO[c.id] || []; });
 function critterStageFor(c, n){ let s = 0; for(let i=1; i<=c.evo.length; i++) if((n||0) >= CRITTER_EVO_AT[i]) s = i; return s; }
@@ -2046,6 +2130,12 @@ function fixPlayer(p){
   if(typeof p.play.lms!=='number' || !(p.play.lms>=0)) p.play.lms = 0;
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
   if(typeof p.evoSeen!=='number') p.evoSeen = 0;
+  // Hogwarts (Dec 14): house, wands bought in the hub, Wizard Duel results
+  if(!obj(p.hw)) p.hw = {house:'',wands:[],wand:'',plays:0,wins:0};
+  if(!HOUSES.some(h=>h.id===p.hw.house)) p.hw.house = '';
+  p.hw.wands = Array.isArray(p.hw.wands) ? [...new Set(p.hw.wands.filter(w=>WANDS.some(x=>x.id===w)))] : [];
+  if(!p.hw.wands.includes(p.hw.wand)) p.hw.wand = '';
+  for(const k of ['plays','wins']) if(typeof p.hw[k]!=='number' || !(p.hw[k]>=0)) p.hw[k] = 0;
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   if(!Array.isArray(p.pets)) p.pets = [];
   p.pets = p.pets.filter(obj);
@@ -2065,7 +2155,8 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0}};
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    hw:{house:'',wands:[],wand:'',plays:0,wins:0}};
 }
 
 /* ---------- sound + voice ---------- */
@@ -2242,7 +2333,7 @@ function gameKeysHTML(){ const L = [...new Set(gameLetters())]; let t = L.length
   return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
-const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle'};
+const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', duel:'Wizard Duel'};
 const GAME_ORDER = ['bubble','catch','dash','battle','dig'];
 function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===nextLessonOf(p.lesson) && !lessonDone(p.lesson+1)); }
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
@@ -2389,7 +2480,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -2876,7 +2967,7 @@ const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
 function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,n).map(e=>e[0]); }
 /* ---- Game Coach: what each kid finds hard in games feeds a warm-up line in their lessons ---- */
-const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build'];
+const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build','duel'];
 // per key: [right first try, missed, ms total, timed presses]; capitals count as '⇧'. Older results fade.
 function recGame(ch, ok, ms){
   if(!P || !P.gameKeys || !COACH_SCREENS.includes(currentScreen) || ch==null || ch===' ') return;
@@ -2965,7 +3056,7 @@ function lessonLines(idx){
   const punct = [...known].filter(c=>c===','||c==='.');
   const words = WORDS.filter(w=>[...w].every(c=>letters.includes(c)));
   const lines = [];
-  if(L.story) return [...rnd(L.story===2 ? STORIES2 : L.story===3 ? STORIES3 : STORIES6)];
+  if(L.story) return [...rnd(L.story==='h' ? HP_STORIES : L.story===2 ? STORIES2 : L.story===3 ? STORIES3 : STORIES6)];
   if(L.timed) return shuffle(STORIES6).flat();
   if(L.gen==='capsL' || L.gen==='capsR'){
     // capitals: letters typed by one hand, with Shift held by the other hand's pinky
@@ -3137,13 +3228,14 @@ SCREENS.home = () => {
       <button class="tile dig${lk}" data-act="dig"><h3>Treasure Dig</h3><p>Type words, dig up stickers</p>${gameKeysHTML()}${shovelArt()}${lkTag}</button>
       <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${gameKeysHTML()}${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
       <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${gameKeysHTML()}${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
+      <button class="tile hogt" data-act="hogwarts"><h3>Hogwarts</h3><p>${P.hw.house ? esc(houseOf(P.hw.house).name)+' house' : 'Get sorted into a house!'}</p><p>Spells, wands and Wizard Duel</p><span class="art">${castleArt()}</span></button>
       <button class="tile buildt" data-act="build"><h3>Block Builder</h3><p>${blockCount()} blocks to build with</p><span class="art blockart">${blockIcon('g',44)}${blockIcon('w',44)}${blockIcon('l',44)}</span></button>
       <button class="tile bookt" data-act="book"><h3>Critter Book</h3><p>${caughtCount()} of ${CRITTERS.length} friends</p>${tileCritterArt(critterById(Object.keys(P.critters).find(id=>critterById(id))||'sproutle'))}</button>
       <button class="tile stickers" data-act="stickers"><h3>Stickers</h3><p>${Object.keys(P.stickers).length} of ${STICKERS.length} found</p><span class="art" style="font-size:62px;display:grid;place-items:center">🦖</span></button>
       <button class="tile badges" data-act="badges"><h3>Badges</h3><p>${BADGES.filter(b=>P.badges[b.id]).length} of ${BADGES.length}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🏅</span></button>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
-  SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
+  SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
   SCR.chest = () => openChest();
@@ -3979,7 +4071,7 @@ function checkEvolution(){
 }
 
 /* ---------- play rounds: games are earned by doing lessons ---------- */
-const GATED_GAMES = ['bubble','dash','dig','catch','battle'];
+const GATED_GAMES = ['bubble','dash','dig','catch','battle','duel'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 // after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
 const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
@@ -4530,6 +4622,203 @@ SCREENS.build = () => {
     setTimeout(()=>{ openModal(`<h2>Welcome, builder!</h2><p style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${Object.keys(pack).map(k=>blockIcon(k,40)).join('')}</p><p>Here are <b>30 blocks</b> to start your world. Finish lessons and games to earn more, and new kinds of blocks show up as you learn more keys!</p><div class="acts"><button class="btn big grass" data-m="ok" data-default>Let's build!</button></div>`, {ok:closeModal}); say('Welcome, builder! Here are 30 blocks to start your world.'); }, 300);
   }
 };
+/* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
+const HOUSES = [
+  {id:'G', name:'Gryffindor', e:'🦁', col:'#A6262C', c2:'#F2C14E', what:'brave and bold', oc:'red', scarf:'scarfG'},
+  {id:'H', name:'Hufflepuff', e:'🦡', col:'#E0A82E', c2:'#2B2B2B', what:'kind and loyal', oc:'yellow', scarf:'scarfH'},
+  {id:'R', name:'Ravenclaw', e:'🦅', col:'#2350A8', c2:'#C08A4E', what:'clever and curious', oc:'blue', scarf:'scarfR'},
+  {id:'S', name:'Slytherin', e:'🐍', col:'#1E7B4A', c2:'#C9D1D9', what:'smart and determined', oc:'green', scarf:'scarfS'}
+];
+const houseOf = id => HOUSES.find(h=>h.id===id) || HOUSES[0];
+// wands make the other wizard a little slower in Wizard Duel. Ids are kept in saves: never rename one.
+const WANDS = [
+  {id:'holly', name:'Holly Wand', price:150, power:1, c:['#C98B4E','#8C5E33','#FFE066'], what:'Your duels get a tiny bit easier.'},
+  {id:'willow', name:'Willow Wand', price:300, power:2, c:['#E2C9A0','#A9835A','#9FE3FF'], what:'Your duels get easier.'},
+  {id:'phoenix', name:'Phoenix Wand', price:500, power:3, c:['#6B3F22','#3E2414','#FF7A3D'], what:'The strongest wand. Duels get much easier.'}
+];
+const wandById = id => WANDS.find(w=>w.id===id);
+const wandPower = () => { const w = P && P.hw && wandById(P.hw.wand); return w ? w.power : 0; };
+function wandSVG(w, size=48){
+  const [stick, dk, spark] = w ? w.c : ['#D9B48A','#A9835A','#FFFFFF'];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(35 24 24)"><path d="M21.5,12 L26.5,12 L25.5,46 L22.5,46 Z" fill="${stick}" stroke="#22305A" stroke-width="2.2" stroke-linejoin="round"/><rect x="21" y="32" width="6" height="12" rx="2" fill="${dk}" stroke="#22305A" stroke-width="2"/><circle cx="24" cy="9" r="4" fill="${spark}" stroke="#22305A" stroke-width="2"/></g><path d="M8,8 l1.2,2.4 l2.4,1.2 l-2.4,1.2 l-1.2,2.4 l-1.2,-2.4 l-2.4,-1.2 l2.4,-1.2 z M40,6 l.9,1.8 l1.8,.9 l-1.8,.9 l-.9,1.8 l-.9,-1.8 l-1.8,-.9 l1.8,-.9 z" fill="${spark}" stroke="#22305A" stroke-width=".8"/></svg>`;
+}
+function castleArt(){
+  return `<svg viewBox="0 0 120 100" width="100%" height="100%" aria-hidden="true"><circle cx="96" cy="18" r="9" fill="#FFF3B0"/><path d="M0,92 Q40,70 80,84 T120,80 L120,100 L0,100 Z" fill="#5E9E6A"/>
+    <g fill="#6A5AAE" stroke="#22305A" stroke-width="2.5" stroke-linejoin="round"><rect x="38" y="46" width="44" height="40"/><rect x="28" y="34" width="14" height="52"/><rect x="78" y="28" width="14" height="58"/><rect x="53" y="26" width="14" height="22"/>
+    <path d="M26,35 L35,14 L44,35 Z M76,29 L85,6 L94,29 Z M51,27 L60,4 L69,27 Z" fill="#3B3555"/></g>
+    <g fill="#FFD95A"><rect x="45" y="56" width="6" height="9" rx="3"/><rect x="57" y="56" width="6" height="9" rx="3"/><rect x="69" y="56" width="6" height="9" rx="3"/><rect x="32" y="46" width="5" height="8" rx="2.5"/><rect x="83" y="40" width="5" height="8" rx="2.5"/></g>
+    <path d="M54,86 L54,74 Q60,66 66,74 L66,86 Z" fill="#3B3555" stroke="#22305A" stroke-width="2"/></svg>`;
+}
+const houseChip = h => `<span class="hchip" style="--hc:${h.col};--hc2:${h.c2}">${h.e} ${esc(h.name)}</span>`;
+
+/* ---- the Hogwarts hub ---- */
+SCREENS.hogwarts = () => {
+  currentScreen='hogwarts';
+  const h = P.hw.house ? houseOf(P.hw.house) : null;
+  const w = wandById(P.hw.wand);
+  const lk = gameAllowed() ? '' : ' locked', lkTag = lk ? '<span class="lktag">😴 Lesson first</span>' : '';
+  const hogIdx = LESSON_ORDER.filter(i=>LESSONS[i].stage===9);
+  const hogDone = hogIdx.filter(lessonDone).length;
+  const castleN = CRITTERS.filter(c=>c.hab===7 && P.critters[c.id]).length, castleAll = CRITTERS.filter(c=>c.hab===7).length;
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="card hogtop">
+      <div class="hogcastle">${castleArt()}</div>
+      <div class="hogtx"><h2>Hogwarts</h2>
+        ${h ? `<p>${houseChip(h)} <span class="note">You are ${esc(h.what)}!</span></p>` : `<p>The Sorting Hat is waiting for you.</p>`}
+        <div class="row"><button class="btn ${h?'':'big grass'}" data-act="sort">${h ? 'Change house' : '🎩 Pick my house'}</button></div></div></div>
+    <div class="tiles hogtiles">
+      <button class="tile duelt${lk}" data-act="duel"><h3>Wizard Duel</h3><p>Type the spell before the other wizard!</p><p>${P.hw.wins} win${P.hw.wins===1?'':'s'}</p><span class="art">${wandSVG(w, 96)}</span>${lkTag}</button>
+      <button class="tile wandt" data-act="wands"><h3>Wand Shop</h3><p>${w ? 'Using: <b>'+esc(w.name)+'</b>' : 'Buy a wand with coins'}</p><p>${P.coins} coins</p><span class="art">${wandSVG(WANDS[2], 96)}</span></button>
+      <button class="tile hogles" data-act="hlessons"><h3>Hogwarts Lessons</h3><p>${hogDone} of ${hogIdx.length} done</p><p>${hogIdx.some(lessonUnlocked) ? 'Spells, potions and more' : 'Opens after <b>All the Marks</b>'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🪄</span></button>
+      <button class="tile castlet" data-act="creatures"><h3>Castle Creatures</h3><p>${castleN} of ${castleAll} met</p><p>Meet one in each Hogwarts lesson</p>${tileCritterArt(critterById(CRITTERS.find(c=>c.hab===7 && P.critters[c.id])?.id || 'pygmypuff'))}</button>
+    </div>
+    <p class="note" style="text-align:center">Wizard robes, house scarves and round glasses are in <b>Dress Up</b>.</p></div>`;
+  SCR.sort = () => sortingHat();
+  SCR.duel = () => go('duel');
+  SCR.wands = () => wandShop();
+  SCR.hlessons = () => { go('map'); setTimeout(()=>{ const el = [...document.querySelectorAll('.island h2')].find(x=>x.textContent==='Hogwarts'); el && el.scrollIntoView({block:'start', behavior:'smooth'}); }, 80); };
+  SCR.creatures = () => go('book', 7);
+  if(!h) setTimeout(()=>{ if(currentScreen==='hogwarts' && !P.hw.house) sortingHat(); }, 500);
+};
+
+function sortingHat(){
+  const H = {no: closeModal, hat: ()=>pickHouse(rnd(HOUSES).id, true)};
+  HOUSES.forEach(h=>{ H['h_'+h.id] = ()=>pickHouse(h.id, false); });
+  openModal(`<div style="width:110px;margin:0 auto"><svg viewBox="40 -6 120 100" width="110" height="92" aria-hidden="true">${hatSVG('wizard')}</svg></div>
+    <h2>Which house is yours?</h2><p>Pick one, or let the hat choose for you.</p>
+    <div class="housepick">${HOUSES.map(h=>`<button class="hp-b" data-m="h_${h.id}" style="--hc:${h.col};--hc2:${h.c2}"><span class="hp-e">${h.e}</span><b>${esc(h.name)}</b><small>${esc(h.what)}</small></button>`).join('')}</div>
+    <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grape" data-m="hat" data-default>🎩 Let the hat choose</button></div>`, H);
+  say('Which house is yours? Pick one, or let the hat choose!');
+}
+function pickHouse(id, byHat){
+  const h = houseOf(id);
+  P.hw.house = h.id; save();
+  closeModal(); sfx('win'); confetti();
+  say(byHat ? `The hat says... ${h.name}!` : `Welcome to ${h.name}!`);
+  openModal(`<div style="font-size:72px;line-height:1">${h.e}</div><h2>${byHat ? 'The hat says...' : 'Welcome!'}</h2><p style="font-size:26px">${houseChip(h)}</p><p>${esc(h.name)} wizards are ${esc(h.what)}.</p>
+    <p class="note">Your house scarf and a wizard robe are in Dress Up.</p><div class="acts"><button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>go('hogwarts')});
+}
+
+function wandShop(){
+  const H = {no:()=>go('hogwarts')};
+  const row = w => { const own = P.hw.wands.includes(w.id), on = P.hw.wand===w.id;
+    H['w_'+w.id] = () => on ? null : own ? (P.hw.wand = w.id, save(), sfx('pet'), wandShop()) : buyWand(w);
+    return `<div class="wandrow${on?' on':''}">${wandSVG(w, 56)}<div class="wtx"><b>${esc(w.name)}</b><small>${esc(w.what)}</small></div>
+      <button class="btn ${on?'':own?'':'grass'}" data-m="w_${w.id}" ${on?'disabled':''}>${on ? 'Using' : own ? 'Use' : `<span style="width:22px;display:inline-block;vertical-align:middle">${ICON.coin}</span> ${w.price}`}</button></div>`; };
+  openModal(`<h2>Wand Shop</h2><p>You have <b>${P.coins}</b> coins. A better wand makes the other wizard slower in Wizard Duel.</p>
+    <div class="wandlist">${WANDS.map(row).join('')}</div><div class="acts"><button class="btn big" data-m="no" data-default>Done</button></div>`, H);
+}
+function buyWand(w){
+  if(P.coins < w.price){
+    sfx('miss'); say(`You need ${w.price-P.coins} more coins`);
+    openModal(`<h2>Almost!</h2><p>The ${esc(w.name)} costs ${w.price} coins. You need <b>${w.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn big" data-m="ok" data-default>Okay</button></div>`, {ok:wandShop});
+    return;
+  }
+  openModal(`<div>${wandSVG(w, 90)}</div><h2>Buy the ${esc(w.name)}?</h2><p style="display:flex;align-items:center;gap:6px;justify-content:center;font-family:var(--display);font-weight:800;font-size:30px"><span style="width:36px">${ICON.coin}</span>${w.price}</p><p>You have ${P.coins} coins.</p>
+    <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Buy it!</button></div>`, {
+    no: wandShop,
+    yes: ()=>{ P.coins -= w.price; P.hw.wands.push(w.id); P.hw.wand = w.id; save(); sfx('badge'); confetti(); say(`You got the ${w.name}!`); wandShop(); }
+  });
+}
+
+/* ---- Wizard Duel: type the spell before the other wizard finishes theirs ---- */
+const DUEL_SPELLS = ['Expelliarmus','Stupefy','Protego','Rictusempra','Flipendo','Incendio','Aguamenti','Petrificus Totalus','Wingardium Leviosa','Lumos','Accio','Confundo','Impedimenta','Tarantallegra','Riddikulus','Silencio','Glacius','Ventus','Diffindo','Obscuro'];
+const DUEL_FOES = {G:['Seamus','Dean','Lavender','Parvati'], H:['Cedric','Hannah','Ernie','Justin'], R:['Cho','Padma','Terry'], S:['Draco','Pansy','Blaise','Theo']};
+SCREENS.duel = () => {
+  currentScreen='duel';
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena duelarena"></div></div></div>`;
+  playDuel();
+};
+function duelFoe(){
+  const mine = P.hw.house, houses = HOUSES.filter(h=>h.id!==mine);
+  const h = rnd(houses.length ? houses : HOUSES);
+  const av = {hair:rnd(HAIR).id, hairColor:rnd(HAIRCOL.filter(c=>c.c!=='rainbow')).id, skin:rnd(SKIN).id, eyes:'dots', mouth:rnd(['smile','grin']),
+    outfit:'robe', outfitColor:h.oc, hat:'none', extra:h.scarf, bg:'sky'};
+  return {name:rnd(DUEL_FOES[h.id]), house:h, av};
+}
+function playDuel(){
+  const S = gameSkills();
+  const pool = DUEL_SPELLS.map(x=>S.caps ? x : x.toLowerCase());
+  const short = shuffle(pool.filter(x=>x.length<=9)), long = shuffle(pool.filter(x=>x.length>9));
+  const spells = [...short.slice(0,3), ...shuffle([...short.slice(3), ...long])];
+  const foe = duelFoe(), power = wandPower();
+  const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
+  // the other wizard casts a little slower than the kid's usual speed, and a better wand slows them more
+  const foeCps = Math.max(4, rec*.8) * 5 / 60 / (1 + .12*power);
+  const NEED = 3, MAX_ROUNDS = 9;
+  let round = 0, myHits = 0, foeHits = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), raf = 0, over = false;
+  const area = $('.duelarena');
+  const hearts = n => '⭐'.repeat(n) + '<span class="dim">' + '⭐'.repeat(NEED-n) + '</span>';
+  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(P.name)}</b><div class="dstars" id="sMe">${hearts(0)}</div></div><div class="fart">${avatarSVG(P.avatar)}</div></div>
+    <div class="bmsg" id="bmsg">${esc(foe.name)} from ${esc(foe.house.name)} wants to duel!</div>
+    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="dstars" id="sFoe">${hearts(0)}</div></div><div class="fart">${avatarSVG(foe.av)}</div></div>`;
+  const typing = $('.typing');
+  typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Spell 1</div><div class="line" id="line"></div><div class="dcharge"><i id="charge"></i><span>${esc(foe.name)} is casting...</span></div></div>${keyboardHTML(gameKeysStr(), false)}`);
+  requestAnimationFrame(()=>layoutDots());
+  const msg = t => { $('#bmsg').innerHTML = t; };
+  const stars = () => { $('#sMe').innerHTML = hearts(myHits); $('#sFoe').innerHTML = hearts(foeHits); };
+  const anim = (sel, cls) => { const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const zap = (from) => { const d = document.createElement('div'); d.className = 'zapbolt '+from; area.appendChild(d); setTimeout(()=>d.remove(), 700); };
+  const T0 = sleeper();
+  cleanups.push(()=>{ over = true; cancelAnimationFrame(raf); });
+  say(`${foe.name} wants to duel! Type the spell before ${foe.name} does.`);
+  const nextRound = () => {
+    if(over) return;
+    const spell = spells[round % spells.length];
+    $('#wlbl').textContent = `Spell ${round+1}`;
+    const foeMs = 1400 + spell.length / foeCps * 1000;
+    const t0 = performance.now(); let done = false;
+    const bar = $('#charge');
+    const tick = () => {
+      if(over || done) return;
+      const f = Math.min(1, (performance.now()-t0)/foeMs);
+      bar.style.width = (f*100)+'%'; bar.classList.toggle('hot', f>.75);
+      if(f>=1){ done = true; keyHandler = null; kbHighlight(null); resolve(false, typer); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    typer = makeTyper($('#line'), spell, {
+      onDone: T => { if(done) return; done = true; cancelAnimationFrame(raf); keyHandler = null; resolve(true, T); }
+    });
+    keyHandler = (k,r)=>typer.key(k,r);
+    raf = requestAnimationFrame(tick);
+  };
+  const resolve = async (mine, T) => {
+    keys += T.keys; firstOK += T.firstOK; chars += T.pos; round++;
+    try{
+      if(mine){
+        myHits++; anim('#fMe','lunge'); zap('fromme'); sfx('hit'); await T0.wait(300); anim('#fFoe','hurt'); stars();
+        msg(T.errAt.size===0 ? `<b>${esc(T.text)}!</b> Perfect spell!` : `<b>${esc(T.text)}!</b> Your spell got there first!`);
+      } else {
+        foeHits++; anim('#fFoe','lunge-r'); zap('fromfoe'); sfx('miss'); await T0.wait(300); anim('#fMe','hurt'); stars();
+        msg(`${esc(foe.name)} cast first! Next spell!`);
+      }
+      await T0.wait(1100);
+      if(myHits>=NEED) return end('win');
+      if(foeHits>=NEED) return end('lose');
+      if(round>=MAX_ROUNDS) return end(myHits>foeHits ? 'win' : 'lose');
+      $('#charge').style.width = '0%';
+      nextRound();
+    }catch(e){}
+  };
+  const end = result => {
+    over = true; keyHandler = null; kbHighlight(null);
+    const acc = chars ? Math.min(1, firstOK/Math.max(1,chars)) : 1;
+    P.hw.plays++; if(result==='win') P.hw.wins++;
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    if(result==='win'){ anim('#fFoe','beaten'); sfx('win'); confetti(); } else sfx('line');
+    const coins = result==='win' ? 12 + 2*Math.max(0, myHits-foeHits) : 3;
+    addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
+    const pr = practiceResult(acc);
+    say(result==='win' ? `You won the duel against ${foe.name}!` : `${foe.name} won this time. Try again!`);
+    openModal(`<h2>${result==='win' ? 'You won the duel!' : 'Good duel!'}</h2>
+      <p>${result==='win' ? `Your spells were faster than ${esc(foe.name)}'s.` : `${esc(foe.name)} was a little faster this time. Steady fingers win duels!`}</p>
+      <div class="stats"><div class="stat"><b>${myHits} : ${foeHits}</b><span>spells</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${power ? '' : '<p class="note">A wand from the Wand Shop makes duels easier.</p>'}
+      ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'duel', 'Duel again', '<button class="btn" data-m="home">Hogwarts</button>')}`,
+      {home:()=>go('hogwarts'), again:()=>go('duel'), step:()=>goStep(pr.after)});
+    setTimeout(()=>badgeToasts(bd), 900);
+  };
+  setTimeout(()=>{ if(T0.alive()) nextRound(); }, 1200);
+}
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();
