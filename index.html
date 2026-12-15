@@ -939,7 +939,11 @@ const LESSONS = [
 const CORE_LAST = 22;
 // the order kids meet lessons in: Speed Builders (37-44) come between Exclamation Mark and All the Marks
 const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33, 45,46,47,48,49,50,51,52, 34,35,36];
-const LAST_LESSON = 36;  // Speed Check stays the finale
+const LAST_LESSON = 36;
+// Early Hogwarts (Dec 15, Nikhil's ask for Samir): the first 3 Hogwarts lessons open before All the Marks for a kid with settings.hwEarly.
+// The other 5 still wait for All the Marks. Grown-ups can switch it per kid.
+const HW_EARLY = [45,46,47];
+const HW_EARLY_KIDS = ['pmwrtx9nos6duq'];  // Speed Check stays the finale
 const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
 const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
 const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7];
@@ -2241,6 +2245,7 @@ function fixPlayer(p){
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
   if(!['gentle','standard'].includes(p.settings.speedLevel)) p.settings.speedLevel = 'gentle';
+  if(typeof p.settings.hwEarly!=='boolean') p.settings.hwEarly = HW_EARLY_KIDS.includes(p.id);
   const d = blankPlayer(p.name||'Player');
   for(const k of Object.keys(d)){
     if(p[k]===undefined) p[k]=d[k];
@@ -2433,7 +2438,10 @@ const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);  // a lesson ear
 function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(const i of LESSON_ORDER) if(!lessonDone(i)) return i; return LAST_LESSON; };
-const lessonUnlocked = i => { const pv = prevLessonOf(i); return i===0 || lessonDone(i) || (pv>=0 && lessonDone(pv) && !(practicing() && P.path.lesson===pv)); };
+const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) return true;
+  if(LESSONS[i] && LESSONS[i].stage===9 && P.settings.hwEarly && HW_EARLY.includes(i)) return i===HW_EARLY[0] || lessonDone(pv);   // early Hogwarts
+  if(LESSONS[i] && LESSONS[i].stage===9 && !lessonDone(33)) return false;   // the rest wait for All the Marks
+  return i===0 || (pv>=0 && lessonDone(pv) && !(practicing() && P.path.lesson===pv)); };
 const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
@@ -3531,7 +3539,7 @@ SCREENS.lesson = idx => {
       return;
     }
     sfx('win'); if(stars===3) confetti();
-    const nx = nextLessonOf(idx), hasNext = nx >= 0;
+    const nx = nextLessonOf(idx), hasNext = nx >= 0 && (L.stage!==9 || lessonUnlocked(nx));   // early Hogwarts: no Next into a locked lesson
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
     say(stars===3 ? 'Perfect! Three stars!' : stars===2 ? 'Great job! Two stars!' : 'You did it! Keep practicing for more stars.');
     openModal(`<h2>${stars===3?'Perfect!':stars===2?'Great job!':'You did it!'}</h2>
@@ -4118,7 +4126,7 @@ SCREENS.grown = () => {
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p>
       <p class="note">After the letter lessons, games open for the day once the player finishes a lesson that day: their next lesson, or any extra lesson once every lesson is done. Lesson days so far: ${list.map(p=>esc(p.name)+' '+p.learn.days).join(', ')}. Some dress-up items and a pet hat can only be earned in lessons (🎓), never bought with coins.</p></div>
     <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th></tr></thead><tbody>
-      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
+      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}${p.lessons[33]&&p.lessons[33].stars ? '' : `<div style="margin-top:4px"><button class="btn small ${p.settings.hwEarly?'grape':''}" data-act="ghwe" data-id="${p.id}" aria-pressed="${!!p.settings.hwEarly}">🪄 Early Hogwarts: ${p.settings.hwEarly?'On':'Off'}</button></div>`}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p></div>
     <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Tricky in games</th><th>Technique</th></tr></thead><tbody>
       ${list.map(p=>{ const pc = f => { const x=p.fingers&&p.fingers[f]; if(!x||x.ok+x.miss<15) return '<td class="note">-</td>'; const v=Math.round(x.ok/(x.ok+x.miss)*100); return `<td${v<85?' style="color:var(--berry-d);font-weight:700"':''}>${v}%</td>`; };
@@ -4156,6 +4164,7 @@ SCREENS.grown = () => {
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
   SCR.gall = () => showCode('Backup code for everyone', list);
   SCR.grounds = b => { const p = DB.players[b.dataset.id]; p.gate.free = (p.gate.free||0) + 3; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.ghwe = b => { const p = DB.players[b.dataset.id]; if(!p) return; p.settings.hwEarly = !p.settings.hwEarly; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gspeed = b => { const p = DB.players[b.dataset.id]; p.settings.speedLevel = b.dataset.l==='standard' ? 'standard' : 'gentle'; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gcoins = b => { const p = DB.players[b.dataset.id]; p.coins += 50; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gdel = b => {
@@ -4829,7 +4838,7 @@ SCREENS.hogwarts = () => {
     <div class="tiles hogtiles">
       <button class="tile duelt${lk}" data-act="duel"><h3>Wizard Duel</h3><p>Type the spell before the other wizard!</p><p>${P.hw.wins} win${P.hw.wins===1?'':'s'}</p><span class="art">${wandSVG(w, 96)}</span>${lkTag}</button>
       <button class="tile wandt" data-act="wands"><h3>Wand Shop</h3><p>${w ? 'Using: <b>'+esc(w.name)+'</b>' : 'Buy a wand with coins'}</p><p>${P.coins} coins</p><span class="art">${wandSVG(WANDS[2], 96)}</span></button>
-      <button class="tile hogles" data-act="hlessons"><h3>Hogwarts Lessons</h3><p>${hogDone} of ${hogIdx.length} done</p><p>${hogIdx.some(lessonUnlocked) ? 'Spells, potions and more' : 'Opens after <b>All the Marks</b>'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🪄</span></button>
+      <button class="tile hogles" data-act="hlessons"><h3>Hogwarts Lessons</h3><p>${hogDone} of ${hogIdx.length} done</p><p>${lessonDone(33) ? 'Spells, potions and more' : P.settings.hwEarly ? 'First 3 open now! The rest after <b>All the Marks</b>' : 'Opens after <b>All the Marks</b>'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🪄</span></button>
       <button class="tile castlet" data-act="creatures"><h3>Castle Creatures</h3><p>${castleN} of ${castleAll} met</p><p>Meet one in each Hogwarts lesson</p>${tileCritterArt(critterById(CRITTERS.find(c=>c.hab===7 && P.critters[c.id])?.id || 'pygmypuff'))}</button>
     </div>
     <p class="note" style="text-align:center">Wizard robes, house scarves and round glasses are in <b>Dress Up</b>.</p></div>`;
