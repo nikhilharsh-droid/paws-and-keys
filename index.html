@@ -735,6 +735,12 @@ body::before{background:
 .zapbolt.fromme{left:22%;animation:zapR .6s ease-in forwards}.zapbolt.fromfoe{right:22%;animation:zapL .6s ease-in forwards;background:radial-gradient(#fff,#9FE3FF 45%,#7048E8);box-shadow:0 0 18px #9FE3FF}
 @keyframes zapR{to{left:72%}}@keyframes zapL{to{right:72%}}
 @media (prefers-reduced-motion: reduce){.zapbolt{animation:none;display:none}}
+.tchip{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;color:var(--ink);font-family:var(--body);white-space:nowrap}
+.bkchips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.strongtag{background:#FFD43B;margin-top:2px}
+.pp .tchip{margin-top:2px}
+.foemeet{display:flex;align-items:center;gap:12px;background:var(--paper2);border:3px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left}
+.foemeet svg{width:80px;height:80px;flex:none}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1693,6 +1699,98 @@ const RECIPES = [
   {id:'starwand', in:['x','t','o'], gear:'starwand', unlock:{lessons:30}}
 ];
 RECIPES.forEach(r=>{ r.tier = Math.max(r.out ? blockById(r.out).tier : 1, ...r.in.map(id=>blockById(id).tier)); });
+/* ===== Types and Pokémon words (Dec 15) =====
+   Our own critters get a type (Fire, Water, Grass...) with type wins in battles.
+   Real Pokémon names and move names show up as typing words in Critter Catch and Critter Battle.
+   Only words: no Pokémon pictures or logos. Nothing here is saved, so saves are untouched. */
+const TYPES = {
+  normal:  {name:'Normal',  ic:'⭐', c:'#CED4DA'},
+  fire:    {name:'Fire',    ic:'🔥', c:'#FF8A5B'},
+  water:   {name:'Water',   ic:'💧', c:'#74B9FF'},
+  grass:   {name:'Grass',   ic:'🌿', c:'#7BD88F'},
+  electric:{name:'Electric',ic:'⚡', c:'#FFD43B'},
+  ice:     {name:'Ice',     ic:'❄️', c:'#A5E3FF'},
+  rock:    {name:'Rock',    ic:'🪨', c:'#C9AE8A'},
+  bug:     {name:'Bug',     ic:'🐞', c:'#B5DD5C'},
+  flying:  {name:'Flying',  ic:'🪶', c:'#B8C2FF'},
+  psychic: {name:'Psychic', ic:'🔮', c:'#FF9EC4'},
+  fairy:   {name:'Fairy',   ic:'✨', c:'#FFC2E2'},
+  dragon:  {name:'Dragon',  ic:'🐉', c:'#A98CFF'},
+  ghost:   {name:'Ghost',   ic:'👻', c:'#B3A6E8'}
+};
+// attacker type -> types it is strong against / weak against (close to the real games, kept small)
+const TYPE_STRONG = {
+  fire:['grass','ice','bug'], water:['fire','rock'], grass:['water','rock'], electric:['water','flying'],
+  ice:['grass','flying','dragon'], rock:['fire','ice','flying','bug'], bug:['grass','psychic'], flying:['grass','bug'],
+  fairy:['dragon'], dragon:['dragon'], ghost:['ghost','psychic'], psychic:[], normal:[]
+};
+const TYPE_WEAK = {
+  fire:['fire','water','rock','dragon'], water:['water','grass','dragon'], grass:['fire','grass','bug','flying','dragon'],
+  electric:['electric','grass','dragon'], ice:['fire','water','ice'], rock:[], bug:['fire','flying','fairy','ghost'],
+  flying:['electric','rock'], fairy:['fire'], dragon:['fairy'], ghost:[], psychic:['psychic'], normal:['rock','ghost']
+};
+function typeMult(att, def){ return (TYPE_STRONG[att]||[]).includes(def) ? 1.5 : (TYPE_WEAK[att]||[]).includes(def) ? 0.6 : 1; }
+const CRITTER_TYPE = {
+  mossbun:'grass', puddlepip:'water', sproutle:'grass', honeybuzz:'bug', pebblit:'rock', thistlehog:'grass', clovercub:'fairy', dandefluff:'flying', sunnyroo:'fire',
+  twiglet:'grass', glowmoth:'bug', mapleowl:'flying', rockroo:'rock', snowpuff:'ice', emberkit:'fire', frostfox:'ice',
+  bubblefin:'water', coralcrab:'water', driftseal:'ice', squiddle:'water', pearlwhirl:'psychic', tidetoad:'water',
+  cloudlamb:'fairy', breezebat:'flying', starfawn:'psychic', nimbuscat:'electric', qwertle:'rock', keyvern:'dragon',
+  sandsnip:'normal', cactoo:'grass', dunebug:'bug', sunscale:'fire', mirajay:'psychic', blazewing:'fire',
+  gemmouse:'rock', glowbit:'electric', shardpaw:'ice', lanternfin:'electric', opalowl:'ghost', geodrake:'dragon',
+  capling:'grass', snailette:'bug', puffshroom:'fairy', fernfrog:'water', mossmole:'rock', grandcap:'psychic',
+  ladybop:'bug', acornip:'normal', ottertot:'water', humplet:'normal', kitepup:'flying', quartzling:'fairy',
+  pygmypuff:'fairy', bowtruckle:'grass', niffler:'normal', mandrake:'grass', kneazle:'psychic', fwooper:'flying', pixie:'fairy', hippogriff:'flying'
+};
+const PET_TYPE = {
+  kitten:'normal', puppy:'normal', bunny:'normal', hamster:'normal', turtle:'water', fox:'fire', panda:'normal', owl:'flying',
+  dragon:'dragon', unicorn:'fairy', penguin:'ice', lamb:'fairy', monkey:'normal', koala:'grass', axolotl:'water', phoenix:'fire',
+  hedgehog:'normal', seal:'ice', redpanda:'fire'
+};
+const HAB_TYPE = ['grass','grass','water','flying','rock','rock','grass','fairy'];
+const critterType = c => (c && (CRITTER_TYPE[c.id] || HAB_TYPE[c.hab])) || 'normal';
+const petType = pet => PET_TYPE[pet && pet.kind] || 'normal';
+const typeChip = t => `<span class="tchip" style="background:${TYPES[t].c}">${TYPES[t].ic} ${TYPES[t].name}</span>`;
+function beatsLine(t){
+  const by = Object.keys(TYPE_STRONG).filter(a=>TYPE_STRONG[a].includes(t)).map(a=>TYPES[a].name);
+  if(!by.length) return `Nothing is extra strong against ${TYPES[t].name}. Clean words win!`;
+  return `${by.join(by.length>2?', ':' and ').replace(/, ([^,]*)$/,' and $1')} ${by.length>1?'are':'is'} strong against ${TYPES[t].name}.`;
+}
+
+const POKE_NAMES = ['Pikachu','Pichu','Raichu','Eevee','Vaporeon','Jolteon','Flareon','Espeon','Umbreon','Leafeon','Glaceon','Sylveon',
+  'Bulbasaur','Ivysaur','Venusaur','Charmander','Charmeleon','Charizard','Squirtle','Wartortle','Blastoise','Jigglypuff','Snorlax','Psyduck',
+  'Togepi','Meowth','Vulpix','Ninetales','Growlithe','Arcanine','Ponyta','Slowpoke','Cubone','Geodude','Onix','Lapras','Ditto','Gengar',
+  'Magikarp','Gyarados','Dragonite','Mew','Mewtwo','Chikorita','Cyndaquil','Totodile','Wooper','Mudkip','Torchic','Treecko','Piplup',
+  'Lucario','Riolu','Shinx','Bidoof','Froakie','Greninja','Fennekin','Chespin','Rowlet','Litten','Popplio','Mimikyu','Grookey',
+  'Scorbunny','Sobble','Sprigatito','Fuecoco','Quaxly','Pawmi','Oddish','Bellsprout','Machop','Lugia','Rayquaza','Zorua'];
+const POKE_MOVES = {
+  normal:['Tackle','Quick Attack','Scratch','Pound','Swift','Hyper Beam','Headbutt','Body Slam'],
+  fire:['Ember','Flamethrower','Fire Spin','Flame Wheel','Fire Fang','Heat Wave','Fire Blast'],
+  water:['Bubble','Water Gun','Bubble Beam','Surf','Aqua Jet','Hydro Pump','Aqua Tail'],
+  grass:['Vine Whip','Razor Leaf','Leafage','Absorb','Solar Beam','Petal Dance','Leaf Storm'],
+  electric:['Thunder Shock','Thunderbolt','Spark','Thunder','Nuzzle','Volt Tackle','Discharge'],
+  ice:['Ice Shard','Powder Snow','Ice Beam','Blizzard','Icy Wind','Ice Fang'],
+  rock:['Rock Throw','Rock Slide','Rollout','Stone Edge','Rock Tomb','Power Gem'],
+  bug:['Bug Bite','String Shot','Pin Missile','Fury Cutter','Bug Buzz','X Scissor'],
+  flying:['Gust','Peck','Wing Attack','Air Slash','Hurricane','Fly'],
+  psychic:['Confusion','Psybeam','Psychic','Psyshock','Zen Headbutt'],
+  fairy:['Fairy Wind','Moonblast','Charm','Dazzling Gleam','Disarming Voice'],
+  dragon:['Twister','Dragon Breath','Dragon Claw','Dragon Pulse','Outrage'],
+  ghost:['Lick','Shadow Ball','Astonish','Night Shade','Shadow Claw']
+};
+// on for a kid who has finished the letter lessons and is not in a practice step (same rule as words that keep pace)
+function pokeOn(){ return !!(P && P.settings && P.settings.poke !== false) && lessonDone(CORE_LAST) && !practicing(); }
+// fit a word to the keys this kid knows: capitals only after Big Letters, digits only once taught
+function pokeFit(w){
+  const L = gameLetters(), S = gameSkills();
+  let x = S.caps ? w : w.toLowerCase();
+  const ok = [...x].every(ch => ch===' ' || L.includes(ch.toLowerCase()) || (/[0-9]/.test(ch) && S.digits.includes(ch)));
+  return ok ? x : null;
+}
+function pokeWord(kind){   // kind: 'name' or a type id for a move
+  const pool = kind==='name' ? POKE_NAMES : (POKE_MOVES[kind]||POKE_MOVES.normal);
+  for(let i=0;i<12;i++){ const w = pokeFit(rnd(pool)); if(w) return w; }
+  return null;
+}
 /* ---- Block Builder art: chunky toy blocks that join up with their neighbours ----
    Each cell is drawn in passes across the whole world (glow, shadow, outline, fill, detail, sprites),
    so same-kind blocks next to each other melt into one shape with a single outline. Original art. */
@@ -4277,14 +4375,14 @@ SCREENS.catch = () => {
     area.style.background = HABITATS[c.hab].bg;
     $('#cNum').textContent = ci+1;
     wild.className = 'wild in'; wild.innerHTML = critterSVG(c);
-    $('#cName').innerHTML = `${esc(c.name)} <span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${P.critters[c.id]?'':' <span class="rare newc">New!</span>'}`;
+    $('#cName').innerHTML = `${esc(c.name)} ${typeChip(critterType(c))} <span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${P.critters[c.id]?'':' <span class="rare newc">New!</span>'}`;
     hud();
     lbl.textContent = `Type words with no mistakes to throw friend bubbles. ${need} hearts makes a friend!`;
-    say(`You found a ${c.name}! Type the words with no mistakes to make friends.`);
+    say(`You found a ${c.name}! It's a ${TYPES[critterType(c)].name} type. Type the words with no mistakes to make friends.`);
     nextWord();
   };
   const throwBubble = ok => new Promise(res=>{
-    const b = document.createElement('div'); b.className = 'fbub'; b.innerHTML = friendBubbleSVG();
+    const b = document.createElement('div'); b.className = 'fbub'; b.innerHTML = friendBubbleSVG().replace('fill="rgba(255,255,255,.55)"', `fill="${TYPES[critterType(c)].c}" fill-opacity=".75"`);
     area.appendChild(b);
     const A = area.getBoundingClientRect(), W = wild.getBoundingClientRect();
     const x0 = A.width*.14, y0 = A.height*.62, x1 = W.left-A.left+W.width/2-22, y1 = W.top-A.top+W.height*.45-22;
@@ -4294,7 +4392,8 @@ SCREENS.catch = () => {
     an.onfinish = () => { b.classList.add('pop'); setTimeout(()=>b.remove(), 300); res(); };
   });
   const nextWord = () => {
-    const word = words[wi++ % words.length];
+    let word = words[wi++ % words.length];
+    if(pokeOn() && Math.random() < .4){ const pw = pokeWord(Math.random()<.5 ? 'name' : critterType(c)); if(pw) word = pw; }
     typer = makeTyper($('#line'), word, {
       onWrong: T => { if(T.errAt.size===1){ lbl.textContent = 'Oops! Finish the word. Only clean words throw bubbles.'; } },
       onDone: async T => {
@@ -4369,7 +4468,7 @@ SCREENS.book = (hab=0) => {
       <div class="book-grid">${list.map(c=>{
         const n = P.critters[c.id], open = critterOpen(c);
         const f = myCritter(c);
-        if(n) return `<div class="card bk" style="background:${HABITATS[c.hab].col}">${critterSVG(f)}<b>${esc(f.name)}</b><span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${evoRow(c)}<small class="evohint">${evoHint(c)}</small><small>${esc(c.fact)}</small>${n>1?`<span class="cnt">x${n}</span>`:''}</div>`;
+        if(n) return `<div class="card bk" style="background:${HABITATS[c.hab].col}">${critterSVG(f)}<b>${esc(f.name)}</b><span class="bkchips">${typeChip(critterType(c))}<span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span></span>${evoRow(c)}<small class="evohint">${evoHint(c)}</small><small>${esc(c.fact)}</small>${n>1?`<span class="cnt">x${n}</span>`:''}</div>`;
         return `<div class="card bk off">${critterSVG(c,'cr sil')}<b>???</b><small>${open ? 'Lives here. Go find it!' : `Learn <b>${esc(LESSONS[c.lesson].title)}</b> to meet it.`}</small></div>`;
       }).join('')}</div>
       <p class="note" style="text-align:center;margin-top:12px">New critters show up as you learn new keys in the lessons. Make friends with a critter again and again to help it evolve!</p></div>`;
@@ -4398,17 +4497,24 @@ SCREENS.battle = () => {
   currentScreen='battle';
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena"></div></div></div>`;
   const pet = activePet(), st = playerStage(P);
+  const foeC = pickCritter(), ft = critterType(foeC);
   const mine = CRITTERS.filter(c=>P.critters[c.id]);
-  const H = {back:()=>go('home'), pet:()=>{ closeModal(); playBattle({kind:'pet', pet}); }};
-  mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); playBattle({kind:'critter', c}); }; });
-  openModal(`<h2>Critter Battle</h2><p>Type words to power up attacks. <b>No mistakes</b> means your attack hits. A mistake makes it miss!</p><p><b>Who will battle with you?</b></p>
-    <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small></button>
-    ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b><small>${RARE_NAME[c.rare]}</small></button>`).join('')}</div>
+  const strong = t => typeMult(t, ft) > 1;
+  // strong picks first so they are easy to find
+  mine.sort((a,b)=>strong(critterType(b)) - strong(critterType(a)));
+  const H = {back:()=>go('home'), pet:()=>{ closeModal(); playBattle({kind:'pet', pet}, foeC); }};
+  mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); playBattle({kind:'critter', c}, foeC); }; });
+  const ppTag = t => `${typeChip(t)}${strong(t)?'<span class="rare strongtag">Strong!</span>':''}`;
+  openModal(`<h2>Critter Battle</h2><div class="foemeet">${critterSVG(foeC)}<div><b>${esc(foeC.name)}</b> wants to battle! ${typeChip(ft)}<p class="note" style="margin:4px 0 0">${beatsLine(ft)}</p></div></div><p>Type words to power up attacks. <b>No mistakes</b> means your attack hits. A mistake makes it miss!</p><p><b>Who will battle with you?</b></p>
+    <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small>${ppTag(petType(pet))}</button>
+    ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b>${ppTag(critterType(c))}</button>`).join('')}</div>
     ${mine.length?'':'<p class="note">Make critter friends in Critter Catch and they can battle with you too.</p>'}
     <div class="acts"><button class="btn small" data-m="back">Back home</button></div>`, H);
 };
-function playBattle(partner){
-  const foeC = pickCritter();
+function playBattle(partner, foeC){
+  foeC = foeC || pickCritter();
+  const myType = partner.kind==='pet' ? petType(partner.pet) : critterType(partner.c), foeType = critterType(foeC);
+  const hitX = typeMult(myType, foeType), backX = typeMult(foeType, myType);
   const st = playerStage(P);
   const me = partner.kind==='pet'
     ? (bs => ({name:partner.pet.name, art:petSVG(partner.pet), max:50+8*bs, power:1+.15*bs}))(Math.min(st,4)+Math.max(0,st-4)*.5)
@@ -4421,9 +4527,9 @@ function playBattle(partner){
   let turn = 0, streak = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), cleanHits = 0;
   const area = $('.arena');
   area.style.background = HABITATS[foeC.hab].bg;
-  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b><div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
+  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b> ${typeChip(myType)}<div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
     <div class="bmsg" id="bmsg">${esc(foe.name)} wants to battle!</div>
-    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
+    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b> ${typeChip(foeType)}<div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
   const typing = $('.typing');
   typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}`);
   requestAnimationFrame(()=>layoutDots());
@@ -4437,7 +4543,10 @@ function playBattle(partner){
   say(`${foe.name} wants to battle! Type with no mistakes to hit.`);
   const nextTurn = () => {
     $('#wlbl').textContent = `Turn ${turn+1}${streak>=2?` · ${streak} clean in a row!`:''}`;
-    typer = makeTyper($('#line'), words[turn % words.length], {
+    let word = words[turn % words.length], move = '';
+    if(pokeOn() && Math.random() < .6){ const mw = pokeWord(Math.random()<.75 ? myType : 'normal'); if(mw){ word = mw; move = mw; } }
+    $('#wlbl').textContent = move ? `Turn ${turn+1} · type the move!${streak>=2?` · ${streak} clean in a row!`:''}` : $('#wlbl').textContent;
+    typer = makeTyper($('#line'), word, {
       onWrong: T => { if(T.errAt.size===1) msg('Oops, a mistake! This attack will miss. Finish the word.'); },
       onDone: async T => {
         keyHandler = null; keys += T.keys; firstOK += T.firstOK; chars += T.text.length; turn++;
@@ -4447,20 +4556,23 @@ function playBattle(partner){
           if(clean){
             streak++; cleanHits++;
             const fast = T.text.length>=3 && wpm >= fastWpm;
-            const dmg = Math.round(14 * me.power * (1 + .1*Math.min(streak-1,3)) * (fast ? 1.5 : 1));
+            const dmg = Math.round(14 * me.power * (1 + .1*Math.min(streak-1,3)) * (fast ? 1.5 : 1) * hitX);
             anim('#fMe','lunge'); sfx('hit'); await T0.wait(260); anim('#fFoe','hurt');
             foe.hp -= dmg; bars(); pop('#fFoe', '-'+dmg, fast?'fast':'');
-            msg(fast ? `Speedy clean hit! <b>${dmg}</b>` : streak>=2 ? `Clean hit, ${streak} in a row! <b>${dmg}</b>` : `Clean hit! <b>${dmg}</b>`);
+            const used = move ? `${esc(me.name)} used <b>${esc(move)}</b>! ` : '';
+            const eff = hitX>1 ? ` It's super effective!` : hitX<1 ? ` It's not very effective...` : '';
+            msg(used + (fast ? `Speedy clean hit! <b>${dmg}</b>` : streak>=2 ? `Clean hit, ${streak} in a row! <b>${dmg}</b>` : `Clean hit! <b>${dmg}</b>`) + eff);
           } else {
             streak = 0; sfx('miss'); anim('#fMe','whiff'); msg('Your attack missed! Clean words always hit.');
             pop('#fMe','miss','miss');
           }
           await T0.wait(800);
           if(foe.hp<=0) return end('win');
-          const fd = 4 + 2*foe.rare + Math.floor(Math.random()*4);
+          const fd = Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
           anim('#fFoe','lunge-r'); await T0.wait(260); anim('#fMe','hurt'); sfx('dig');
           me.hp -= fd; bars(); pop('#fMe','-'+fd);
-          msg(`${esc(foe.name)} bumps back! <b>${fd}</b>`);
+          const fm = pokeOn() ? rnd(POKE_MOVES[foeType]) : '';
+          msg(fm ? `${esc(foe.name)} used ${esc(fm)}! <b>${fd}</b>${backX>1?` It's super effective!`:backX<1?` It's not very effective...`:''}` : `${esc(foe.name)} bumps back! <b>${fd}</b>`);
           await T0.wait(700);
           if(me.hp<=0) return end('lose');
           if(turn>=MAX_TURNS) return end('draw');
