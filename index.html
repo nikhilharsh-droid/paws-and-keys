@@ -694,6 +694,7 @@ body::before{background:
 .overlay .modal{animation:pkpop .32s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pkpop{from{transform:scale(.86) translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .speedgoal{margin:4px 0 0;font-family:var(--display);font-weight:700;font-size:20px;background:#FFF3C9;border:3px solid var(--line);border-radius:999px;padding:4px 16px;display:inline-block}
+.eyesprize{display:inline-block;margin-left:8px;font-family:var(--display);font-weight:700;font-size:16px;background:#E5DBFF;border:3px solid var(--line);border-radius:999px;padding:3px 12px;animation:pulse 1.6s ease-in-out infinite}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -833,6 +834,8 @@ const HAT = [
   {id:'sortinghat',name:'Sorting Hat',price:9999,learn:{t:'sorted',n:1}},{id:'startip',name:'Starry Wizard Hat',price:180}
   // Dec 16 pack 3
   ,{id:'safari',name:'Safari Hat',price:9999,learn:{t:'critters',n:55}},{id:'laurel',name:'Gold Laurel',price:9999,learn:{t:'badges',n:10}},{id:'viking',name:'Viking Helmet',price:160},{id:'beret',name:'Painter Beret',price:120}
+  // Eyes Up rewards (Dec 16 pack 4): lessons passed without peeking
+  ,{id:'ninjaband',name:'Ninja Headband',price:9999,learn:{t:'eyesup',n:3}}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -847,6 +850,7 @@ const EXTRA = [
   {id:'lightning',name:'Lightning Bolt',price:9999,learn:{t:'duel',n:1}},{id:'owlpal',name:'Owl Pal',price:9999,chest:true,learn:{t:'castle',n:3}},{id:'snitch',name:'Golden Snitch',price:140}
   // Dec 16 pack 3
   ,{id:'cheekstars',name:'Sticker Cheeks',price:9999,learn:{t:'stickers',n:10}},{id:'sweatband',name:'Gym Sweatband',price:9999,learn:{t:'gym',n:5}},{id:'whiskers',name:'Cat Whiskers',price:60},{id:'monocle',name:'Fancy Monocle',price:100}
+  ,{id:'eaglegoggles',name:'Eagle Eye Goggles',price:9999,learn:{t:'eyesup',n:1}}
 ];
 // a castle on a hill under the stars, drawn here (Dec 14)
 const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
@@ -941,6 +945,7 @@ const PETACC = [
   {id:'petwizhat',name:'Tiny Wizard Hat',price:9999,learn:{t:'duel',n:3}},{id:'housescarf',name:'House Scarf',price:100}
   // Dec 16 pack 3
   ,{id:'petpack',name:'Pet Backpack',price:9999,learn:{t:'critters',n:10}},{id:'petmedal',name:'Gym Medal',price:9999,learn:{t:'gym',n:20}},{id:'bowtie',name:'Bow Tie',price:80},{id:'petphones',name:'Pet Headphones',price:100}
+  ,{id:'ninjascarf',name:'Pet Ninja Scarf',price:9999,learn:{t:'eyesup',n:5}}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1180,7 +1185,9 @@ const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} dif
   // Hogwarts rewards (Dec 16): counted from the save as it is, never stored
   sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch'],
   // play rewards (Dec 16 pack 3): also counted from the save, never stored
-  critters:['critter','critters','Meet {n} different critters in Critter Catch'], stickers:['sticker','stickers','Find {n} different stickers'], badges:['badge','badges','Earn {n} badges'], gym:['drill','drills','Finish {n} Finger Gym drills'], keys:['thousand keys','thousand keys','Type {n},000 keys in lessons and games']};
+  critters:['critter','critters','Meet {n} different critters in Critter Catch'], stickers:['sticker','stickers','Find {n} different stickers'], badges:['badge','badges','Earn {n} badges'], gym:['drill','drills','Finish {n} Finger Gym drills'], keys:['thousand keys','thousand keys','Type {n},000 keys in lessons and games'],
+  // Eyes Up rewards (Dec 16 pack 4): different lessons passed in Eyes Up mode
+  eyesup:['Eyes Up lesson','Eyes Up lessons','Pass {n} lesson{s} in 🙈 Eyes Up mode']};
 /* ===== Art: avatar, pets, icons (all original inline SVG) ===== */
 let _sid = 0;
 const find = (list,id) => list.find(x=>x.id===id) || list[0];
@@ -1268,6 +1275,7 @@ function hatSVG(h){
       let out = ''; for(let i=0;i<6;i++){ const g = (192 + i*13) * Math.PI/180, x = 100 + 54*Math.cos(g), y = 92 + 54*Math.sin(g), a = (192 + i*13) + 90 - 25; out += leaf(x, y, a) + leaf(200 - x, y, 180 - a); }
       return out + `<circle cx="100" cy="38" r="5" fill="#FAB005" stroke="#B08900" stroke-width="2"/>`; }
     case 'viking': return `<path d="M50,66 Q22,46 30,12 Q42,38 60,50 Z" fill="#F8F0E3" ${st}/><path d="M150,66 Q178,46 170,12 Q158,38 140,50 Z" fill="#F8F0E3" ${st}/><path d="M48,84 C48,28 152,28 152,84 Z" fill="#ADB5BD" ${st}/><path d="M100,32 L100,76" stroke="#868E96" stroke-width="9"/><rect x="44" y="74" width="112" height="15" rx="7" fill="#868E96" ${st}/>${[58,79,100,121,142].map(x=>`<circle cx="${x}" cy="81" r="2.6" fill="#DEE2E6"/>`).join('')}`;
+    case 'ninjaband': return `<path d="M152,74 Q172,70 184,84 Q170,82 160,86 Z" fill="#343A40" ${st}/><path d="M152,80 Q170,86 178,104 Q164,94 154,92 Z" fill="#343A40" ${st}/><path d="M46,72 Q100,56 154,72 L154,88 Q100,72 46,88 Z" fill="#343A40" ${st}/><rect x="86" y="64" width="28" height="18" rx="4" fill="#CED4DA" ${st}/><circle cx="94" cy="73" r="4" fill="none" stroke="#22305A" stroke-width="2.5"/><path d="M98,73 L109,73 M106,73 L106,77" stroke="#22305A" stroke-width="2.5" stroke-linecap="round"/>`;
     case 'beret': return `<path d="M44,78 C34,52 70,32 106,34 C142,36 162,52 156,66 C150,78 120,82 92,82 Q60,84 44,78 Z" fill="#E03131" ${st}/><path d="M50,80 Q100,90 150,72" fill="none" stroke="#A61E1E" stroke-width="7" stroke-linecap="round"/><rect x="98" y="24" width="8" height="12" rx="3" fill="#A61E1E" ${st}/>`;
     case 'sortinghat': return `<path d="M40,80 Q44,64 68,62 Q84,40 92,12 Q98,2 108,8 Q130,20 118,30 Q112,26 108,30 Q112,48 132,62 Q156,64 160,80 Q100,92 40,80 Z" fill="#8C6B4A" ${st}/><path d="M68,62 Q100,72 132,62" fill="none" stroke="#5C4430" stroke-width="3"/><path d="M84,50 Q90,46 96,50 M104,50 Q110,46 116,50" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M88,58 Q100,64 112,57" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M72,74 L80,70 M120,72 L128,76" stroke="#5C4430" stroke-width="2.5"/><rect x="92" y="24" width="10" height="8" rx="2" fill="#A9835A" stroke="#5C4430" stroke-width="2" transform="rotate(-14 97 28)"/>`;
     case 'startip': return `<path d="M54,74 Q74,40 92,14 Q100,2 116,6 Q136,14 140,32 Q128,24 116,24 Q130,48 146,74 Z" fill="#1F2552" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#26306B" ${st}/><path d="M64,66 Q100,76 138,66" fill="none" stroke="#FFD43B" stroke-width="4"/><path d="M112,38 A10,10 0 1 0 122,52 A7,7 0 1 1 112,38 Z" fill="#FFE066"/>${STAR(90,50,6,'#FFE066')}${STAR(80,30,4,'#fff')}${STAR(128,60,4,'#fff')}${STAR(140,32,5,'#FFE066','#22305A')}`;
@@ -1321,6 +1329,7 @@ function extraSVG(x, front){
   if(x==='roundglasses') return `<circle cx="80" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><circle cx="120" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><path d="M93,111 Q100,105 107,111 M67,110 L54,106 M133,110 L146,106" fill="none" stroke="#22305A" stroke-width="3"/>`;
   // Dec 16 pack 3
   if(x==='sweatband') return `<path d="M47,84 Q100,66 153,84 L153,97 Q100,79 47,97 Z" fill="#FF5C6C" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M50,90 Q100,73 150,90" fill="none" stroke="#fff" stroke-width="3"/>`;
+  if(x==='eaglegoggles') return `<path d="M47,108 L64,110 M136,110 L153,108" stroke="#22305A" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="112" r="16" fill="rgba(255,212,59,.28)" stroke="#E8590C" stroke-width="5"/><circle cx="120" cy="112" r="16" fill="rgba(255,212,59,.28)" stroke="#E8590C" stroke-width="5"/><path d="M95,108 Q100,103 105,108" fill="none" stroke="#E8590C" stroke-width="4"/><path d="M71,104 L77,100 M111,104 L117,100" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
   if(x==='monocle') return `<path d="M126,124 Q140,150 150,176" fill="none" stroke="#FAB005" stroke-width="2" stroke-dasharray="3 3"/><circle cx="120" cy="112" r="14" fill="rgba(255,255,255,.25)" stroke="#FAB005" stroke-width="4"/><circle cx="120" cy="112" r="14" fill="none" stroke="#22305A" stroke-width="1.5"/>`;
   if(x==='glasses') return `<circle cx="80" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><circle cx="120" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><path d="M95,112 Q100,106 105,112" fill="none" ${st}/>`;
   if(x==='shades') { const h=(cx)=>`<path d="M${cx},${122} C${cx-24},${106} ${cx-14},${92} ${cx},${104} C${cx+14},${92} ${cx+24},${106} ${cx},${122} Z" fill="#FF5D8F" opacity=".9" ${st}/>`; return h(80)+h(120)+`<path d="M92,108 L108,108" ${st}/>`; }
@@ -1465,6 +1474,7 @@ function petAccSVG(a){
     case 'petpack': return `<path d="M44,68 L50,92 M76,68 L70,92" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/><rect x="78" y="60" width="22" height="28" rx="7" fill="#FF922B" ${st}/><rect x="82" y="72" width="14" height="10" rx="3" fill="#E8590C" ${st}/>`;
     case 'petmedal': return `<path d="M48,68 L60,84 L72,68" fill="none" stroke="#4C8DFF" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="87" r="9" fill="#FFC83D" ${st}/>${STAR(60,87,4.5,'#fff')}`;
     case 'bowtie': return `<path d="M60,74 L45,65 L45,83 Z M60,74 L75,65 L75,83 Z" fill="#E03131" ${st}/><circle cx="60" cy="74" r="4" fill="#A61E1E" ${st}/>`;
+    case 'ninjascarf': return `<path d="M40,68 Q60,78 80,68 L80,76 Q60,86 40,76 Z" fill="#343A40" ${st}/><path d="M74,72 L90,90 L82,92 L72,78 Z" fill="#343A40" ${st}/><path d="M70,74 L80,96 L72,96 L66,80 Z" fill="#495057" ${st}/>`;
     case 'petphones': return `<path d="M37,48 C34,6 86,6 83,48" fill="none" stroke="#22305A" stroke-width="5" stroke-linecap="round"/><rect x="30" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/><rect x="77" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/>`;
     case 'bell': return `<path d="M40,70 Q60,80 80,70" fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="80" r="7" fill="#FFD43B" ${st}/><path d="M55,82 L65,82" stroke="#22305A" stroke-width="2"/><circle cx="60" cy="85" r="1.6" fill="#22305A"/>`;
     case 'partyhat': return `<path d="M64,26 L76,0 L88,26 Z" fill="#9775FA" ${st}/><path d="M68,18 L84,18 M71,10 L81,10" stroke="#FFD43B" stroke-width="3"/><circle cx="76" cy="1" r="4" fill="#FF5D8F" ${st}/>`;
@@ -2445,10 +2455,12 @@ function fixPlayer(p){
   p.pets = p.pets.filter(obj);
   if(!p.pets.length) { const pet={uid:uid(),kind:'kitten',name:'Kitty',color:'natural',acc:'none'}; p.pets.push(pet); p.activePet=pet.uid; }
   if(!p.pets.find(x=>x.uid===p.activePet)) p.activePet = p.pets[0].uid;
+  // Save for it (Dec 16 pack 5): one coin goal at a time, or none
+  if(!obj(p.saveGoal) || typeof p.saveGoal.c!=='string' || typeof p.saveGoal.id!=='string' || !CATS[p.saveGoal.c] || !CATS[p.saveGoal.c].some(x=>x.id===p.saveGoal.id)) p.saveGoal = null;
   return p;
 }
 function blankPlayer(name){
-  return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:40,
+  return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:40, saveGoal:null,
     avatar:{hair:'short',hairColor:'brown',skin:'s3',eyes:'dots',mouth:'smile',outfit:'tee',outfitColor:'blue',hat:'none',extra:'none',bg:'sky'},
     owned:[], pets:[], activePet:null, lessons:{}, stickers:{}, badges:{},
     games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0}},
@@ -2641,11 +2653,13 @@ const LEARN_CALC = {
   stickers: p => STICKERS.filter((s, i) => p.stickers && p.stickers[i]).length,
   badges: p => BADGES.filter(b => p.badges && p.badges[b.id]).length,
   gym: p => (p.tech && p.tech.gymDone) || 0,
-  keys: p => Math.floor(((p.stats && p.stats.keys) || 0) / 1000)
+  keys: p => Math.floor(((p.stats && p.stats.keys) || 0) / 1000),
+  // Eyes Up rewards (Dec 16 pack 4): different lessons passed in Eyes Up mode (the lesson's own eyes mark)
+  eyesup: p => Object.values(p.lessons || {}).filter(l => l && l.eyes).length
 };
 // "isHwLearn" means counted from the save (Hogwarts and play rewards); PLAY_GO says where a kid earns each play reward
 const isHwLearn = it => !!(it && it.learn && LEARN_CALC[it.learn.t]);
-const PLAY_GO = {critters:['catch','Play Critter Catch'], stickers:['dig','Play Treasure Dig'], badges:['badges','See my badges'], gym:['gym','Go to Finger Gym'], keys:['step','Keep typing']};
+const PLAY_GO = {critters:['catch','Play Critter Catch'], stickers:['dig','Play Treasure Dig'], badges:['badges','See my badges'], gym:['gym','Go to Finger Gym'], keys:['step','Keep typing'], eyesup:['step','Try Eyes Up in a lesson']};
 const isPlayLearn = it => !!(it && it.learn && PLAY_GO[it.learn.t]);
 const learnIcon = it => isPlayLearn(it) ? '🏆' : isHwLearn(it) ? '🪄' : '🎓';
 const learnHave = (it, p=P) => Math.min(it.learn.n, LEARN_CALC[it.learn.t] ? LEARN_CALC[it.learn.t](p) : ((p.learn && p.learn[it.learn.t]) || 0));
@@ -2773,6 +2787,8 @@ function nextUnlocks(){
   // earned rewards, closest to done first
   const earned = learnItems().filter(([c, it]) => !owns(c, it.id)).map(([c, it]) => ({c, it, have:learnHave(it), n:it.learn.n}))
     .sort((a, b) => (b.have/b.n - a.have/a.n) || ((a.n-a.have) - (b.n-b.have)));
+  const eyesFirst = earned.findIndex(e => e.it.learn.t==='eyesup');
+  if(eyesFirst > 0 && typeof eyesUpUnlocked==='function' && eyesUpUnlocked()) earned.unshift(earned.splice(eyesFirst, 1)[0]);
   const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:learnIcon(e.it)+' Earn it', to: isPlayLearn(e.it) ? [PLAY_GO[e.it.learn.t][0]] : hw(e.it) ? ['hogwarts'] : ['step']}));
   // the next thing to buy with coins
   const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !owns(c, it.id)).map(it => ({c, it})));
@@ -2780,8 +2796,11 @@ function nextUnlocks(){
   const byPrice = (a, b) => b.it.price - a.it.price;
   const can = pool.filter(x => x.c==='pet' && x.it.price <= P.coins).sort(byPrice)[0] || pool.filter(x => x.it.price >= 100 && x.it.price <= P.coins).sort(byPrice)[0];
   const goal = pool.filter(x => x.c==='pet' && x.it.price > P.coins).sort((a, b) => a.it.price - b.it.price)[0] || pool.filter(x => x.it.price > P.coins).sort((a, b) => a.it.price - b.it.price)[0];
-  const coinRow = can ? {cat:can.c, it:can.it, name:can.it.name, have:1, n:1, text:'You have enough coins to buy it!', tag:'🛍️ Buy it', to:[shopOf(can.c), can.c==='pet'?'adopt':can.c==='petAcc'?'acc':can.c]}
-    : goal ? {cat:goal.c, it:goal.it, name:goal.it.name, have:P.coins, n:goal.it.price, text:`${goal.it.price - P.coins} more coins. Lessons and games give coins.`, tag:'🪙 Save up', to:['step']} : null;
+  const sg = saveGoalNow();
+  const saving = sg ? (P.coins >= sg.it.price ? {cat:sg.c, it:sg.it, name:sg.it.name, have:1, n:1, text:'You saved enough! Tap to buy it.', tag:'🐷 Saved up', to:[shopOf(sg.c), sg.c==='pet'?'adopt':sg.c==='petAcc'?'acc':sg.c]}
+    : {cat:sg.c, it:sg.it, name:sg.it.name, have:P.coins, n:sg.it.price, text:`${sg.it.price - P.coins} more coins. You get +${Math.round(SAVER_BONUS*100)}% bonus coins while you save.`, tag:'🐷 Saving for', to:['step'], save:true}) : null;
+  const coinRow = saving ? saving : can ? {cat:can.c, it:can.it, name:can.it.name, have:1, n:1, text:'You have enough coins to buy it!', tag:'🛍️ Buy it', to:[shopOf(can.c), can.c==='pet'?'adopt':can.c==='petAcc'?'acc':can.c]}
+    : goal ? {cat:goal.c, it:goal.it, name:goal.it.name, have:P.coins, n:goal.it.price, text:`${goal.it.price - P.coins} more coins. Tap to save for it and get bonus coins!`, tag:'🪙 Save up', to:['step'], save:true} : null;
   // the pet's next form
   const s = playerStage(P), nf = PET_FORMS[s+1];
   const formRow = nf ? {cat:'form', it:{stage:s+1}, name:`${nf.name} form`, have:0, n:0, text:`Finish ${nf.why} to grow ${activePet().name}!`, tag:'🐾 Grow', to:['step']} : null;
@@ -2843,8 +2862,29 @@ function gameKeysStr(){
   return s;
 }
 
+/* ---------- Save for it (Dec 16 pack 5) ----------
+   Any kid can pick one item they can't afford yet to save for. Until they have enough coins for it, every coin
+   they earn comes with a 20% saver bonus. It is the same for every kid; it rewards saving, not spending. */
+const SAVER_BONUS = .2;
+function saveGoalNow(){
+  const g = P && P.saveGoal; if(!g || !CATS[g.c]) return null;
+  const it = CATS[g.c].find(x => x.id===g.id); if(!it || it.learn || !(it.price>0)) return null;
+  if(owns(g.c, it.id)){ P.saveGoal = null; return null; }   // bought it: the goal is done
+  return {c:g.c, it};
+}
+function saveGoalModal(cat, it, then){
+  const cur = saveGoalNow(), same = cur && cur.c===cat && cur.it.id===it.id, pct = Math.round(SAVER_BONUS*100);
+  if(same) return openModal(`<h2>🐷 Saving for ${esc(it.name)}</h2><p>You have <b>${P.coins}</b> of <b>${it.price}</b> coins. Every coin you earn comes with a <b>+${pct}% saver bonus</b> until you have enough.</p><div class="acts"><button class="btn" data-m="stop">Stop saving</button><button class="btn big grass" data-m="ok" data-default>Keep saving</button></div>`,
+    {ok:()=>{ closeModal(); then && then(); }, stop:()=>{ P.saveGoal = null; save(); closeModal(); then && then(); }});
+  openModal(`<h2>🐷 Save for ${esc(it.name)}?</h2><p>It costs <b>${it.price}</b> coins and you have <b>${P.coins}</b>.</p><p>While you save, every coin you earn comes with a <b>+${pct}% saver bonus</b>, until you have enough.${cur ? ` This takes the place of the ${esc(cur.it.name)}.` : ''}</p>
+    <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Save for it!</button></div>`,
+    {no:closeModal, yes:()=>{ P.saveGoal = {c:cat, id:it.id}; save(); closeModal(); sfx('coin'); say(`Saving for the ${it.name}!`); then && then(); }});
+}
 function addCoins(n){
-  if(!n) return; P.coins += n; save();
+  if(!n) return;
+  const g = n>0 ? saveGoalNow() : null, extra = g && P.coins < g.it.price ? Math.max(1, Math.round(n*SAVER_BONUS)) : 0;
+  P.coins += n + extra; save();
+  if(extra){ setTimeout(() => toast(`🐷 +${extra} saver bonus! ${P.coins >= g.it.price ? `You have enough for the ${esc(g.it.name)}!` : `${g.it.price - P.coins} more for the ${esc(g.it.name)}.`}`, 2600), 700); }
   const c = $('#coinN'); if(c){ c.textContent = P.coins; const ch=$('#coinChip'); ch.classList.remove('coin-pop'); void ch.offsetWidth; ch.classList.add('coin-pop'); }
   if(n>0) sfx('coin');
 }
@@ -3670,7 +3710,7 @@ SCREENS.home = () => {
   SCR.petme = b => { petHearts(b); };
   SCR.chest = () => openChest();
   SCR.step = () => goStep(nextStep());
-  SCR.ulgo = b => { const r = nextUnlocks()[+b.dataset.i]; if(!r) return; say(r.text); if(r.to[0]==='step') goStep(nextStep()); else go(r.to[0], r.to[1]); };
+  SCR.ulgo = b => { const r = nextUnlocks()[+b.dataset.i]; if(!r) return; if(r.save) return saveGoalModal(r.cat, r.it, () => go('home')); say(r.text); if(r.to[0]==='step') goStep(nextStep()); else go(r.to[0], r.to[1]); };
   const evo = checkEvolution();
   if(!evo && P.daily.gift !== today){
     P.daily.gift = today; save();
@@ -3843,8 +3883,10 @@ SCREENS.lesson = idx => {
 
   // intro: show each new key, watch the finger reach for it and come home, then try it once
   const nk = [...L.keys];
-  const eyesBtn = () => eyesUpUnlocked() ? `<button class="btn small ${eyes?'grape':''}" data-act="eyes">🙈 Eyes Up mode: ${eyes?'On':'Off'}</button>` : '';
-  SCR.eyes = b => { eyes = !eyes; b.outerHTML = eyesBtn(); sfx('key'); if(eyes) say('Eyes Up mode hides the letters. Try not to peek at your hands. Bonus coins!'); };
+  const eyesPrize = () => learnItems().map(([c, it]) => [c, it]).filter(([c, it]) => it.learn.t==='eyesup' && !owns(c, it.id)).sort((a, b) => a[1].learn.n - b[1].learn.n)[0];
+  const eyesBtn = () => { if(!eyesUpUnlocked()) return ''; const pz = eyesPrize();
+    return `<button class="btn small ${eyes?'grape':''}" data-act="eyes">🙈 Eyes Up mode: ${eyes?'On':'Off'}</button>${pz && !eyes ? `<span class="eyesprize">🏆 Try it for the <b>${esc(pz[1].name)}</b>!</span>` : ''}`; };
+  SCR.eyes = b => { eyes = !eyes; const pz = b.nextElementSibling && b.nextElementSibling.classList.contains('eyesprize') ? b.nextElementSibling : null; if(pz) pz.remove(); b.outerHTML = eyesBtn(); sfx('key'); if(eyes) say('Eyes Up mode hides the letters. Try not to peek at your hands. Bonus coins!'); };
   SCR.lstart = () => begin();
   const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[fingerOf(k)]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   const setIntro = (msg, extra='') => { intro.innerHTML = `${nk.length?`<div class="chips">${keyChips}</div>`:''}<p class="istep">${msg}</p>${extra}`; };
@@ -4276,7 +4318,7 @@ function buy(cat, item, onDone){
   if(item.learn) return learnInfo(cat, item);
   if(P.coins < item.price){
     sfx('miss'); say(`You need ${item.price-P.coins} more coins`);
-    openModal(`<h2>Almost!</h2><p>${esc(item.name)} costs ${item.price} coins. You need <b>${item.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn" data-m="ok">Okay</button><button class="btn big grass" data-m="play" data-default>Go play</button></div>`, {ok:closeModal, play:()=>go('home')});
+    openModal(`<h2>Almost!</h2><p>${esc(item.name)} costs ${item.price} coins. You need <b>${item.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn" data-m="ok">Okay</button><button class="btn" data-m="save">🐷 ${(()=>{ const g = saveGoalNow(); return g && g.c===cat && g.it.id===item.id ? 'Saving for it' : 'Save for it'; })()}</button><button class="btn big grass" data-m="play" data-default>Go play</button></div>`, {ok:closeModal, play:()=>go('home'), save:()=>saveGoalModal(cat, item)});
     return;
   }
   openModal(`<h2>Buy ${esc(item.name)}?</h2><p style="display:flex;align-items:center;gap:6px;justify-content:center;font-family:var(--display);font-weight:800;font-size:30px"><span style="width:36px">${ICON.coin}</span>${item.price}</p><p>You have ${P.coins} coins.</p>

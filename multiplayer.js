@@ -12,15 +12,34 @@
   let ws = null, myId = null, lobby = [], fighterChoice = 'pet', battle = null, pending = null, retryT = null;
 
   /* ---------- fighter: what other players see of you ---------- */
+  /* Head start (Dec 16): slower typists get more health and a little more power, matched to their own
+     recent lesson speed (last 10 lessons). 22 wpm or faster gets none; the most is +60% health. It shrinks
+     as a kid gets faster, so getting faster still pays. The server still clamps max (150) and power (2.2). */
+  function typingSpeed(){
+    const r = (P.stats && Array.isArray(P.stats.recentWpm)) ? P.stats.recentWpm.filter(x => x > 0) : [];
+    return r.length ? r.reduce((a,b)=>a+b,0)/r.length : 6;
+  }
+  function headStart(){ return Math.min(1.6, Math.max(1, Math.pow(22/typingSpeed(), .75))); }
+  function boost(f){
+    const h = headStart();
+    f.max = Math.min(150, Math.round(f.max*h)); f.power = Math.min(2.2, Math.round(f.power*Math.sqrt(h)*100)/100);
+    return f;
+  }
   function myFighter(){
     const st = typeof playerStage === 'function' ? playerStage(P) : 0;
     if(fighterChoice !== 'pet' && P.critters && P.critters[fighterChoice] && critterById(fighterChoice)){
       const c = critterById(fighterChoice);
-      return {kind:'critter', id:c.id, name:c.name, max:46 + 8*c.rare, power:1 + .12*c.rare};
+      return boost({kind:'critter', id:c.id, name:c.name, max:46 + 8*c.rare, power:1 + .12*c.rare});
     }
     const pet = activePet();
-    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*(Math.min(st,4)+Math.max(0,st-4)*.5), power:1 + .15*(Math.min(st,4)+Math.max(0,st-4)*.5)};
+    return boost({kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*(Math.min(st,4)+Math.max(0,st-4)*.5), power:1 + .15*(Math.min(st,4)+Math.max(0,st-4)*.5)});
   }
+  function headStartNote(){
+    const h = headStart(), pct = Math.round((h-1)*100);
+    return pct > 0 ? `<p class="note hsnote" style="margin:8px 0 0">⚡ <b>Head start: +${pct}% health</b>, matched to your typing speed (about ${Math.round(typingSpeed())} words a minute). It gets smaller as you get faster.</p>`
+                   : `<p class="note hsnote" style="margin:8px 0 0">⚡ You type fast, so you battle with no head start.</p>`;
+  }
+  window.__mpTest = {myFighter, headStart, typingSpeed};
   // Draw another player's fighter from a small description, never from their raw markup.
   function fighterArt(f){
     if(!f) return '';
@@ -92,7 +111,7 @@
         ${status ? `<p class="note" style="margin:0">${status}</p>` : ''}
       </div>
       <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Your fighter</h3>
-        <div class="pickpartner" style="justify-content:flex-start">${pick('pet', petSVG(pet), pet.name)}${mine.map(c => { const f = typeof myCritter==='function' ? myCritter(c) : c; return pick(c.id, critterSVG(f), f.name); }).join('')}</div></div>
+        <div class="pickpartner" style="justify-content:flex-start">${pick('pet', petSVG(pet), pet.name)}${mine.map(c => { const f = typeof myCritter==='function' ? myCritter(c) : c; return pick(c.id, critterSVG(f), f.name); }).join('')}</div>${headStartNote()}</div>
       <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Players online ${others.length ? `(${others.length})` : ''}</h3>
         ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="ochal" data-id="${esc(p.id)}" ${p.busy?'disabled style="opacity:.5"':''}>${fighterArt(p.fighter)}<b>${esc(p.name)}</b><small>${p.busy ? 'In a battle' : 'Tap to battle'}</small></button>`).join('')}</div>`
           : `<p class="note" style="margin:0">Nobody else is here yet. Stay on this screen and you will see players when they come online.</p>`}
