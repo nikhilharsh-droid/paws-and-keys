@@ -376,6 +376,24 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 .nextstep small{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);font-size:13px}
 .nextstep b{font-family:var(--display);font-size:22px;line-height:1.2}
 .nextstep .ns-go{pointer-events:none;flex:none}
+.unlocks{grid-column:1/-1;padding:10px 14px 14px;background:#F3EEFF}
+.unlocks h3{margin:0 0 8px;font-family:var(--display);font-size:20px}
+.ul-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ul-row{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 4px 0 var(--line);min-width:0}
+.ul-row:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.ul-th{width:62px;height:62px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--paper2)}
+.ul-th svg{width:100%;height:100%}
+.ul-bg{width:100%;height:100%;display:block}
+.ul-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ul-tx small{font-family:var(--display);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ul-tx b{font-family:var(--display);font-size:18px;line-height:1.1}
+.ul-tx>span{font-size:14px;line-height:1.2}
+.ul-bar{position:relative;height:18px;border:2.5px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden;margin-top:3px}
+.ul-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--grass),#7FD99F)}
+.ul-bar em{position:relative;display:block;text-align:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:12px;line-height:13px}
+.opt .lbar{position:absolute;left:10px;right:10px;bottom:5px;height:7px;border-radius:999px;background:#E3E0FF;overflow:hidden}
+.opt .lbar i{display:block;height:100%;background:#7B61FF}
+.opt .price.ok{background:#B2F2BB}
 .meter{position:relative;height:26px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden;max-width:360px;width:100%}
 .meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--grass),#7FD99F);transition:width .6s}
 .meter span{position:relative;display:block;text-align:center;font-family:var(--display);font-weight:800;font-size:15px;line-height:20px}
@@ -741,6 +759,8 @@ body::before{background:
 .pp .tchip{margin-top:2px}
 .foemeet{display:flex;align-items:center;gap:12px;background:var(--paper2);border:3px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left}
 .foemeet svg{width:80px;height:80px;flex:none}
+.easetag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E4F5DD;color:#2F6B22;font-size:.8em;font-weight:700;vertical-align:middle}
+.eased{background:#E4F5DD;color:#2F6B22;border-radius:12px;padding:8px 12px;font-weight:600}
 </style>
 </head><body>
 <div id="app"></div>
@@ -767,7 +787,9 @@ const OUTFIT = [
   {id:'overalls',name:'Overalls',price:140},{id:'jersey',name:'Team Jersey',price:140},{id:'star',name:'Star Sweater',price:160},{id:'hero',name:'Super Cape',price:240},
   {id:'robe',name:'Wizard Robe',price:200},
   // Dec 15 dress-up pack
-  {id:'pajamas',name:'Star Pajamas',price:140},{id:'karate',name:'Karate Gi',price:160},{id:'sweater',name:'Snowflake Sweater',price:160},{id:'astro',name:'Space Suit',price:220}
+  {id:'pajamas',name:'Star Pajamas',price:140},{id:'karate',name:'Karate Gi',price:160},{id:'sweater',name:'Snowflake Sweater',price:160},{id:'astro',name:'Space Suit',price:220},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'quidkit',name:'Quidditch Kit',price:9999,learn:{t:'duel',n:5}},{id:'cloak',name:'Starry Cloak',price:9999,learn:{t:'hwles',n:5}},{id:'wizsweater',name:'House Sweater',price:160}
 ];
 const OUTCOL = [
   {id:'red',name:'Red',c:'#FF5C6C',price:0},{id:'orange',name:'Orange',c:'#FF9F43',price:0},{id:'yellow',name:'Yellow',c:'#FFD43B',price:0},{id:'green',name:'Green',c:'#51CF66',price:0},{id:'blue',name:'Blue',c:'#4C8DFF',price:0},
@@ -780,7 +802,9 @@ const HAT = [
   // Dec 15 dress-up pack
   {id:'santa',name:'Holiday Hat',price:120},{id:'chef',name:'Chef Hat',price:120},{id:'cowboy',name:'Cowboy Hat',price:140},{id:'propeller',name:'Propeller Cap',price:140},{id:'pirate',name:'Pirate Hat',price:160},{id:'tiara',name:'Sparkle Tiara',price:180},
   // earned only in lessons (learn: what to do), never bought with coins
-  {id:'gradcap',name:'Grad Cap',price:9999,learn:{t:'days',n:2}},{id:'keycrown',name:'Key Crown',price:9999,learn:{t:'days',n:15}}
+  {id:'gradcap',name:'Grad Cap',price:9999,learn:{t:'days',n:2}},{id:'keycrown',name:'Key Crown',price:9999,learn:{t:'days',n:15}},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'sortinghat',name:'Sorting Hat',price:9999,learn:{t:'sorted',n:1}},{id:'startip',name:'Starry Wizard Hat',price:180}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -790,10 +814,31 @@ const EXTRA = [
   // earned only in lessons (learn: what to do), never bought with coins
   {id:'goldstar',name:'Gold Star Pin',price:9999,chest:true,learn:{t:'three',n:5}},{id:'medal',name:'Speedy Medal',price:9999,chest:true,learn:{t:'pb',n:3}},
   // Hogwarts (Dec 14): house scarves and round glasses
-  {id:'roundglasses',name:'Round Glasses',price:80},{id:'scarfG',name:'Gryffindor Scarf',price:120},{id:'scarfH',name:'Hufflepuff Scarf',price:120},{id:'scarfR',name:'Ravenclaw Scarf',price:120},{id:'scarfS',name:'Slytherin Scarf',price:120}
+  {id:'roundglasses',name:'Round Glasses',price:80},{id:'scarfG',name:'Gryffindor Scarf',price:120},{id:'scarfH',name:'Hufflepuff Scarf',price:120},{id:'scarfR',name:'Ravenclaw Scarf',price:120},{id:'scarfS',name:'Slytherin Scarf',price:120},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'lightning',name:'Lightning Bolt',price:9999,learn:{t:'duel',n:1}},{id:'owlpal',name:'Owl Pal',price:9999,chest:true,learn:{t:'castle',n:3}},{id:'snitch',name:'Golden Snitch',price:140}
 ];
 // a castle on a hill under the stars, drawn here (Dec 14)
 const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
+// Hogwarts pack 2 backdrops (Dec 16), our own drawings
+const svgBg = s => 'url(data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="none">' + s + '</svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29') + ')';   // no quotes: this goes inside style="" attributes
+const GREATHALL_BG = svgBg('<rect width="200" height="200" fill="#1F2552"/>'
+  + [[18,14],[46,30],[80,10],[112,26],[150,12],[178,34],[30,52],[96,48],[134,56],[168,64],[60,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')
+  + '<rect y="120" width="200" height="80" fill="#6B4423"/><path d="M0,120 L200,120" stroke="#3E2414" stroke-width="3"/>'
+  + '<rect x="0" y="150" width="200" height="10" fill="#8C5E33"/><rect x="0" y="178" width="200" height="10" fill="#8C5E33"/>'
+  + '<path d="M10,96 L10,120 M190,96 L190,120" stroke="#3E2414" stroke-width="6"/><rect x="2" y="84" width="16" height="12" fill="#A6262C"/><rect x="182" y="84" width="16" height="12" fill="#2350A8"/>'
+  + [[26,70],[54,82],[84,66],[118,80],[148,68],[176,86],[40,100],[100,96],[160,102]].map(([x,y])=>`<rect x="${x-3}" y="${y}" width="6" height="16" rx="1.5" fill="#FFF6E0" stroke="#22305A" stroke-width="1"/><ellipse cx="${x}" cy="${y-4}" rx="3" ry="5" fill="#FFD43B"/><ellipse cx="${x}" cy="${y-3}" rx="1.4" ry="2.6" fill="#FF922B"/>`).join(''));
+const PITCH_BG = svgBg('<rect width="200" height="200" fill="#9FD8FF"/><circle cx="166" cy="30" r="12" fill="#FFF3B0"/>'
+  + '<path d="M0,90 L200,90 L200,124 L0,124 Z" fill="#E8DCC4"/>' + [0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*25+2}" y="94" width="21" height="26" fill="${['#A6262C','#F2C14E','#2350A8','#1E7B4A'][i%4]}" opacity=".85"/>`).join('')
+  + '<path d="M0,124 L200,124 L200,200 L0,200 Z" fill="#5BB85B"/><path d="M0,150 Q100,140 200,150" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>'
+  + [[24,40],[44,56],[64,46]].map(([x,top])=>`<path d="M${x},${top+14} L${x},170" stroke="#C9A227" stroke-width="3"/><circle cx="${x}" cy="${top}" r="10" fill="none" stroke="#C9A227" stroke-width="3"/>`).join('')
+  + [[140,46],[160,56],[180,40]].map(([x,top])=>`<path d="M${x},${top+14} L${x},170" stroke="#C9A227" stroke-width="3"/><circle cx="${x}" cy="${top}" r="10" fill="none" stroke="#C9A227" stroke-width="3"/>`).join(''));
+const POTIONS_BG = svgBg('<rect width="200" height="200" fill="#5B6275"/>'
+  + [0,1,2,3,4,5].map(r=>[0,1,2,3,4].map(c=>`<rect x="${c*44+(r%2?-22:0)}" y="${r*34}" width="42" height="32" rx="3" fill="#6C7489"/>`).join('')).join('')
+  + '<rect x="0" y="54" width="200" height="6" fill="#6B4423"/><rect x="0" y="104" width="200" height="6" fill="#6B4423"/>'
+  + [[14,'#51CF66'],[34,'#B197FC'],[56,'#FF8FB1'],[148,'#4DABF7'],[170,'#FFD43B'],[188,'#FF922B']].map(([x,c],i)=>`<rect x="${x-5}" y="${i%2?36:40}" width="10" height="${i%2?18:14}" rx="3" fill="${c}" stroke="#22305A" stroke-width="1.2"/><rect x="${x-2}" y="${i%2?31:35}" width="4" height="5" fill="#C98B4E"/>`).join('')
+  + [[20,'#FF922B'],[44,'#51CF66'],[156,'#B197FC'],[182,'#4DABF7']].map(([x,c],i)=>`<circle cx="${x}" cy="96" r="8" fill="${c}" stroke="#22305A" stroke-width="1.2"/><rect x="${x-2}" y="84" width="4" height="5" fill="#C98B4E"/>`).join('')
+  + '<rect y="150" width="200" height="50" fill="#3F4457"/><path d="M150,176 Q150,150 172,150 Q194,150 194,176 Q194,196 172,196 Q150,196 150,176 Z" fill="#2B2F45" stroke="#22305A" stroke-width="2"/><ellipse cx="172" cy="152" rx="20" ry="5" fill="#69DB7C"/><circle cx="166" cy="142" r="4" fill="#B2F2BB" opacity=".8"/><circle cx="178" cy="134" r="3" fill="#B2F2BB" opacity=".6"/>');
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
   {id:'meadow',name:'Meadow',price:0,css:'radial-gradient(circle at 80% 20%,#FFE27A 0 9%,transparent 10%),linear-gradient(#CFF3FF,#F2FBFF 55%,#8ED89A 55%)'},
@@ -811,7 +856,9 @@ const BG = [
   {id:'snow',name:'Snowy Day',price:140,css:'radial-gradient(circle at 15% 20%,#fff 0 1.4%,transparent 2%),radial-gradient(circle at 45% 10%,#fff 0 1.2%,transparent 1.8%),radial-gradient(circle at 72% 28%,#fff 0 1.4%,transparent 2%),radial-gradient(circle at 88% 12%,#fff 0 1%,transparent 1.6%),radial-gradient(circle at 30% 42%,#fff 0 1%,transparent 1.6%),linear-gradient(#A9C8F0,#E4EEFB 62%,#FFFFFF 62%,#EEF3FA)'},
   {id:'jungle',name:'Jungle',price:140,css:'radial-gradient(ellipse at 10% 0%,#2F9E44 0 22%,transparent 23%),radial-gradient(ellipse at 90% 0%,#37B24D 0 24%,transparent 25%),radial-gradient(ellipse at 50% -8%,#2B8A3E 0 20%,transparent 21%),linear-gradient(#B2F2BB,#D3F9D8 58%,#69DB7C 58%,#40C057)'},
   {id:'reef',name:'Coral Reef',price:160,css:'radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 1.6%,transparent 2.2%),radial-gradient(circle at 26% 20%,rgba(255,255,255,.45) 0 1.1%,transparent 1.6%),radial-gradient(ellipse at 15% 100%,#FF8FB1 0 14%,transparent 15%),radial-gradient(ellipse at 85% 100%,#FFA94D 0 16%,transparent 17%),linear-gradient(#3BC9DB,#1C7ED6)'},
-  {id:'city',name:'City Lights',price:160,css:'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20x%3D%270%27%20y%3D%27110%27%20width%3D%2734%27%20height%3D%2790%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2780%27%20width%3D%2730%27%20height%3D%27120%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%2758%27%20y%3D%27120%27%20width%3D%2726%27%20height%3D%2780%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2782%27%20y%3D%2764%27%20width%3D%2736%27%20height%3D%27136%27%20fill%3D%27%233B3555%27%2F%3E%3Crect%20x%3D%27116%27%20y%3D%27100%27%20width%3D%2728%27%20height%3D%27100%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%27142%27%20y%3D%2776%27%20width%3D%2732%27%20height%3D%27124%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%27172%27%20y%3D%27112%27%20width%3D%2728%27%20height%3D%2788%27%20fill%3D%27%232B2F45%27%2F%3E%3Cg%20fill%3D%27%23FFE066%27%3E%3Crect%20x%3D%275%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27188%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27100%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27136%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27164%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27112%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27168%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27182%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27120%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27148%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27176%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 75% no-repeat,radial-gradient(circle at 82% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 50% 8%,#fff 0 .7%,transparent 1.2%),linear-gradient(#5F3DC4,#F783AC)'}
+  {id:'city',name:'City Lights',price:160,css:'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20x%3D%270%27%20y%3D%27110%27%20width%3D%2734%27%20height%3D%2790%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2780%27%20width%3D%2730%27%20height%3D%27120%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%2758%27%20y%3D%27120%27%20width%3D%2726%27%20height%3D%2780%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2782%27%20y%3D%2764%27%20width%3D%2736%27%20height%3D%27136%27%20fill%3D%27%233B3555%27%2F%3E%3Crect%20x%3D%27116%27%20y%3D%27100%27%20width%3D%2728%27%20height%3D%27100%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%27142%27%20y%3D%2776%27%20width%3D%2732%27%20height%3D%27124%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%27172%27%20y%3D%27112%27%20width%3D%2728%27%20height%3D%2788%27%20fill%3D%27%232B2F45%27%2F%3E%3Cg%20fill%3D%27%23FFE066%27%3E%3Crect%20x%3D%275%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27188%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27100%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27136%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27164%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27112%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27168%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27182%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27120%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27148%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27176%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 75% no-repeat,radial-gradient(circle at 82% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 50% 8%,#fff 0 .7%,transparent 1.2%),linear-gradient(#5F3DC4,#F783AC)'},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'greathall',name:'Great Hall',price:9999,learn:{t:'hwles',n:2},css:GREATHALL_BG},{id:'pitch',name:'Quidditch Pitch',price:9999,learn:{t:'duel',n:8},css:PITCH_BG},{id:'potions',name:'Potions Room',price:160,css:POTIONS_BG}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -820,7 +867,9 @@ const PETS = [
   {id:'penguin',name:'Penguin',price:200,c:'#4A5578'},{id:'lamb',name:'Lamb',price:200,c:'#FFFFFF'},{id:'monkey',name:'Monkey',price:240,c:'#9C6B47'},
   {id:'koala',name:'Koala',price:300,c:'#A9B3C4'},{id:'axolotl',name:'Axolotl',price:300,c:'#FFB3D1'},{id:'phoenix',name:'Phoenix',price:600,c:'#FF7043'},
   // Dec 15 dress-up pack
-  {id:'hedgehog',name:'Hedgehog',price:240,c:'#C9A27E'},{id:'seal',name:'Seal Pup',price:240,c:'#C5CDD8'},{id:'redpanda',name:'Red Panda',price:300,c:'#D9653B'}
+  {id:'hedgehog',name:'Hedgehog',price:240,c:'#C9A27E'},{id:'seal',name:'Seal Pup',price:240,c:'#C5CDD8'},{id:'redpanda',name:'Red Panda',price:300,c:'#D9653B'},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'toad',name:'Toad',price:240,c:'#8DBF5A'}
 ];
 const STARTER_PETS = ['kitten','puppy','bunny'];
 const PETCOL = [
@@ -835,7 +884,9 @@ const PETACC = [
   // Dec 15 dress-up pack
   {id:'bell',name:'Jingle Bell',price:80},{id:'partyhat',name:'Party Hat',price:80},{id:'petscarf',name:'Cozy Scarf',price:100},{id:'sunnies',name:'Sunglasses',price:120},{id:'cape',name:'Hero Cape',price:140},
   // earned only in lessons (learn: what to do), never bought with coins
-  {id:'gradcap',name:'Tiny Grad Cap',price:9999,learn:{t:'days',n:4}}
+  {id:'gradcap',name:'Tiny Grad Cap',price:9999,learn:{t:'days',n:4}},
+  // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
+  {id:'petwizhat',name:'Tiny Wizard Hat',price:9999,learn:{t:'duel',n:3}},{id:'housescarf',name:'House Scarf',price:100}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1071,7 +1122,9 @@ const BADGES = [
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
-const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} different days'], three:['3-star lesson','3-star lessons','Get 3 stars in a lesson {n} times'], pb:['speed record','speed records','Beat your best speed in a lesson {n} times']};
+const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} different days'], three:['3-star lesson','3-star lessons','Get 3 stars in a lesson {n} times'], pb:['speed record','speed records','Beat your best speed in a lesson {n} times'],
+  // Hogwarts rewards (Dec 16): counted from the save as it is, never stored
+  sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch']};
 /* ===== Art: avatar, pets, icons (all original inline SVG) ===== */
 let _sid = 0;
 const find = (list,id) => list.find(x=>x.id===id) || list[0];
@@ -1133,6 +1186,9 @@ function outfitSVG(type, oc, uid){
     case 'karate': return `<path d="${base}" fill="#F8F9FA" ${st}/><path d="M84,164 L112,212 M116,164 L92,206" fill="none" stroke="#22305A" stroke-width="3"/><rect x="46" y="210" width="108" height="12" fill="${oc}" ${st}/><path d="M92,222 L86,242 M108,222 L114,242" stroke="${oc}" stroke-width="7" stroke-linecap="round"/><path d="M92,222 L86,242 M108,222 L114,242" fill="none" stroke="#22305A" stroke-width="1.5"/>`;
     case 'sweater': return `<clipPath id="cl${uid}"><path d="${base}"/></clipPath><path d="${base}" fill="${oc}" ${st}/><g clip-path="url(#cl${uid})"><path d="M0,188 L200,188 M0,234 L200,234" stroke="#fff" stroke-width="6"/>${[56,80,104,128,152].map(x=>`<path d="M${x-6},181 L${x},175 L${x+6},181 L${x},187 Z M${x-6},233 L${x},227 L${x+6},233 L${x},239 Z" fill="#fff"/>`).join('')}<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M100,198 L100,224 M89,205 L111,217 M89,217 L111,205"/></g></g><path d="${base}" fill="none" ${st}/><path d="M82,164 Q100,176 118,164" fill="none" ${st}/>`;
     case 'astro': return `<path d="${base}" fill="#F1F3F5" ${st}/><rect x="78" y="190" width="44" height="30" rx="6" fill="#DEE2E6" ${st}/><circle cx="88" cy="200" r="4" fill="#FF5C6C"/><circle cx="100" cy="200" r="4" fill="#51CF66"/><circle cx="112" cy="200" r="4" fill="#4C8DFF"/><rect x="86" y="208" width="28" height="6" rx="3" fill="${oc}"/><path d="M48,204 L66,204 M152,204 L134,204" stroke="${oc}" stroke-width="7"/><path d="M74,164 Q100,186 126,164" fill="none" stroke="#ADB5BD" stroke-width="8"/><path d="M74,164 Q100,186 126,164" fill="none" ${st}/>`;
+    case 'quidkit': return `<clipPath id="cl${uid}"><path d="${base}"/></clipPath><path d="${base}" fill="${oc}" ${st}/><g clip-path="url(#cl${uid})"><path d="M0,226 L200,226" stroke="#fff" stroke-width="8"/></g><path d="${base}" fill="none" ${st}/><path d="M80,164 L92,182 L100,172 L108,182 L120,164" fill="#fff" ${st}/><path d="M46,196 Q50,174 74,168 L78,190 Q62,190 46,196 Z M154,196 Q150,174 126,168 L122,190 Q138,190 154,196 Z" fill="#A9835A" ${st}/><path d="M84,206 Q74,196 72,208 Q78,212 86,210 Z M116,206 Q126,196 128,208 Q122,212 114,210 Z" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="100" cy="208" r="11" fill="#FFD43B" ${st}/><path d="M94,204 Q100,200 106,204" fill="none" stroke="#E0A100" stroke-width="2"/>`;
+    case 'cloak': return `<path d="M30,244 L44,196 Q52,168 82,162 L118,162 Q148,168 156,196 L170,244 Z" fill="#26306B" ${st}/><path d="M82,162 L100,244 M118,162 L100,244" stroke="#1A2150" stroke-width="3"/>${[[56,210],[72,232],[128,224],[146,206],[66,190],[136,238],[110,232]].map(([x,y],i)=>STAR(x,y,i%3?4:6,'#FFE066')).join('')}<path d="M70,164 Q100,150 130,164 L126,176 Q100,166 74,176 Z" fill="${oc}" ${st}/><circle cx="100" cy="174" r="7" fill="#FFD43B" ${st}/>${STAR(100,174,4,'#fff')}`;
+    case 'wizsweater': return `<clipPath id="cl${uid}"><path d="${base}"/></clipPath><path d="${base}" fill="${oc}" ${st}/><g clip-path="url(#cl${uid})"><rect x="0" y="216" width="200" height="8" fill="${d}"/><rect x="0" y="230" width="200" height="5" fill="${d}"/><path d="M50,200 L60,240 M150,200 L140,240" stroke="${d}" stroke-width="3" stroke-dasharray="3 4"/></g><path d="${base}" fill="none" ${st}/><path d="M80,164 Q100,180 120,164" fill="none" stroke="${d}" stroke-width="7"/><path d="M80,164 Q100,180 120,164" fill="none" ${st}/><circle cx="100" cy="198" r="15" fill="#fff" ${st}/>${STAR(100,199,9,oc,'#22305A')}`;
     default: return `<path d="${base}" fill="${oc}" ${st}/><path d="M82,164 Q100,178 118,164" fill="none" ${st}/>`;
   }
 }
@@ -1145,6 +1201,8 @@ function hatSVG(h){
     case 'flowers': return [[56,74,'#FF8FB1'],[74,60,'#FFD43B'],[100,54,'#B197FC'],[126,60,'#FF8FB1'],[144,74,'#FFD43B']].map(([x,y,c])=>`<g>${[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="6" fill="${c}" stroke="#22305A" stroke-width="2"/>`).join('')}<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#22305A" stroke-width="2"/></g>`).join('');
     case 'crown': return `<path d="M60,70 L58,30 L80,50 L100,22 L120,50 L142,30 L140,70 Z" fill="#FFD43B" ${st}/><circle cx="100" cy="56" r="6" fill="#FF5D8F" ${st}/><circle cx="76" cy="60" r="4" fill="#4DABF7" ${st}/><circle cx="124" cy="60" r="4" fill="#51CF66" ${st}/>`;
     case 'wizard': return `<path d="M54,74 L106,0 L146,74 Z" fill="#7048E8" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#5F3DC4" ${st}/>${STAR(104,40,9,'#FFE066')}${STAR(84,60,5,'#FFE066')}${STAR(124,58,5,'#FFE066')}`;
+    case 'sortinghat': return `<path d="M40,80 Q44,64 68,62 Q84,40 92,12 Q98,2 108,8 Q130,20 118,30 Q112,26 108,30 Q112,48 132,62 Q156,64 160,80 Q100,92 40,80 Z" fill="#8C6B4A" ${st}/><path d="M68,62 Q100,72 132,62" fill="none" stroke="#5C4430" stroke-width="3"/><path d="M84,50 Q90,46 96,50 M104,50 Q110,46 116,50" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M88,58 Q100,64 112,57" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M72,74 L80,70 M120,72 L128,76" stroke="#5C4430" stroke-width="2.5"/><rect x="92" y="24" width="10" height="8" rx="2" fill="#A9835A" stroke="#5C4430" stroke-width="2" transform="rotate(-14 97 28)"/>`;
+    case 'startip': return `<path d="M54,74 Q74,40 92,14 Q100,2 116,6 Q136,14 140,32 Q128,24 116,24 Q130,48 146,74 Z" fill="#1F2552" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#26306B" ${st}/><path d="M64,66 Q100,76 138,66" fill="none" stroke="#FFD43B" stroke-width="4"/><path d="M112,38 A10,10 0 1 0 122,52 A7,7 0 1 1 112,38 Z" fill="#FFE066"/>${STAR(90,50,6,'#FFE066')}${STAR(80,30,4,'#fff')}${STAR(128,60,4,'#fff')}${STAR(140,32,5,'#FFE066','#22305A')}`;
     case 'catears': return `<path d="M50,92 C56,44 144,44 150,92" fill="none" stroke="#22305A" stroke-width="8" stroke-linecap="round"/><path d="M56,64 L60,22 L90,50 Z M144,64 L140,22 L110,50 Z" fill="#3B4256" ${st}/><path d="M63,56 L65,34 L80,49 Z M137,56 L135,34 L120,49 Z" fill="#FF8FB1"/>`;
     case 'bunnyears': return `<path d="M50,92 C56,44 144,44 150,92" fill="none" stroke="#22305A" stroke-width="8" stroke-linecap="round"/><ellipse cx="78" cy="22" rx="13" ry="34" transform="rotate(-12 78 22)" fill="#fff" ${st}/><ellipse cx="124" cy="20" rx="13" ry="34" transform="rotate(14 124 20)" fill="#fff" ${st}/><ellipse cx="78" cy="24" rx="6" ry="24" transform="rotate(-12 78 24)" fill="#FFB3C7"/><ellipse cx="124" cy="22" rx="6" ry="24" transform="rotate(14 124 22)" fill="#FFB3C7"/>`;
     case 'party': return `<path d="M76,64 L100,0 L124,64 Z" fill="#51CF66" ${st}/><path d="M84,44 L116,44 M90,26 L110,26" stroke="#FFD43B" stroke-width="6"/><circle cx="100" cy="2" r="9" fill="#FF5D8F" ${st}/>`;
@@ -1183,9 +1241,12 @@ function extraSVG(x, front){
     if(x==='goldstar') return `<path d="M120,214 L116,232 L126,226 L134,232 L130,214 Z" fill="#FF5D8F" ${st}/>`+STAR(125,204,13,'#FFD43B','#22305A');
     if(x==='medal') return `<path d="M84,158 L100,194 L116,158" fill="none" stroke="#22305A" stroke-width="10" stroke-linejoin="round"/><path d="M84,158 L100,194 L116,158" fill="none" stroke="#4C8DFF" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="204" r="14" fill="#FFC83D" ${st}/><path d="M103,195 L94,206 L100,206 L96,215 L107,202 L101,202 Z" fill="#fff" stroke="#22305A" stroke-width="1.5" stroke-linejoin="round"/>`;
     if(HOUSE_SCARF[x]){ const [m,k] = HOUSE_SCARF[x]; return `<rect x="70" y="156" width="60" height="18" rx="9" fill="${m}" ${st}/><path d="M112,168 L118,204 L104,204 L102,170 Z" fill="${m}" ${st}/><path d="M104,180 L115,180 M104,190 L117,190" stroke="${k}" stroke-width="4"/><path d="M84,157 L84,173 M100,157 L100,173 M116,157 L116,173" stroke="${k}" stroke-width="4"/><path d="M104,204 L104,210 M109,204 L109,210 M114,204 L114,210" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/>`; }
+    if(x==='owlpal') return `<path d="M138,170 L170,170" stroke="#22305A" stroke-width="3" stroke-linecap="round"/><ellipse cx="154" cy="152" rx="14" ry="17" fill="#A27B5C" stroke="#22305A" stroke-width="3"/><ellipse cx="154" cy="158" rx="9" ry="9" fill="#E9D6BF"/><path d="M144,140 L142,130 L150,137 Z M164,140 L166,130 L158,137 Z" fill="#7A5A40" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><circle cx="149" cy="146" r="5" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="159" cy="146" r="5" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="149" cy="147" r="2.4" fill="#22305A"/><circle cx="159" cy="147" r="2.4" fill="#22305A"/><path d="M152,151 L156,151 L154,155 Z" fill="#FFA94D"/><path d="M148,170 L148,174 M160,170 L160,174" stroke="#FFA94D" stroke-width="3" stroke-linecap="round"/>`;
     if(x==='scarf') return `<rect x="70" y="156" width="60" height="18" rx="9" fill="#FF5D8F" ${st}/><path d="M112,168 L118,200 L104,200 L102,170 Z" fill="#FF5D8F" ${st}/><path d="M76,165 L124,165" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`;
     return '';
   }
+  if(x==='lightning') return `<path d="M120,70 L110,84 L118,84 L108,100 L126,80 L118,80 L126,70 Z" fill="#FF5C6C" stroke="#22305A" stroke-width="2" stroke-linejoin="round" opacity=".9"/>`;
+  if(x==='snitch') return `<g transform="translate(166 64)"><path d="M-8,-2 Q-30,-18 -34,-4 Q-28,0 -30,6 Q-18,2 -8,4 Z M8,-2 Q30,-18 34,-4 Q28,0 30,6 Q18,2 8,4 Z" fill="#F8F9FA" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M-26,-6 L-12,0 M26,-6 L12,0" stroke="#ADB5BD" stroke-width="1.5"/><circle r="10" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M-6,-3 Q0,-8 6,-3 M-7,4 Q0,8 7,4" fill="none" stroke="#E0A100" stroke-width="1.8"/><circle cx="-3" cy="-4" r="2.2" fill="#fff"/></g>`;
   if(x==='roundglasses') return `<circle cx="80" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><circle cx="120" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><path d="M93,111 Q100,105 107,111 M67,110 L54,106 M133,110 L146,106" fill="none" stroke="#22305A" stroke-width="3"/>`;
   if(x==='glasses') return `<circle cx="80" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><circle cx="120" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><path d="M95,112 Q100,106 105,112" fill="none" ${st}/>`;
   if(x==='shades') { const h=(cx)=>`<path d="M${cx},${122} C${cx-24},${106} ${cx-14},${92} ${cx},${104} C${cx+14},${92} ${cx+24},${106} ${cx},${122} Z" fill="#FF5D8F" opacity=".9" ${st}/>`; return h(80)+h(120)+`<path d="M92,108 L108,108" ${st}/>`; }
@@ -1250,9 +1311,11 @@ function petSVG(pet, cls='pt', stage){
   if(k==='hedgehog') back+=`<path d="M26,96 L18,82 L30,82 L24,66 L38,72 L38,54 L50,64 L56,48 L64,62 L74,50 L78,66 L90,58 L88,74 L100,72 L94,86 L104,92 L92,100 Z" fill="${dk}" ${st}/>`;
   if(k==='seal') back+=`<path d="M86,104 Q104,110 112,98 Q104,96 100,90 Q96,100 86,98 Z" fill="${fill}" ${st}/>`;
   if(k==='redpanda') back+=`<path d="M86,100 Q116,98 110,64" fill="none" stroke="#22305A" stroke-width="16" stroke-linecap="round"/><path d="M86,100 Q116,98 110,64" fill="none" stroke="${base}" stroke-width="11" stroke-linecap="round"/><path d="M104,96 L112,92 M108,84 L116,82 M110,72 L117,73" stroke="${shade(base,-55)}" stroke-width="5" stroke-linecap="round"/>`;
+  if(k==='toad') back+=`<ellipse cx="30" cy="104" rx="14" ry="7" fill="${dk}" ${st}/><ellipse cx="90" cy="104" rx="14" ry="7" fill="${dk}" ${st}/>`;
   // ears
   if(k==='redpanda') ears=`<path d="M34,42 L34,20 L54,28 Z M86,42 L86,20 L66,28 Z" fill="${fill}" ${st}/><path d="M38,36 L38,25 L48,30 Z M82,36 L82,25 L72,30 Z" fill="#fff"/>`;
   if(k==='hedgehog') ears=`<circle cx="42" cy="30" r="7" fill="${lt}" ${st}/><circle cx="78" cy="30" r="7" fill="${lt}" ${st}/>`;
+  if(k==='toad') ears=`<circle cx="44" cy="34" r="12" fill="${fill}" ${st}/><circle cx="76" cy="34" r="12" fill="${fill}" ${st}/>`;
   if(k==='kitten'||k==='unicorn') ears=`<path d="M36,40 L38,12 L58,30 Z M84,40 L82,12 L62,30 Z" fill="${fill}" ${st}/><path d="M41,34 L42,20 L52,29 Z M79,34 L78,20 L68,29 Z" fill="#FFB3C7"/>`;
   if(k==='fox') ears=`<path d="M34,40 L36,6 L60,30 Z M86,40 L84,6 L60,30 Z" fill="${fill}" ${st}/><path d="M38,30 L39,14 L50,26 Z M82,30 L81,14 L70,26 Z" fill="#3B4256"/>`;
   if(k==='bunny') ears=`<ellipse cx="48" cy="16" rx="9" ry="22" fill="${fill}" ${st}/><ellipse cx="72" cy="16" rx="9" ry="22" fill="${fill}" ${st}/><ellipse cx="48" cy="18" rx="4" ry="15" fill="#FFB3C7"/><ellipse cx="72" cy="18" rx="4" ry="15" fill="#FFB3C7"/>`;
@@ -1279,9 +1342,11 @@ function petSVG(pet, cls='pt', stage){
   if(k==='seal') body = `<ellipse cx="60" cy="94" rx="32" ry="20" fill="${fill}" ${st}/><ellipse cx="60" cy="98" rx="17" ry="12" fill="${lt}"/><ellipse cx="30" cy="104" rx="12" ry="6" transform="rotate(-24 30 104)" fill="${dk}" ${st}/><ellipse cx="90" cy="104" rx="12" ry="6" transform="rotate(24 90 104)" fill="${dk}" ${st}/>`;
   if(k==='hedgehog') body += `<ellipse cx="60" cy="96" rx="16" ry="13" fill="#F3D3B5"/>`;
   if(k==='redpanda') body = `<ellipse cx="60" cy="92" rx="30" ry="22" fill="${shade(base,-55)}" ${st}/><ellipse cx="60" cy="86" rx="24" ry="14" fill="${fill}"/>`;
+  if(k==='toad') body = `<ellipse cx="60" cy="94" rx="34" ry="20" fill="${fill}" ${st}/><ellipse cx="60" cy="100" rx="20" ry="11" fill="${lt}"/>${[[40,86],[78,84],[66,78],[48,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${dk}"/>`).join('')}`;
   const fc = k==='panda'||k==='lamb'||k==='redpanda' ? '#3B4256' : k==='penguin' ? '#FFA94D' : dk;
   const feet = k==='seal' ? '' : `<ellipse cx="46" cy="112" rx="10" ry="6" fill="${fc}" ${st}/><ellipse cx="74" cy="112" rx="10" ry="6" fill="${fc}" ${st}/>`;
   let head = `<circle cx="60" cy="50" r="27" fill="${fill}" ${st}/>`;
+  if(k==='toad') head = `<ellipse cx="60" cy="54" rx="32" ry="22" fill="${fill}" ${st}/><circle cx="44" cy="34" r="12" fill="${fill}"/><circle cx="76" cy="34" r="12" fill="${fill}"/>`;
   if(k==='fox') head += `<path d="M38,56 Q60,82 82,56 Q72,64 60,64 Q48,64 38,56 Z" fill="#fff"/>`;
   if(k==='puppy') head += `<ellipse cx="72" cy="44" rx="9" ry="8" fill="${lt}"/>`;
   if(k==='hamster') head += `<ellipse cx="40" cy="60" rx="9" ry="7" fill="${lt}"/><ellipse cx="80" cy="60" rx="9" ry="7" fill="${lt}"/>`;
@@ -1294,6 +1359,7 @@ function petSVG(pet, cls='pt', stage){
   if(k==='unicorn') extra += `<path d="M54,26 L60,0 L66,26 Z" fill="#FFE066" ${st}/><path d="M56,18 L64,16 M57,10 L63,9" stroke="#E0A100" stroke-width="2"/><path d="M38,36 Q30,52 38,68 Q42,52 50,40 Z" fill="#B197FC" ${st}/><path d="M44,28 Q36,40 42,52 Q48,40 56,32 Z" fill="#FF8FB1" ${st}/>`;
   // face
   if(k==='owl') face = `<circle cx="49" cy="50" r="10" fill="#fff" ${st}/><circle cx="71" cy="50" r="10" fill="#fff" ${st}/><circle cx="49" cy="51" r="5" fill="#22305A"/><circle cx="71" cy="51" r="5" fill="#22305A"/><circle cx="51" cy="49" r="1.8" fill="#fff"/><circle cx="73" cy="49" r="1.8" fill="#fff"/><path d="M56,58 L64,58 L60,66 Z" fill="#FFA94D" ${st}/>`;
+  else if(k==='toad') face = `<circle cx="44" cy="33" r="6" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="76" cy="33" r="6" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="45" cy="34" r="3.4" fill="#22305A"/><circle cx="77" cy="34" r="3.4" fill="#22305A"/><circle cx="46" cy="32.5" r="1.2" fill="#fff"/><circle cx="78" cy="32.5" r="1.2" fill="#fff"/><path d="M38,58 Q60,72 82,58" fill="none" stroke="#22305A" stroke-width="2.6" stroke-linecap="round"/><circle cx="54" cy="52" r="1.4" fill="#22305A"/><circle cx="66" cy="52" r="1.4" fill="#22305A"/><ellipse cx="36" cy="58" rx="5" ry="3.5" fill="#FF7A9A" opacity=".4"/><ellipse cx="84" cy="58" rx="5" ry="3.5" fill="#FF7A9A" opacity=".4"/>`;
   else {
     const ec = k==='panda' ? '#fff' : '#22305A';
     face = `<circle cx="49" cy="50" r="4.6" fill="${k==='panda'?'#22305A':ec}"/><circle cx="71" cy="50" r="4.6" fill="${k==='panda'?'#22305A':ec}"/><circle cx="50.5" cy="48.5" r="1.7" fill="#fff"/><circle cx="72.5" cy="48.5" r="1.7" fill="#fff"/>`;
@@ -1325,6 +1391,9 @@ function petAccSVG(a){
     case 'partyhat': return `<path d="M64,26 L76,0 L88,26 Z" fill="#9775FA" ${st}/><path d="M68,18 L84,18 M71,10 L81,10" stroke="#FFD43B" stroke-width="3"/><circle cx="76" cy="1" r="4" fill="#FF5D8F" ${st}/>`;
     case 'petscarf': return `<path d="M36,68 Q60,80 84,68 L84,76 Q60,88 36,76 Z" fill="#4C8DFF" ${st}/><path d="M66,78 L72,96 L62,96 L60,80 Z" fill="#4C8DFF" ${st}/><path d="M42,72 L42,78 M54,76 L54,82 M66,76 L66,82 M78,72 L78,78" stroke="#fff" stroke-width="3"/>`;
     case 'sunnies': return `<rect x="38" y="42" width="20" height="14" rx="6" fill="#22305A" opacity=".92" ${st}/><rect x="62" y="42" width="20" height="14" rx="6" fill="#22305A" opacity=".92" ${st}/><path d="M58,47 L62,47" ${st}/><path d="M42,46 L48,44 M66,46 L72,44" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+    case 'petwizhat': return `<path d="M44,26 L64,-6 L76,26 Z" fill="#7048E8" ${st}/><ellipse cx="60" cy="26" rx="22" ry="5" fill="#5F3DC4" ${st}/>${STAR(62,12,4,'#FFE066')}${STAR(54,21,2.5,'#FFE066')}`;
+    case 'housescarf': { const h = (typeof P!=='undefined' && P && P.hw && P.hw.house && typeof houseOf==='function') ? houseOf(P.hw.house) : {col:'#A6262C', c2:'#F2C14E'};
+      return `<path d="M36,68 Q60,80 84,68 L84,76 Q60,88 36,76 Z" fill="${h.col}" ${st}/><path d="M66,78 L72,96 L62,96 L60,80 Z" fill="${h.col}" ${st}/><path d="M48,72 L48,80 M60,74 L60,82 M72,72 L72,80" stroke="${h.c2}" stroke-width="4"/><path d="M63,86 L70,86 M64,91 L71,91" stroke="${h.c2}" stroke-width="3"/>`; }
     case 'crown': return `<path d="M46,26 L46,10 L54,18 L60,6 L66,18 L74,10 L74,26 Z" fill="#FFD43B" ${st}/><circle cx="60" cy="20" r="2.5" fill="#FF5D8F"/>`;
   }
   return '';
@@ -2241,11 +2310,15 @@ function fixPlayer(p){
   if(!p.learn || typeof p.learn!=='object') p.learn = {days:0,last:'',three:0,pb:0};
   for(const k of ['days','three','pb']) if(typeof p.learn[k]!=='number' || !(p.learn[k]>=0)) p.learn[k] = 0;
   if(typeof p.learn.last!=='string') p.learn.last = '';
+  if(!Array.isArray(p.hwSeen)) p.hwSeen = [];   // Hogwarts rewards already announced (Dec 16)
   if(!p.gameKeys || typeof p.gameKeys!=='object' || Array.isArray(p.gameKeys)) p.gameKeys = {};
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
   if(!['gentle','standard'].includes(p.settings.speedLevel)) p.settings.speedLevel = 'gentle';
   if(typeof p.settings.hwEarly!=='boolean') p.settings.hwEarly = HW_EARLY_KIDS.includes(p.id);
+  if(typeof p.settings.autoEase!=='boolean') p.settings.autoEase = true;
+  if(!p.ease || typeof p.ease!=='object' || !p.ease.lessons){ p.ease = {lessons:{}, carry:0, log:[]}; if(p.lessons && p.wpmLog) easeBackfill(p); }
+  if(!Array.isArray(p.ease.log)) p.ease.log = []; if(typeof p.ease.carry!=='number') p.ease.carry = 0;
   const d = blankPlayer(p.name||'Player');
   for(const k of Object.keys(d)){
     if(p[k]===undefined) p[k]=d[k];
@@ -2305,9 +2378,9 @@ function blankPlayer(name){
     path:{lesson:-1,m:0,plays:0},
     fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{}, gameKeys:{},
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
-    settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle'},
+    settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[]},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, hwSeen:[], limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0}};
 }
 
@@ -2435,7 +2508,35 @@ const shiftedOf = k => SHIFTED[k] || k.toUpperCase();
 const activePet = () => P.pets.find(x=>x.uid===P.activePet) || P.pets[0];
 const lessonDone = i => !!(P.lessons[i] && P.lessons[i].stars);  // a lesson earns stars only once its speed goal is met
 // each lesson asks for a little more speed; Gentle suits a beginner, Standard an older kid. Set per kid in Grown-ups.
-function lessonTarget(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
+// auto ease-off (Dec 16): after EASE_NEED close misses on a lesson (accuracy met, speed just short) its goal drops 1 wpm,
+// then 1 more for every EASE_STEP further close misses, never more than EASE_MAX below normal or under 80% of normal.
+// Passing an eased lesson carries the ease to the next lessons, 1 wpm less with each lesson passed, so goals climb back.
+const EASE_NEED = 3, EASE_STEP = 2, EASE_MAX = 3;
+const easeRoom = base => Math.max(0, Math.min(EASE_MAX, base - Math.ceil(base*0.8)));
+const easeClose = (wpm, target) => wpm < target && wpm >= target - Math.max(2, Math.round(target*0.15));
+function easeOffFor(i, p=P){ const e = p.ease; if(!e || !p.settings || p.settings.autoEase===false) return 0; if(p.lessons[i] && p.lessons[i].stars) return 0;
+  const base = lessonBase(i, p); if(!base) return 0; const r = e.lessons && e.lessons[i]; return Math.min(easeRoom(base), Math.max((r&&r.off)||0, e.carry||0)); }
+function lessonTarget(i, p=P){ return lessonBase(i, p) - easeOffFor(i, p); }
+const easeTag = i => lessonTarget(i) < lessonBase(i) ? ` <span class="easetag">🌱 a bit easier</span>` : '';
+function easeMiss(p, i, d){ const e = p.ease, base = lessonBase(i, p), r = e.lessons[i] || (e.lessons[i] = {miss:0, off:0});
+  const before = lessonTarget(i, p); r.miss++; const want = r.miss >= EASE_NEED ? 1 + Math.floor((r.miss-EASE_NEED)/EASE_STEP) : 0;
+  if(want > r.off) r.off = Math.min(want, easeRoom(base)); const after = lessonTarget(i, p);
+  if(after < before){ r.at = d; e.log = [...e.log, {d, i, from:base, to:after}].slice(-20); return after; } return 0; }
+function easePass(p, i, target){ const e = p.ease, base = lessonBase(i, p), used = Math.max(0, base - target);
+  if(used) e.log = [...e.log, {d:dayStr(), i, from:base, to:target, pass:1}].slice(-20);
+  if(e.lessons[i]) e.lessons[i].done = dayStr(); e.carry = Math.max(0, used - 1); }
+function easeBackfill(p){ const done = i => p.lessons[i] && p.lessons[i].stars;   // count close misses already in the speed log, once
+  (p.wpmLog||[]).forEach(x => { const i = x[3], L = LESSONS[i]; if(i==null || !L || done(i)) return; const t = lessonTarget(i, p);
+    if(t && x[2] >= Math.round((L.acc||0)*100) && easeClose(x[1], t)) easeMiss(p, i, x[0]); }); }
+function easeCell(p){ const e = p.ease || {lessons:{}, log:[]}, on = p.settings.autoEase!==false, md = d => { const t = new Date(d+'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
+  const name = i => esc((LESSONS[i]||{}).title || 'Lesson '+i);
+  const now = Object.keys(e.lessons||{}).map(Number).filter(i => lessonTarget(i, p) < lessonBase(i, p)).map(i => `<div>${name(i)}: <b>${lessonBase(i,p)} → ${lessonTarget(i,p)} wpm</b>${e.lessons[i].at ? ' since '+md(e.lessons[i].at) : ''}</div>`);
+  if(e.carry) now.push(`<div>Next lessons: ${e.carry} wpm easier, climbing back 1 per lesson passed</div>`);
+  const close = Object.entries(e.lessons||{}).filter(([i,r]) => !r.done && !r.off && r.miss).map(([i,r]) => `<div class="note">${name(+i)}: ${r.miss} of ${EASE_NEED} close tries</div>`);
+  const log = (e.log||[]).slice(-3).reverse().map(x => `<div class="note">${md(x.d)}: ${name(x.i)} ${x.pass ? 'passed at '+x.to+' wpm (normal '+x.from+')' : 'eased '+x.from+' → '+x.to+' wpm'}</div>`);
+  return `<button class="btn small ${on?'grass':''}" data-act="gease" data-id="${p.id}" aria-pressed="${on}">🌱 Auto ease-off: ${on?'On':'Off'}</button>`
+    + (on ? (now.join('') + close.join('') || `<div class="note">${(e.log||[]).length ? 'Nothing eased right now' : 'Not needed so far'}</div>`) : '') + log.join(''); }
+function lessonBase(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(const i of LESSON_ORDER) if(!lessonDone(i)) return i; return LAST_LESSON; };
 const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) return true;
@@ -2445,14 +2546,32 @@ const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) retu
 const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
-  const item = find(CATS[cat], id); return (item.price===0 && !item.learn) || P.owned.includes(cat+':'+id);
+  const item = find(CATS[cat], id); return (item.price===0 && !item.learn) || P.owned.includes(cat+':'+id) || (isHwLearn(item) && learnHave(item) >= item.learn.n);
 }
 /* ---------- lesson rewards: items only lessons can unlock ---------- */
 const lessonToday = () => !!(P && P.learn && P.learn.last === dayStr());
-function learnItems(){ const out = []; for(const cat of ['hat','extra','bg','petAcc']) for(const it of CATS[cat]) if(it.learn) out.push([cat, it]); return out; }
-const learnHave = (it, p=P) => Math.min(it.learn.n, (p.learn && p.learn[it.learn.t]) || 0);
-function learnText(it){ return LEARN_WHAT[it.learn.t][2].replace('{n}', it.learn.n); }
-function priceTag(it){ return it.learn ? `<span class="price learn">🎓 ${learnHave(it)}/${it.learn.n}</span>` : `<span class="price">${ICON.coin}${it.price}</span>`; }
+function learnItems(){ const out = []; for(const cat of ['outfit','hat','extra','bg','petAcc']) for(const it of CATS[cat]) if(it.learn) out.push([cat, it]); return out; }
+// Hogwarts rewards (Dec 16) are counted from what the save already holds, so they need no new saved counters
+const LEARN_CALC = {
+  sorted: p => (p.hw && p.hw.house) ? 1 : 0,
+  duel: p => (p.hw && p.hw.wins) || 0,
+  hwles: p => LESSONS.reduce((n, L, i) => n + (L.stage===9 && p.lessons && p.lessons[i] && p.lessons[i].stars ? 1 : 0), 0),
+  castle: p => CRITTERS.filter(c => c.hab===7 && p.critters && p.critters[c.id]).length
+};
+const isHwLearn = it => !!(it && it.learn && LEARN_CALC[it.learn.t]);
+const learnHave = (it, p=P) => Math.min(it.learn.n, LEARN_CALC[it.learn.t] ? LEARN_CALC[it.learn.t](p) : ((p.learn && p.learn[it.learn.t]) || 0));
+function learnText(it){ return LEARN_WHAT[it.learn.t][2].replace('{n}', it.learn.n).replace('{s}', it.learn.n===1 ? '' : 's'); }
+function priceTag(it){ return it.learn ? `<span class="price learn">${isHwLearn(it)?'🪄':'🎓'} ${learnHave(it)}/${it.learn.n}</span><span class="lbar"><i style="width:${Math.round(learnHave(it)/it.learn.n*100)}%"></i></span>` : `<span class="price${P && P.coins>=it.price ? ' ok' : ''}">${ICON.coin}${it.price}</span>`; }
+// tells a kid once about each Hogwarts reward they have earned (remembered in p.hwSeen)
+function hwRewardToasts(at=900){
+  if(!P || !Array.isArray(P.hwSeen)) return 0;
+  const got = learnItems().filter(([c, it]) => isHwLearn(it) && learnHave(it) >= it.learn.n && !P.hwSeen.includes(c+':'+it.id));
+  if(!got.length) return 0;
+  got.forEach(([c, it]) => P.hwSeen.push(c+':'+it.id)); save();
+  got.forEach(([c, it], i) => setTimeout(()=>{ toast(`<span style="font-size:30px">🪄</span><span>Hogwarts reward: <b>${esc(it.name)}</b>! Find it in ${c==='petAcc'?'Pets':'Dress Up'}.</span>`, 3000); sfx('badge'); confetti(); }, at + i*3200));
+  setTimeout(()=>say(`You earned ${got.map(x=>x[1].name).join(' and ')} at Hogwarts!`), at);
+  return got.length;
+}
 // after a lesson run: count it, then hand out any reward that is now earned
 function learnTick({day=false, three=false, pb=false}={}){
   const L = P.learn, d = dayStr(), firstToday = day && L.last !== d;
@@ -2460,7 +2579,7 @@ function learnTick({day=false, three=false, pb=false}={}){
   if(three) L.three++;
   if(pb) L.pb++;
   const got = [];
-  for(const [cat, it] of learnItems()) if(learnHave(it) >= it.learn.n && !P.owned.includes(cat+':'+it.id)){ P.owned.push(cat+':'+it.id); got.push([cat, it]); }
+  for(const [cat, it] of learnItems()) if(!isHwLearn(it) && learnHave(it) >= it.learn.n && !P.owned.includes(cat+':'+it.id)){ P.owned.push(cat+':'+it.id); got.push([cat, it]); }
   return {got, firstToday};
 }
 function learnToasts(r, at=1400){
@@ -2472,10 +2591,18 @@ function learnToasts(r, at=1400){
   for(const [cat, it] of r.got) msgs.push([`<span style="font-size:30px">🎓</span> Lesson reward: <b>${esc(it.name)}</b>! Find it in ${cat==='petAcc'?'Pets':'Dress Up'}.`, true]);
   msgs.forEach(([m, big], i)=>setTimeout(()=>{ toast(m, 3000); if(big){ sfx('badge'); confetti(); } }, at + i*3200));
   if(r.got.length) setTimeout(()=>say(`You earned ${r.got.map(x=>x[1].name).join(' and ')} in lessons!`), at + (r.firstToday?3200:0));
+  hwRewardToasts(at + msgs.length*3200);
 }
 function learnInfo(cat, it){
   const have = learnHave(it);
   sfx('pet');
+  if(isHwLearn(it)){
+    openModal(`<div style="font-size:64px;line-height:1">🪄</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned at Hogwarts!</p>
+      <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
+      <div class="meter" role="img" aria-label="${have} of ${it.learn.n}"><i style="width:${Math.round(have/it.learn.n*100)}%"></i><span>${have} of ${it.learn.n}</span></div>
+      <div class="acts"><button class="btn" data-m="no">Okay</button><button class="btn big grass" data-m="go" data-default>Go to Hogwarts</button></div>`, {no:closeModal, go:()=>go('hogwarts')});
+    say(learnText(it)); return;
+  }
   openModal(`<div style="font-size:64px;line-height:1">🎓</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned in lessons!</p>
     <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
     <div class="meter" role="img" aria-label="${have} of ${it.learn.n}"><i style="width:${Math.round(have/it.learn.n*100)}%"></i><span>${have} of ${it.learn.n}</span></div>
@@ -2524,6 +2651,43 @@ function nextStepCard(){
   const s = nextStep(); if(s.kind==='free') return '';
   if(s.kind==='lesson') return `<button class="card nextstep" data-act="step"><span class="ns-ic">${LESSONS[s.idx].kind==='hands'?'✋':'⌨️'}</span><span class="ns-tx"><small>Next step</small><b>Lesson: ${esc(LESSONS[s.idx].title)}</b>${P.path && P.path.m>=100 && P.path.lesson===s.idx-1 ? `<span>You mastered ${keyChipsHTML(focusKeysOf(P.path.lesson))}. Time to learn more!</span>` : (LESSONS[s.idx].kind==='hands' ? '<span>Learn where your fingers live on the keyboard.</span>' : s.idx > CORE_LAST ? `<span>${esc(STAGES[LESSONS[s.idx].stage].name)}: level up your typing.</span>` : LESSONS[s.idx].keys ? '<span>Learn new keys, then practice them in a game.</span>' : '<span>Type real words and sentences.</span>')}</span><span class="btn big grass ns-go">Go</span></button>`;
   return `<button class="card nextstep game" data-act="step"><span class="ns-ic">🎮</span><span class="ns-tx"><small>Next step</small><b>Practice ${keyChipsHTML(focusKeys())} in ${GAME_NAME[s.game]}</b>${meterHTML(P.path.m)}</span><span class="btn big grass ns-go">Play</span></button>`;
+}
+/* ---------- Next to unlock (Dec 16): shows a kid what to do next to get more stuff ---------- */
+function unlockThumb(cat, it){
+  if(cat==='bg') return `<span class="ul-bg" style="background:${it.css}"></span>`;
+  if(cat==='pet') return petSVG({kind:it.id});
+  if(cat==='petAcc') return petSVG({...activePet(), acc:it.id});
+  if(cat==='form') return petSVG(activePet(), 'pt', it.stage);
+  const av = {...P.avatar, [cat]:it.id};
+  if(cat==='extra' && it.chest) return avatarSVG(av).replace('viewBox="0 0 200 244"','viewBox="40 140 120 104"');
+  if(cat==='outfit') return avatarSVG(av).replace('viewBox="0 0 200 244"','viewBox="20 120 160 124"');
+  return faceSVG(av).replace('viewBox="30 30 140 140"', cat==='hat'?'viewBox="20 -6 160 160"':'viewBox="30 30 140 140"');
+}
+function nextUnlocks(){
+  const hw = it => typeof isHwLearn==='function' && isHwLearn(it);
+  const shopOf = c => c==='pet'||c==='petAcc' ? 'pets' : 'studio';
+  // earned rewards, closest to done first
+  const earned = learnItems().filter(([c, it]) => !owns(c, it.id)).map(([c, it]) => ({c, it, have:learnHave(it), n:it.learn.n}))
+    .sort((a, b) => (b.have/b.n - a.have/a.n) || ((a.n-a.have) - (b.n-b.have)));
+  const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:hw(e.it)?'🪄 Earn it':'🎓 Earn it', to: hw(e.it) ? ['hogwarts'] : ['step']}));
+  // the next thing to buy with coins
+  const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !owns(c, it.id)).map(it => ({c, it})));
+  // a pet they can buy first, then any bigger item they can buy, else the cheapest new pet to save up for
+  const byPrice = (a, b) => b.it.price - a.it.price;
+  const can = pool.filter(x => x.c==='pet' && x.it.price <= P.coins).sort(byPrice)[0] || pool.filter(x => x.it.price >= 100 && x.it.price <= P.coins).sort(byPrice)[0];
+  const goal = pool.filter(x => x.c==='pet' && x.it.price > P.coins).sort((a, b) => a.it.price - b.it.price)[0] || pool.filter(x => x.it.price > P.coins).sort((a, b) => a.it.price - b.it.price)[0];
+  const coinRow = can ? {cat:can.c, it:can.it, name:can.it.name, have:1, n:1, text:'You have enough coins to buy it!', tag:'🛍️ Buy it', to:[shopOf(can.c), can.c==='pet'?'adopt':can.c==='petAcc'?'acc':can.c]}
+    : goal ? {cat:goal.c, it:goal.it, name:goal.it.name, have:P.coins, n:goal.it.price, text:`${goal.it.price - P.coins} more coins. Lessons and games give coins.`, tag:'🪙 Save up', to:['step']} : null;
+  // the pet's next form
+  const s = playerStage(P), nf = PET_FORMS[s+1];
+  const formRow = nf ? {cat:'form', it:{stage:s+1}, name:`${nf.name} form`, have:0, n:0, text:`Finish ${nf.why} to grow ${activePet().name}!`, tag:'🐾 Grow', to:['step']} : null;
+  return [rows[0], coinRow, formRow || rows[1], rows[1]].filter(Boolean).filter((r, i, a) => a.indexOf(r)===i).slice(0, 3);
+}
+function nextUnlocksCard(){
+  const rows = nextUnlocks(); if(!rows.length) return '';
+  return `<div class="card unlocks"><h3>🔓 Next to unlock</h3><div class="ul-rows">${rows.map((r, i) => `<button class="ul-row" data-act="ulgo" data-i="${i}">
+    <span class="ul-th">${unlockThumb(r.cat, r.it)}</span><span class="ul-tx"><small>${r.tag}</small><b>${esc(r.name)}</b><span>${esc(r.text)}</span>
+    ${r.n ? `<span class="ul-bar" role="img" aria-label="${r.have} of ${r.n}"><i style="width:${Math.round(Math.min(1, r.have/r.n)*100)}%"></i><em>${r.n===1 && r.have>=1 ? 'Ready!' : r.have+' / '+r.n}</em></span>` : ''}</span></button>`).join('')}</div></div>`;
 }
 function focusKeysOf(i){ return [...(LESSONS[i].keys||'').replace(/[^a-z]/g,'')]; }
 function gameWords(){
@@ -3360,6 +3524,7 @@ SCREENS.speed = () => {
 };
 
 SCREENS.home = () => {
+  hwRewardToasts(1200);
   currentScreen='home';
   const nl = nextLesson(), pet = activePet();
   const doneCount = LESSONS.filter((l,i)=>lessonDone(i)).length;
@@ -3374,6 +3539,7 @@ SCREENS.home = () => {
     ${goalCard(dc, today)}</div>
     <div class="tiles">
       ${nextStepCard()}
+      ${nextUnlocksCard()}
       <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done</p>${keysArt()}</button>
       <button class="tile speedt" data-act="speed"><h3>My Speed</h3><p><b>${speedNow(P)}</b> words a minute</p><p>Next goal: <b>${speedGoal(P)}</b></p><span class="art">${speedChartSVG(P, 10, true)}</span></button>
       <button class="tile gymt" data-act="gym"><h3>Finger Gym</h3><p>${trickyFinger()?'Practice your '+esc(FINGER_NAME[trickyFinger()].toLowerCase()):'Quiz and drills for every finger'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">💪</span></button>
@@ -3395,6 +3561,7 @@ SCREENS.home = () => {
   SCR.petme = b => { petHearts(b); };
   SCR.chest = () => openChest();
   SCR.step = () => goStep(nextStep());
+  SCR.ulgo = b => { const r = nextUnlocks()[+b.dataset.i]; if(!r) return; say(r.text); if(r.to[0]==='step') goStep(nextStep()); else go(r.to[0], r.to[1]); };
   const evo = checkEvolution();
   if(!evo && P.daily.gift !== today){
     P.daily.gift = today; save();
@@ -3504,7 +3671,10 @@ SCREENS.lesson = idx => {
     const mins = (L.timed && S.timeUp ? L.timed*1000 : Math.max(S.ms, 1500))/60000, wpm = Math.round((S.chars/5)/mins);
     const stars = acc>=.97 ? 3 : acc>=.9 ? 2 : 1;
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
-    const target = lessonTarget(idx), needAcc = L.acc || 0, accOK = acc >= needAcc, fast = wpm >= target && accOK;
+    let target = lessonTarget(idx); const needAcc = L.acc || 0, accOK = acc >= needAcc;
+    const eased = !lessonDone(idx) && accOK && P.settings.autoEase!==false && easeClose(wpm, target) ? easeMiss(P, idx, dayStr()) : 0;   // auto ease-off
+    if(eased) target = eased;
+    const fast = wpm >= target && accOK;
     const passedBefore = lessonDone(idx), passed = passedBefore || fast;
     const onPath = idx === nextLesson() || (lessonDone(LAST_LESSON) && idx > CORE_LAST);   // your next lesson, or any extra lesson once all are done
     const firstTime = !passedBefore && fast;
@@ -3515,7 +3685,7 @@ SCREENS.lesson = idx => {
     const eyesBonus = eyes && !prev.eyes && passed ? 7 : 0;   // once per lesson
     // replaying a lesson without doing better pays very little, so coins come from learning new keys
     const coins = firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
-    if(firstTime) grantRounds();
+    if(firstTime){ grantRounds(); if(P.settings.autoEase!==false) easePass(P, idx, target); }
     if(L.keys && idx<=CORE_LAST && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
     if((eyes && passed) || prev.eyes) P.lessons[idx].eyes = 1;
@@ -3527,13 +3697,14 @@ SCREENS.lesson = idx => {
     const goalMsg = recordActivity(Date.now()-S.start);
     learnToasts(learnTick({day: onPath, three: stars===3 && passed, pb: (prev.plays||0) > 0 && wpm > (prev.bestWpm||0) && accOK}));
     const badges = checkBadges({sharp: S.firstOK===S.chars});
+    const easeMsg = eased ? `<p class="eased">🌱 Good news! You came so close so many times that this lesson's goal is now <b>${eased} words a minute</b>${fast ? ', and you made it!' : '.'}</p>` : '';
     if(!passed){
       sfx('pet');
-      say(wpm < target ? `So close! You typed ${wpm} words a minute. Try again to reach ${target}.` : `So close! You got ${Math.round(acc*100)} percent right. Try again to get ${Math.round(needAcc*100)} percent.`);
+      say(eased ? `So close! Good news: the goal is now ${eased} words a minute. Try again!` : wpm < target ? `So close! You typed ${wpm} words a minute. Try again to reach ${target}.` : `So close! You got ${Math.round(acc*100)} percent right. Try again to get ${Math.round(needAcc*100)} percent.`);
       openModal(`<h2>So close!</h2>
         <div class="speedmeter" role="img" aria-label="${wpm} of ${target} words a minute"><i style="width:${Math.min(100,Math.round(wpm/target*100))}%"></i><span>${wpm} of ${target} words a minute</span></div>
         <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coin</span></div></div>
-        <p>${wpm < target ? `Reach <b>${target} words a minute</b>${needAcc ? ` with <b>${Math.round(needAcc*100)}% right</b>` : ''} to finish this lesson. Keep your fingers on home and let them flow!` : `Fast enough! Now get <b>${Math.round(needAcc*100)}% right</b> to finish. Slow down a little and aim for right on the first try.`}</p>
+        ${easeMsg}<p>${wpm < target ? `Reach <b>${target} words a minute</b>${needAcc ? ` with <b>${Math.round(needAcc*100)}% right</b>` : ''} to finish this lesson. Keep your fingers on home and let them flow!` : `Fast enough! Now get <b>${Math.round(needAcc*100)}% right</b> to finish. Slow down a little and aim for right on the first try.`}</p>
         ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), again:()=>go('lesson', idx) });
       setTimeout(()=>badgeToasts(badges), 900);
       return;
@@ -3543,7 +3714,7 @@ SCREENS.lesson = idx => {
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
     say(stars===3 ? 'Perfect! Three stars!' : stars===2 ? 'Great job! Two stars!' : 'You did it! Keep practicing for more stars.');
     openModal(`<h2>${stars===3?'Perfect!':stars===2?'Great job!':'You did it!'}</h2>
-      <div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>
+      <div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>${easeMsg}
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
       ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
@@ -3569,7 +3740,7 @@ SCREENS.lesson = idx => {
   const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[fingerOf(k)]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   const setIntro = (msg, extra='') => { intro.innerHTML = `${nk.length?`<div class="chips">${keyChips}</div>`:''}<p class="istep">${msg}</p>${extra}`; };
   if(!nk.length){
-    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
+    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
     say(L.tip + ' Press the space bar to start.');
     waitKey(' ').then(()=>{ if(T0.alive()) begin(); });
     return;
@@ -3603,7 +3774,7 @@ SCREENS.lesson = idx => {
         cheer(rnd(CHEERS)); kbHighlight(null); await T0.wait(350);
       }
       $$('.kchip').forEach(c=>c.classList.remove('on'));
-      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
+      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${coachNote}<p class="note">or press the space bar</p>`);
       say('Now type the lines. Fingers back home after every reach. Press the space bar to start.');
       await waitKey(' ');
       if(T0.alive()) begin();
@@ -4042,8 +4213,8 @@ SCREENS.pets = (tab='mine') => {
     const pet = activePet();
     let opts = '';
     if(tab==='mine') opts = P.pets.map(p=>`<button class="opt ${p.uid===P.activePet?'on':''}" data-act="pchoose" data-id="${p.uid}"><span class="th">${petSVG(p)}</span><span class="nm">${esc(p.name)}</span></button>`).join('');
-    if(tab==='adopt') opts = PETS.map(k=>{ const own=owns('pet',k.id); return `<button class="opt ${own?'on':'locked'}" data-act="padopt" data-id="${k.id}"><span class="th">${petSVG({kind:k.id})}</span><span class="nm">${esc(k.name)}${own?' (yours)':''}</span>${own?'':`<span class="price">${ICON.coin}${k.price}</span>`}</button>`; }).join('');
-    if(tab==='color') opts = PETCOL.map(c=>{ const own=owns('petColor',c.id); return `<button class="opt ${pet.color===c.id?'on':''} ${own?'':'locked'}" data-act="pcol" data-id="${c.id}"><span class="th">${petSVG({...pet,color:c.id,acc:'none'})}</span><span class="nm">${esc(c.name)}</span>${own?'':`<span class="price">${ICON.coin}${c.price}</span>`}</button>`; }).join('');
+    if(tab==='adopt') opts = PETS.map(k=>{ const own=owns('pet',k.id); return `<button class="opt ${own?'on':'locked'}" data-act="padopt" data-id="${k.id}"><span class="th">${petSVG({kind:k.id})}</span><span class="nm">${esc(k.name)}${own?' (yours)':''}</span>${own?'':priceTag(k)}</button>`; }).join('');
+    if(tab==='color') opts = PETCOL.map(c=>{ const own=owns('petColor',c.id); return `<button class="opt ${pet.color===c.id?'on':''} ${own?'':'locked'}" data-act="pcol" data-id="${c.id}"><span class="th">${petSVG({...pet,color:c.id,acc:'none'})}</span><span class="nm">${esc(c.name)}</span>${own?'':priceTag(c)}</button>`; }).join('');
     if(tab==='acc') opts = PETACC.map(a=>{ const own=owns('petAcc',a.id); return `<button class="opt ${pet.acc===a.id?'on':''} ${own?'':'locked'}" data-act="pacc" data-id="${a.id}"><span class="th">${petSVG({...pet,acc:a.id})}</span><span class="nm">${esc(a.name)}</span>${own?'':priceTag(a)}</button>`; }).join('');
     app.innerHTML = topbar() + `<div class="main wrap fit"><div class="studio">
       <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css};display:grid;place-items:center"><span data-act="petme" style="width:70%;max-width:220px;display:block">${petSVG(pet).replace('class="pt"','class="ptbig" style="width:100%"')}</span></div>
@@ -4125,9 +4296,9 @@ SCREENS.grown = () => {
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p>
       <p class="note">After the letter lessons, games open for the day once the player finishes a lesson that day: their next lesson, or any extra lesson once every lesson is done. Lesson days so far: ${list.map(p=>esc(p.name)+' '+p.learn.days).join(', ')}. Some dress-up items and a pet hat can only be earned in lessons (🎓), never bought with coins.</p></div>
-    <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th></tr></thead><tbody>
-      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}${p.lessons[33]&&p.lessons[33].stars ? '' : `<div style="margin-top:4px"><button class="btn small ${p.settings.hwEarly?'grape':''}" data-act="ghwe" data-id="${p.id}" aria-pressed="${!!p.settings.hwEarly}">🪄 Early Hogwarts: ${p.settings.hwEarly?'On':'Off'}</button></div>`}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
-      <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p></div>
+    <div class="card sec"><h2>Typing speed</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Now</th><th>Best</th><th>Last 7 days</th><th>7 days before</th><th>Lessons timed</th><th>Last 20 lessons</th><th>Lesson speed goals</th><th>Auto ease-off</th></tr></thead><tbody>
+      ${list.map(p=>{ const a=weekAvg(p,0), b=weekAvg(p,1); return `<tr><td><b>${esc(p.name)}</b></td><td>${speedNow(p)} wpm</td><td>${speedBest(p)} wpm</td><td>${a===null?'-':a+' wpm'}</td><td>${b===null?'-':b+' wpm'}</td><td>${(p.wpmLog||[]).length}</td><td>${speedChartSVG(p, 20, true)}</td><td style="white-space:nowrap">${['gentle','standard'].map(l=>`<button class="btn small ${p.settings.speedLevel===l?'grass':''}" data-act="gspeed" data-id="${p.id}" data-l="${l}" aria-pressed="${p.settings.speedLevel===l}">${l==='gentle'?'Gentle':'Standard'}</button>`).join(' ')}${p.lessons[33]&&p.lessons[33].stars ? '' : `<div style="margin-top:4px"><button class="btn small ${p.settings.hwEarly?'grape':''}" data-act="ghwe" data-id="${p.id}" aria-pressed="${!!p.settings.hwEarly}">🪄 Early Hogwarts: ${p.settings.hwEarly?'On':'Off'}</button></div>`}</td><td style="min-width:230px">${easeCell(p)}</td></tr>`; }).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
+      <p class="note">Words a minute in lessons (5 letters = 1 word). "Now" is the average of the last 3 lessons. Bars are green at 97% right, blue at 90%, yellow below. Lessons from before this update show each lesson's best speed, without a date.</p><p class="note">A lesson counts as finished only when the kid reaches its speed goal. Gentle goals start at 5 and grow to 12 words a minute; Standard goals start at 8 and grow to 20. Lessons already finished stay finished.</p><p class="note">Auto ease-off: when a kid has ${EASE_NEED} close tries on a lesson (accuracy met, speed within 2 words a minute of the goal, or 15% for goals above 13), that lesson's goal drops by 1, and by 1 more after every ${EASE_STEP} more close tries, never more than ${EASE_MAX} below normal or under 80% of it. After they pass an eased lesson, the next lessons start a little easier and climb back 1 word a minute with each lesson passed.</p></div>
     <div class="card sec"><h2>Fingers</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th>${FINGER_ORDER.map(f=>`<th>${esc(FINGER_NAME[f].replace(' finger','').replace('Left','L').replace('Right','R'))}</th>`).join('')}<th>Thumbs</th><th>Tricky keys</th><th>Tricky in games</th><th>Technique</th></tr></thead><tbody>
       ${list.map(p=>{ const pc = f => { const x=p.fingers&&p.fingers[f]; if(!x||x.ok+x.miss<15) return '<td class="note">-</td>'; const v=Math.round(x.ok/(x.ok+x.miss)*100); return `<td${v<85?' style="color:var(--berry-d);font-weight:700"':''}>${v}%</td>`; };
         const tk = Object.entries(p.keyMiss||{}).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,3).map(e=>esc(e[0])).join(' ') || '-';
@@ -4164,6 +4335,7 @@ SCREENS.grown = () => {
   SCR.gcode = b => showCode('Backup code for '+DB.players[b.dataset.id].name, [DB.players[b.dataset.id]]);
   SCR.gall = () => showCode('Backup code for everyone', list);
   SCR.grounds = b => { const p = DB.players[b.dataset.id]; p.gate.free = (p.gate.free||0) + 3; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.gease = b => { const p = DB.players[b.dataset.id]; if(!p) return; p.settings.autoEase = p.settings.autoEase===false; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.ghwe = b => { const p = DB.players[b.dataset.id]; if(!p) return; p.settings.hwEarly = !p.settings.hwEarly; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gspeed = b => { const p = DB.players[b.dataset.id]; p.settings.speedLevel = b.dataset.l==='standard' ? 'standard' : 'gentle'; p.updated = Date.now(); saveNow(); go('grown'); };
   SCR.gcoins = b => { const p = DB.players[b.dataset.id]; p.coins += 50; p.updated = Date.now(); saveNow(); go('grown'); };
@@ -4824,6 +4996,7 @@ const houseChip = h => `<span class="hchip" style="--hc:${h.col};--hc2:${h.c2}">
 /* ---- the Hogwarts hub ---- */
 SCREENS.hogwarts = () => {
   currentScreen='hogwarts';
+  hwRewardToasts(700);
   const h = P.hw.house ? houseOf(P.hw.house) : null;
   const w = wandById(P.hw.wand);
   const lk = gameAllowed() ? '' : ' locked', lkTag = lk ? '<span class="lktag">😴 Lesson first</span>' : '';
@@ -4986,6 +5159,7 @@ function playDuel(){
       ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'duel', 'Duel again', '<button class="btn" data-m="home">Hogwarts</button>')}`,
       {home:()=>go('hogwarts'), again:()=>go('duel'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
+    hwRewardToasts(900 + bd.length*3200 + 400);
   };
   setTimeout(()=>{ if(T0.alive()) nextRound(); }, 1200);
 }
