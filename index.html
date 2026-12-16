@@ -761,6 +761,30 @@ body::before{background:
 .foemeet svg{width:80px;height:80px;flex:none}
 .easetag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#E4F5DD;color:#2F6B22;font-size:.8em;font-weight:700;vertical-align:middle}
 .eased{background:#E4F5DD;color:#2F6B22;border-radius:12px;padding:8px 12px;font-weight:600}
+
+/* home shelves (Dec 16): tiles grouped as Learn, Games, Worlds and collections, games and worlds as smaller tiles */
+.tiles.shelves{display:flex;flex-direction:column;gap:14px}
+.shelf{display:flex;flex-direction:column;gap:8px}
+.shelf-h{margin:2px 0 0 4px;font-family:var(--display);font-size:20px;font-weight:800;line-height:1.1}
+.shelf .roundsbar{font-size:15px;padding:6px 12px}
+.shelf > .gk{margin:0 0 0 6px;font-size:13px;opacity:.8}
+.srow{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.learn .srow{grid-template-columns:2fr 1fr 1fr}
+.learn .tile{min-height:112px}
+.learn .tile h3{font-size:24px}
+.learn .tile.lessons{grid-column:auto}
+.learn .tile.lessons p{max-width:calc(100% - 96px)}
+.shelf-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shelf-top .roundsbar{flex:1;min-width:300px}
+.play .tile,.worlds .tile{min-height:0;height:148px;padding:8px 8px 10px;align-items:center;text-align:center;justify-content:flex-start;gap:2px}
+.play .tile .art,.worlds .tile .art{position:static;order:-1;width:58px;height:58px;flex:0 0 auto;margin:0 auto 4px;font-size:44px!important;line-height:1;overflow:hidden}
+.play .tile h3,.worlds .tile h3{font-size:19px;line-height:1.1}
+.play .tile p,.worlds .tile p{font-size:13px;max-width:none;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.play .tile p ~ p,.worlds .tile p ~ p{display:none}
+.worlds .tile .blockart{display:flex;align-items:center;justify-content:center;gap:2px}
+.worlds .tile .blockart svg{width:30px;height:30px}
+.play .tile .lktag{font-size:11px!important;padding:1px 8px}
+@media (max-width:700px){ .learn .srow{grid-template-columns:1fr 1fr} .learn .tile.lessons{grid-column:1/-1} .srow{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} }
 </style>
 </head><body>
 <div id="app"></div>
@@ -790,6 +814,8 @@ const OUTFIT = [
   {id:'pajamas',name:'Star Pajamas',price:140},{id:'karate',name:'Karate Gi',price:160},{id:'sweater',name:'Snowflake Sweater',price:160},{id:'astro',name:'Space Suit',price:220},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
   {id:'quidkit',name:'Quidditch Kit',price:9999,learn:{t:'duel',n:5}},{id:'cloak',name:'Starry Cloak',price:9999,learn:{t:'hwles',n:5}},{id:'wizsweater',name:'House Sweater',price:160}
+  // Dec 16 pack 3: play rewards (earned by playing, counted from the save) and more to buy
+  ,{id:'explorer',name:'Explorer Vest',price:9999,learn:{t:'critters',n:20}},{id:'champjacket',name:'Champion Jacket',price:9999,learn:{t:'badges',n:34}},{id:'raincoat',name:'Rain Coat',price:140},{id:'suit',name:'Fancy Suit',price:200}
 ];
 const OUTCOL = [
   {id:'red',name:'Red',c:'#FF5C6C',price:0},{id:'orange',name:'Orange',c:'#FF9F43',price:0},{id:'yellow',name:'Yellow',c:'#FFD43B',price:0},{id:'green',name:'Green',c:'#51CF66',price:0},{id:'blue',name:'Blue',c:'#4C8DFF',price:0},
@@ -805,6 +831,8 @@ const HAT = [
   {id:'gradcap',name:'Grad Cap',price:9999,learn:{t:'days',n:2}},{id:'keycrown',name:'Key Crown',price:9999,learn:{t:'days',n:15}},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
   {id:'sortinghat',name:'Sorting Hat',price:9999,learn:{t:'sorted',n:1}},{id:'startip',name:'Starry Wizard Hat',price:180}
+  // Dec 16 pack 3
+  ,{id:'safari',name:'Safari Hat',price:9999,learn:{t:'critters',n:55}},{id:'laurel',name:'Gold Laurel',price:9999,learn:{t:'badges',n:10}},{id:'viking',name:'Viking Helmet',price:160},{id:'beret',name:'Painter Beret',price:120}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -817,6 +845,8 @@ const EXTRA = [
   {id:'roundglasses',name:'Round Glasses',price:80},{id:'scarfG',name:'Gryffindor Scarf',price:120},{id:'scarfH',name:'Hufflepuff Scarf',price:120},{id:'scarfR',name:'Ravenclaw Scarf',price:120},{id:'scarfS',name:'Slytherin Scarf',price:120},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
   {id:'lightning',name:'Lightning Bolt',price:9999,learn:{t:'duel',n:1}},{id:'owlpal',name:'Owl Pal',price:9999,chest:true,learn:{t:'castle',n:3}},{id:'snitch',name:'Golden Snitch',price:140}
+  // Dec 16 pack 3
+  ,{id:'cheekstars',name:'Sticker Cheeks',price:9999,learn:{t:'stickers',n:10}},{id:'sweatband',name:'Gym Sweatband',price:9999,learn:{t:'gym',n:5}},{id:'whiskers',name:'Cat Whiskers',price:60},{id:'monocle',name:'Fancy Monocle',price:100}
 ];
 // a castle on a hill under the stars, drawn here (Dec 14)
 const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
@@ -839,6 +869,26 @@ const POTIONS_BG = svgBg('<rect width="200" height="200" fill="#5B6275"/>'
   + [[14,'#51CF66'],[34,'#B197FC'],[56,'#FF8FB1'],[148,'#4DABF7'],[170,'#FFD43B'],[188,'#FF922B']].map(([x,c],i)=>`<rect x="${x-5}" y="${i%2?36:40}" width="10" height="${i%2?18:14}" rx="3" fill="${c}" stroke="#22305A" stroke-width="1.2"/><rect x="${x-2}" y="${i%2?31:35}" width="4" height="5" fill="#C98B4E"/>`).join('')
   + [[20,'#FF922B'],[44,'#51CF66'],[156,'#B197FC'],[182,'#4DABF7']].map(([x,c],i)=>`<circle cx="${x}" cy="96" r="8" fill="${c}" stroke="#22305A" stroke-width="1.2"/><rect x="${x-2}" y="84" width="4" height="5" fill="#C98B4E"/>`).join('')
   + '<rect y="150" width="200" height="50" fill="#3F4457"/><path d="M150,176 Q150,150 172,150 Q194,150 194,176 Q194,196 172,196 Q150,196 150,176 Z" fill="#2B2F45" stroke="#22305A" stroke-width="2"/><ellipse cx="172" cy="152" rx="20" ry="5" fill="#69DB7C"/><circle cx="166" cy="142" r="4" fill="#B2F2BB" opacity=".8"/><circle cx="178" cy="134" r="3" fill="#B2F2BB" opacity=".6"/>');
+// Dec 16 pack 3 backdrops, our own drawings
+const STICKERWALL_BG = svgBg('<rect width="200" height="200" fill="#FFF4E6"/>'
+  + [[18,22,'#FF8FB1',0],[62,14,'#74C0FC',1],[108,26,'#FFD43B',2],[154,16,'#8CE99A',0],[30,70,'#B197FC',2],[80,62,'#FFA94D',0],[128,74,'#63E6BE',1],[172,62,'#FF8787',2],[14,120,'#FFD43B',1],[58,112,'#FF8FB1',2],[104,124,'#74C0FC',0],[150,112,'#B197FC',1],[36,166,'#8CE99A',0],[86,160,'#FF8787',1],[134,170,'#FFD43B',2],[180,160,'#74C0FC',0]].map(([x,y,c,k])=>
+    k===0 ? '<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+    : k===1 ? '<rect x="'+(x-12)+'" y="'+(y-10)+'" width="24" height="20" rx="5" fill="'+c+'" stroke="#fff" stroke-width="3" transform="rotate(-12 '+x+' '+y+')"/>'
+    : '<path d="M'+x+','+(y-14)+' L'+(x+4)+','+(y-4)+' L'+(x+14)+','+(y-4)+' L'+(x+6)+','+(y+3)+' L'+(x+9)+','+(y+13)+' L'+x+','+(y+7)+' L'+(x-9)+','+(y+13)+' L'+(x-6)+','+(y+3)+' L'+(x-14)+','+(y-4)+' L'+(x-4)+','+(y-4)+' Z" fill="'+c+'" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>').join(''));
+const KEYTOWN_BG = svgBg('<rect width="200" height="200" fill="#2B3A67"/><rect y="140" width="200" height="60" fill="#3B4256"/>'
+  + [[6,70,34],[44,44,30],[78,86,26],[108,30,36],[148,62,28],[178,92,24]].map(([x,y,w])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(140-y)+'" rx="5" fill="#F1F3F5" stroke="#22305A" stroke-width="3"/><rect x="'+(x+4)+'" y="'+(y+4)+'" width="'+(w-8)+'" height="'+(w-12)+'" rx="3" fill="#DEE2E6"/>').join('')
+  + [[18,98],[56,60],[56,90],[118,50],[118,80],[118,110],[160,80],[90,104]].map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width="8" height="8" fill="#FFE066"/>').join('')
+  + '<circle cx="170" cy="24" r="10" fill="#FFF3B0"/><rect x="0" y="166" width="200" height="6" fill="#FFD43B" opacity=".5"/>');
+const VOLCANO_BG = svgBg('<rect width="200" height="200" fill="#FFB38A"/><rect y="150" width="200" height="50" fill="#3BA3D9"/>'
+  + '<path d="M40,152 L86,58 L114,58 L160,152 Z" fill="#7A4E3A" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M86,58 L114,58 L108,74 L100,66 L92,80 Z" fill="#FF6B3D" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/>'
+  + '<circle cx="92" cy="34" r="12" fill="#ADB5BD" opacity=".85"/><circle cx="108" cy="22" r="15" fill="#CED4DA" opacity=".85"/><circle cx="124" cy="10" r="11" fill="#DEE2E6" opacity=".85"/>'
+  + '<path d="M18,152 Q24,120 30,152 M176,152 Q182,124 188,152" stroke="#2B8A3E" stroke-width="5" fill="none"/><ellipse cx="24" cy="118" rx="14" ry="5" fill="#40C057"/><ellipse cx="182" cy="122" rx="14" ry="5" fill="#40C057"/>');
+const AURORA_BG = svgBg('<rect width="200" height="200" fill="#14213D"/>'
+  + '<path d="M-10,70 Q40,20 90,60 T200,40 L200,90 Q150,110 100,90 T-10,110 Z" fill="#38D9A9" opacity=".55"/>'
+  + '<path d="M-10,100 Q60,60 110,96 T210,80 L210,120 Q150,130 100,118 T-10,134 Z" fill="#9775FA" opacity=".45"/>'
+  + [[20,20],[60,12],[140,18],[180,30],[110,8],[34,46]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#fff"/>').join('')
+  + '<path d="M0,170 L30,140 L58,166 L90,130 L124,168 L156,138 L200,170 L200,200 L0,200 Z" fill="#E7F5FF" stroke="#A5D8FF" stroke-width="2"/>');
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
   {id:'meadow',name:'Meadow',price:0,css:'radial-gradient(circle at 80% 20%,#FFE27A 0 9%,transparent 10%),linear-gradient(#CFF3FF,#F2FBFF 55%,#8ED89A 55%)'},
@@ -859,6 +909,8 @@ const BG = [
   {id:'city',name:'City Lights',price:160,css:'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20x%3D%270%27%20y%3D%27110%27%20width%3D%2734%27%20height%3D%2790%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2780%27%20width%3D%2730%27%20height%3D%27120%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%2758%27%20y%3D%27120%27%20width%3D%2726%27%20height%3D%2780%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2782%27%20y%3D%2764%27%20width%3D%2736%27%20height%3D%27136%27%20fill%3D%27%233B3555%27%2F%3E%3Crect%20x%3D%27116%27%20y%3D%27100%27%20width%3D%2728%27%20height%3D%27100%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%27142%27%20y%3D%2776%27%20width%3D%2732%27%20height%3D%27124%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%27172%27%20y%3D%27112%27%20width%3D%2728%27%20height%3D%2788%27%20fill%3D%27%232B2F45%27%2F%3E%3Cg%20fill%3D%27%23FFE066%27%3E%3Crect%20x%3D%275%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27188%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27100%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27136%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27164%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27112%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27168%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27182%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27120%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27148%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27176%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 75% no-repeat,radial-gradient(circle at 82% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 50% 8%,#fff 0 .7%,transparent 1.2%),linear-gradient(#5F3DC4,#F783AC)'},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
   {id:'greathall',name:'Great Hall',price:9999,learn:{t:'hwles',n:2},css:GREATHALL_BG},{id:'pitch',name:'Quidditch Pitch',price:9999,learn:{t:'duel',n:8},css:PITCH_BG},{id:'potions',name:'Potions Room',price:160,css:POTIONS_BG}
+  // Dec 16 pack 3
+  ,{id:'stickerwall',name:'Sticker Wall',price:9999,learn:{t:'stickers',n:55},css:STICKERWALL_BG},{id:'keytown',name:'Keyboard City',price:9999,learn:{t:'keys',n:10},css:KEYTOWN_BG},{id:'volcano',name:'Volcano Island',price:200,css:VOLCANO_BG},{id:'aurora',name:'Northern Lights',price:220,css:AURORA_BG}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -887,6 +939,8 @@ const PETACC = [
   {id:'gradcap',name:'Tiny Grad Cap',price:9999,learn:{t:'days',n:4}},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
   {id:'petwizhat',name:'Tiny Wizard Hat',price:9999,learn:{t:'duel',n:3}},{id:'housescarf',name:'House Scarf',price:100}
+  // Dec 16 pack 3
+  ,{id:'petpack',name:'Pet Backpack',price:9999,learn:{t:'critters',n:10}},{id:'petmedal',name:'Gym Medal',price:9999,learn:{t:'gym',n:20}},{id:'bowtie',name:'Bow Tie',price:80},{id:'petphones',name:'Pet Headphones',price:100}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1124,7 +1178,9 @@ const BADGES = [
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
 const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} different days'], three:['3-star lesson','3-star lessons','Get 3 stars in a lesson {n} times'], pb:['speed record','speed records','Beat your best speed in a lesson {n} times'],
   // Hogwarts rewards (Dec 16): counted from the save as it is, never stored
-  sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch']};
+  sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch'],
+  // play rewards (Dec 16 pack 3): also counted from the save, never stored
+  critters:['critter','critters','Meet {n} different critters in Critter Catch'], stickers:['sticker','stickers','Find {n} different stickers'], badges:['badge','badges','Earn {n} badges'], gym:['drill','drills','Finish {n} Finger Gym drills'], keys:['thousand keys','thousand keys','Type {n},000 keys in lessons and games']};
 /* ===== Art: avatar, pets, icons (all original inline SVG) ===== */
 let _sid = 0;
 const find = (list,id) => list.find(x=>x.id===id) || list[0];
@@ -1188,6 +1244,11 @@ function outfitSVG(type, oc, uid){
     case 'astro': return `<path d="${base}" fill="#F1F3F5" ${st}/><rect x="78" y="190" width="44" height="30" rx="6" fill="#DEE2E6" ${st}/><circle cx="88" cy="200" r="4" fill="#FF5C6C"/><circle cx="100" cy="200" r="4" fill="#51CF66"/><circle cx="112" cy="200" r="4" fill="#4C8DFF"/><rect x="86" y="208" width="28" height="6" rx="3" fill="${oc}"/><path d="M48,204 L66,204 M152,204 L134,204" stroke="${oc}" stroke-width="7"/><path d="M74,164 Q100,186 126,164" fill="none" stroke="#ADB5BD" stroke-width="8"/><path d="M74,164 Q100,186 126,164" fill="none" ${st}/>`;
     case 'quidkit': return `<clipPath id="cl${uid}"><path d="${base}"/></clipPath><path d="${base}" fill="${oc}" ${st}/><g clip-path="url(#cl${uid})"><path d="M0,226 L200,226" stroke="#fff" stroke-width="8"/></g><path d="${base}" fill="none" ${st}/><path d="M80,164 L92,182 L100,172 L108,182 L120,164" fill="#fff" ${st}/><path d="M46,196 Q50,174 74,168 L78,190 Q62,190 46,196 Z M154,196 Q150,174 126,168 L122,190 Q138,190 154,196 Z" fill="#A9835A" ${st}/><path d="M84,206 Q74,196 72,208 Q78,212 86,210 Z M116,206 Q126,196 128,208 Q122,212 114,210 Z" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="100" cy="208" r="11" fill="#FFD43B" ${st}/><path d="M94,204 Q100,200 106,204" fill="none" stroke="#E0A100" stroke-width="2"/>`;
     case 'cloak': return `<path d="M30,244 L44,196 Q52,168 82,162 L118,162 Q148,168 156,196 L170,244 Z" fill="#26306B" ${st}/><path d="M82,162 L100,244 M118,162 L100,244" stroke="#1A2150" stroke-width="3"/>${[[56,210],[72,232],[128,224],[146,206],[66,190],[136,238],[110,232]].map(([x,y],i)=>STAR(x,y,i%3?4:6,'#FFE066')).join('')}<path d="M70,164 Q100,150 130,164 L126,176 Q100,166 74,176 Z" fill="${oc}" ${st}/><circle cx="100" cy="174" r="7" fill="#FFD43B" ${st}/>${STAR(100,174,4,'#fff')}`;
+    // Dec 16 pack 3
+    case 'explorer': return `<path d="${base}" fill="${oc}" ${st}/><path d="M46,242 L48,202 Q52,172 82,163 L90,242 Z" fill="#B08A4F" ${st}/><path d="M154,242 L152,202 Q148,172 118,163 L110,242 Z" fill="#B08A4F" ${st}/><rect x="56" y="208" width="22" height="18" rx="3" fill="#9A7440" ${st}/><rect x="122" y="208" width="22" height="18" rx="3" fill="#9A7440" ${st}/><path d="M56,214 L78,214 M122,214 L144,214" stroke="#22305A" stroke-width="2"/><circle cx="68" cy="186" r="8" fill="#F1F3F5" ${st}/><path d="M68,180 L71,186 L68,192 L65,186 Z" fill="#E03131"/>`;
+    case 'champjacket': return `<path d="${base}" fill="${oc}" ${st}/><path d="M54,188 L50,242 M146,188 L150,242" stroke="#FFD43B" stroke-width="8"/><path d="M54,188 L50,242 M146,188 L150,242" stroke="#22305A" stroke-width="2" stroke-dasharray="0" opacity=".25"/><path d="M100,178 L100,242" stroke="#22305A" stroke-width="3"/><path d="M82,163 L100,180 L118,163 Z" fill="#F8F9FA" ${st}/><rect x="96" y="194" width="8" height="10" rx="2" fill="#ADB5BD" stroke="#22305A" stroke-width="2"/>${STAR(126,200,11,'#FFD43B','#22305A')}<path d="M46,232 L154,232" stroke="${d}" stroke-width="7"/>`;
+    case 'raincoat': return `<path d="${base}" fill="#FFD43B" ${st}/><path d="M82,163 L100,176 L118,163" fill="none" ${st}/><path d="M100,176 L100,242" stroke="#22305A" stroke-width="3"/>${[192,212,232].map(y=>`<rect x="104" y="${y-3}" width="12" height="5" rx="2.5" fill="#B5733F" stroke="#22305A" stroke-width="1.5"/>`).join('')}<path d="M58,214 L82,214 L80,222 L60,222 Z M118,214 L142,214 L140,222 L120,222 Z" fill="#FAB005" ${st}/>`;
+    case 'suit': return `<path d="${base}" fill="#2B2F45" ${st}/><path d="M84,163 L100,214 L116,163 Z" fill="#F8F9FA" ${st}/><path d="M96,170 L104,170 L107,200 L100,210 L93,200 Z" fill="${oc}" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M84,163 L94,200 L78,192 L74,170 Z M116,163 L106,200 L122,192 L126,170 Z" fill="#3B4256" ${st}/><circle cx="104" cy="222" r="3" fill="#ADB5BD"/><circle cx="104" cy="234" r="3" fill="#ADB5BD"/><path d="M128,192 L140,190 L139,196 L129,198 Z" fill="#fff"/>`;
     case 'wizsweater': return `<clipPath id="cl${uid}"><path d="${base}"/></clipPath><path d="${base}" fill="${oc}" ${st}/><g clip-path="url(#cl${uid})"><rect x="0" y="216" width="200" height="8" fill="${d}"/><rect x="0" y="230" width="200" height="5" fill="${d}"/><path d="M50,200 L60,240 M150,200 L140,240" stroke="${d}" stroke-width="3" stroke-dasharray="3 4"/></g><path d="${base}" fill="none" ${st}/><path d="M80,164 Q100,180 120,164" fill="none" stroke="${d}" stroke-width="7"/><path d="M80,164 Q100,180 120,164" fill="none" ${st}/><circle cx="100" cy="198" r="15" fill="#fff" ${st}/>${STAR(100,199,9,oc,'#22305A')}`;
     default: return `<path d="${base}" fill="${oc}" ${st}/><path d="M82,164 Q100,178 118,164" fill="none" ${st}/>`;
   }
@@ -1201,6 +1262,13 @@ function hatSVG(h){
     case 'flowers': return [[56,74,'#FF8FB1'],[74,60,'#FFD43B'],[100,54,'#B197FC'],[126,60,'#FF8FB1'],[144,74,'#FFD43B']].map(([x,y,c])=>`<g>${[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="6" fill="${c}" stroke="#22305A" stroke-width="2"/>`).join('')}<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#22305A" stroke-width="2"/></g>`).join('');
     case 'crown': return `<path d="M60,70 L58,30 L80,50 L100,22 L120,50 L142,30 L140,70 Z" fill="#FFD43B" ${st}/><circle cx="100" cy="56" r="6" fill="#FF5D8F" ${st}/><circle cx="76" cy="60" r="4" fill="#4DABF7" ${st}/><circle cx="124" cy="60" r="4" fill="#51CF66" ${st}/>`;
     case 'wizard': return `<path d="M54,74 L106,0 L146,74 Z" fill="#7048E8" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#5F3DC4" ${st}/>${STAR(104,40,9,'#FFE066')}${STAR(84,60,5,'#FFE066')}${STAR(124,58,5,'#FFE066')}`;
+    // Dec 16 pack 3
+    case 'safari': return `<ellipse cx="100" cy="80" rx="74" ry="12" fill="#C9A86A" ${st}/><path d="M50,80 C50,24 150,24 150,80 Z" fill="#D8BC82" ${st}/><path d="M51,68 Q100,78 149,68 L150,78 Q100,88 50,78 Z" fill="#7A5A40"/><circle cx="100" cy="32" r="5" fill="#B08A4F" ${st}/>`;
+    case 'laurel': { const leaf = (x,y,a) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="4.6" fill="#FFD43B" stroke="#B08900" stroke-width="2" transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      let out = ''; for(let i=0;i<6;i++){ const g = (192 + i*13) * Math.PI/180, x = 100 + 54*Math.cos(g), y = 92 + 54*Math.sin(g), a = (192 + i*13) + 90 - 25; out += leaf(x, y, a) + leaf(200 - x, y, 180 - a); }
+      return out + `<circle cx="100" cy="38" r="5" fill="#FAB005" stroke="#B08900" stroke-width="2"/>`; }
+    case 'viking': return `<path d="M50,66 Q22,46 30,12 Q42,38 60,50 Z" fill="#F8F0E3" ${st}/><path d="M150,66 Q178,46 170,12 Q158,38 140,50 Z" fill="#F8F0E3" ${st}/><path d="M48,84 C48,28 152,28 152,84 Z" fill="#ADB5BD" ${st}/><path d="M100,32 L100,76" stroke="#868E96" stroke-width="9"/><rect x="44" y="74" width="112" height="15" rx="7" fill="#868E96" ${st}/>${[58,79,100,121,142].map(x=>`<circle cx="${x}" cy="81" r="2.6" fill="#DEE2E6"/>`).join('')}`;
+    case 'beret': return `<path d="M44,78 C34,52 70,32 106,34 C142,36 162,52 156,66 C150,78 120,82 92,82 Q60,84 44,78 Z" fill="#E03131" ${st}/><path d="M50,80 Q100,90 150,72" fill="none" stroke="#A61E1E" stroke-width="7" stroke-linecap="round"/><rect x="98" y="24" width="8" height="12" rx="3" fill="#A61E1E" ${st}/>`;
     case 'sortinghat': return `<path d="M40,80 Q44,64 68,62 Q84,40 92,12 Q98,2 108,8 Q130,20 118,30 Q112,26 108,30 Q112,48 132,62 Q156,64 160,80 Q100,92 40,80 Z" fill="#8C6B4A" ${st}/><path d="M68,62 Q100,72 132,62" fill="none" stroke="#5C4430" stroke-width="3"/><path d="M84,50 Q90,46 96,50 M104,50 Q110,46 116,50" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M88,58 Q100,64 112,57" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M72,74 L80,70 M120,72 L128,76" stroke="#5C4430" stroke-width="2.5"/><rect x="92" y="24" width="10" height="8" rx="2" fill="#A9835A" stroke="#5C4430" stroke-width="2" transform="rotate(-14 97 28)"/>`;
     case 'startip': return `<path d="M54,74 Q74,40 92,14 Q100,2 116,6 Q136,14 140,32 Q128,24 116,24 Q130,48 146,74 Z" fill="#1F2552" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#26306B" ${st}/><path d="M64,66 Q100,76 138,66" fill="none" stroke="#FFD43B" stroke-width="4"/><path d="M112,38 A10,10 0 1 0 122,52 A7,7 0 1 1 112,38 Z" fill="#FFE066"/>${STAR(90,50,6,'#FFE066')}${STAR(80,30,4,'#fff')}${STAR(128,60,4,'#fff')}${STAR(140,32,5,'#FFE066','#22305A')}`;
     case 'catears': return `<path d="M50,92 C56,44 144,44 150,92" fill="none" stroke="#22305A" stroke-width="8" stroke-linecap="round"/><path d="M56,64 L60,22 L90,50 Z M144,64 L140,22 L110,50 Z" fill="#3B4256" ${st}/><path d="M63,56 L65,34 L80,49 Z M137,56 L135,34 L120,49 Z" fill="#FF8FB1"/>`;
@@ -1242,12 +1310,18 @@ function extraSVG(x, front){
     if(x==='medal') return `<path d="M84,158 L100,194 L116,158" fill="none" stroke="#22305A" stroke-width="10" stroke-linejoin="round"/><path d="M84,158 L100,194 L116,158" fill="none" stroke="#4C8DFF" stroke-width="6" stroke-linejoin="round"/><circle cx="100" cy="204" r="14" fill="#FFC83D" ${st}/><path d="M103,195 L94,206 L100,206 L96,215 L107,202 L101,202 Z" fill="#fff" stroke="#22305A" stroke-width="1.5" stroke-linejoin="round"/>`;
     if(HOUSE_SCARF[x]){ const [m,k] = HOUSE_SCARF[x]; return `<rect x="70" y="156" width="60" height="18" rx="9" fill="${m}" ${st}/><path d="M112,168 L118,204 L104,204 L102,170 Z" fill="${m}" ${st}/><path d="M104,180 L115,180 M104,190 L117,190" stroke="${k}" stroke-width="4"/><path d="M84,157 L84,173 M100,157 L100,173 M116,157 L116,173" stroke="${k}" stroke-width="4"/><path d="M104,204 L104,210 M109,204 L109,210 M114,204 L114,210" stroke="${m}" stroke-width="2.5" stroke-linecap="round"/>`; }
     if(x==='owlpal') return `<path d="M138,170 L170,170" stroke="#22305A" stroke-width="3" stroke-linecap="round"/><ellipse cx="154" cy="152" rx="14" ry="17" fill="#A27B5C" stroke="#22305A" stroke-width="3"/><ellipse cx="154" cy="158" rx="9" ry="9" fill="#E9D6BF"/><path d="M144,140 L142,130 L150,137 Z M164,140 L166,130 L158,137 Z" fill="#7A5A40" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><circle cx="149" cy="146" r="5" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="159" cy="146" r="5" fill="#fff" stroke="#22305A" stroke-width="2"/><circle cx="149" cy="147" r="2.4" fill="#22305A"/><circle cx="159" cy="147" r="2.4" fill="#22305A"/><path d="M152,151 L156,151 L154,155 Z" fill="#FFA94D"/><path d="M148,170 L148,174 M160,170 L160,174" stroke="#FFA94D" stroke-width="3" stroke-linecap="round"/>`;
+    // Dec 16 pack 3
+    if(x==='cheekstars') return STAR(66,130,8,'#FFD43B','#22305A')+`<path d="M134,136 C126,130 126,122 132,122 C134,122 134,124 134,125 C134,124 134,122 136,122 C142,122 142,130 134,136 Z" fill="#FF5D8F" stroke="#22305A" stroke-width="2"/>`;
+    if(x==='whiskers') return `<path d="M56,124 L80,128 M54,132 L80,132 M56,140 L80,136 M144,124 L120,128 M146,132 L120,132 M144,140 L120,136" stroke="#22305A" stroke-width="2.5" stroke-linecap="round"/><path d="M96,124 Q100,128 104,124 Q100,121 96,124 Z" fill="#22305A"/>`;
     if(x==='scarf') return `<rect x="70" y="156" width="60" height="18" rx="9" fill="#FF5D8F" ${st}/><path d="M112,168 L118,200 L104,200 L102,170 Z" fill="#FF5D8F" ${st}/><path d="M76,165 L124,165" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`;
     return '';
   }
   if(x==='lightning') return `<path d="M120,70 L110,84 L118,84 L108,100 L126,80 L118,80 L126,70 Z" fill="#FF5C6C" stroke="#22305A" stroke-width="2" stroke-linejoin="round" opacity=".9"/>`;
   if(x==='snitch') return `<g transform="translate(166 64)"><path d="M-8,-2 Q-30,-18 -34,-4 Q-28,0 -30,6 Q-18,2 -8,4 Z M8,-2 Q30,-18 34,-4 Q28,0 30,6 Q18,2 8,4 Z" fill="#F8F9FA" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M-26,-6 L-12,0 M26,-6 L12,0" stroke="#ADB5BD" stroke-width="1.5"/><circle r="10" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M-6,-3 Q0,-8 6,-3 M-7,4 Q0,8 7,4" fill="none" stroke="#E0A100" stroke-width="1.8"/><circle cx="-3" cy="-4" r="2.2" fill="#fff"/></g>`;
   if(x==='roundglasses') return `<circle cx="80" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><circle cx="120" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><path d="M93,111 Q100,105 107,111 M67,110 L54,106 M133,110 L146,106" fill="none" stroke="#22305A" stroke-width="3"/>`;
+  // Dec 16 pack 3
+  if(x==='sweatband') return `<path d="M47,84 Q100,66 153,84 L153,97 Q100,79 47,97 Z" fill="#FF5C6C" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M50,90 Q100,73 150,90" fill="none" stroke="#fff" stroke-width="3"/>`;
+  if(x==='monocle') return `<path d="M126,124 Q140,150 150,176" fill="none" stroke="#FAB005" stroke-width="2" stroke-dasharray="3 3"/><circle cx="120" cy="112" r="14" fill="rgba(255,255,255,.25)" stroke="#FAB005" stroke-width="4"/><circle cx="120" cy="112" r="14" fill="none" stroke="#22305A" stroke-width="1.5"/>`;
   if(x==='glasses') return `<circle cx="80" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><circle cx="120" cy="112" r="15" fill="rgba(255,255,255,.25)" ${st}/><path d="M95,112 Q100,106 105,112" fill="none" ${st}/>`;
   if(x==='shades') { const h=(cx)=>`<path d="M${cx},${122} C${cx-24},${106} ${cx-14},${92} ${cx},${104} C${cx+14},${92} ${cx+24},${106} ${cx},${122} Z" fill="#FF5D8F" opacity=".9" ${st}/>`; return h(80)+h(120)+`<path d="M92,108 L108,108" ${st}/>`; }
   if(x==='clips') return STAR(64,84,9,'#FFD43B','#22305A')+STAR(80,76,7,'#FF8FB1','#22305A');
@@ -1387,6 +1461,11 @@ function petAccSVG(a){
     case 'specs': return `<circle cx="49" cy="50" r="9" fill="rgba(255,255,255,.2)" ${st}/><circle cx="71" cy="50" r="9" fill="rgba(255,255,255,.2)" ${st}/><path d="M58,50 L62,50" ${st}/>`;
     case 'tophat': return `<rect x="47" y="2" width="26" height="22" rx="3" fill="#3B4256" ${st}/><rect x="47" y="16" width="26" height="5" fill="#FF5C6C"/><ellipse cx="60" cy="25" rx="20" ry="5" fill="#3B4256" ${st}/>`;
     case 'gradcap': return `<path d="M50,16 L50,24 Q60,29 70,24 L70,16" fill="#3B4256" ${st}/><path d="M60,5 L83,12 L60,19 L37,12 Z" fill="#2B2F45" ${st}/><path d="M60,12 L77,15 L77,25" stroke="#FFD43B" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="77" cy="27" r="3" fill="#FFD43B" stroke="#22305A" stroke-width="1.5"/>`;
+    // Dec 16 pack 3
+    case 'petpack': return `<path d="M44,68 L50,92 M76,68 L70,92" stroke="#E8590C" stroke-width="4" stroke-linecap="round"/><rect x="78" y="60" width="22" height="28" rx="7" fill="#FF922B" ${st}/><rect x="82" y="72" width="14" height="10" rx="3" fill="#E8590C" ${st}/>`;
+    case 'petmedal': return `<path d="M48,68 L60,84 L72,68" fill="none" stroke="#4C8DFF" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="87" r="9" fill="#FFC83D" ${st}/>${STAR(60,87,4.5,'#fff')}`;
+    case 'bowtie': return `<path d="M60,74 L45,65 L45,83 Z M60,74 L75,65 L75,83 Z" fill="#E03131" ${st}/><circle cx="60" cy="74" r="4" fill="#A61E1E" ${st}/>`;
+    case 'petphones': return `<path d="M37,48 C34,6 86,6 83,48" fill="none" stroke="#22305A" stroke-width="5" stroke-linecap="round"/><rect x="30" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/><rect x="77" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/>`;
     case 'bell': return `<path d="M40,70 Q60,80 80,70" fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="80" r="7" fill="#FFD43B" ${st}/><path d="M55,82 L65,82" stroke="#22305A" stroke-width="2"/><circle cx="60" cy="85" r="1.6" fill="#22305A"/>`;
     case 'partyhat': return `<path d="M64,26 L76,0 L88,26 Z" fill="#9775FA" ${st}/><path d="M68,18 L84,18 M71,10 L81,10" stroke="#FFD43B" stroke-width="3"/><circle cx="76" cy="1" r="4" fill="#FF5D8F" ${st}/>`;
     case 'petscarf': return `<path d="M36,68 Q60,80 84,68 L84,76 Q60,88 36,76 Z" fill="#4C8DFF" ${st}/><path d="M66,78 L72,96 L62,96 L60,80 Z" fill="#4C8DFF" ${st}/><path d="M42,72 L42,78 M54,76 L54,82 M66,76 L66,82 M78,72 L78,78" stroke="#fff" stroke-width="3"/>`;
@@ -2556,20 +2635,37 @@ const LEARN_CALC = {
   sorted: p => (p.hw && p.hw.house) ? 1 : 0,
   duel: p => (p.hw && p.hw.wins) || 0,
   hwles: p => LESSONS.reduce((n, L, i) => n + (L.stage===9 && p.lessons && p.lessons[i] && p.lessons[i].stars ? 1 : 0), 0),
-  castle: p => CRITTERS.filter(c => c.hab===7 && p.critters && p.critters[c.id]).length
+  castle: p => CRITTERS.filter(c => c.hab===7 && p.critters && p.critters[c.id]).length,
+  // play rewards (Dec 16 pack 3): counts that only ever go up, so an earned item never goes away
+  critters: p => CRITTERS.filter(c => p.critters && p.critters[c.id]).length,
+  stickers: p => STICKERS.filter((s, i) => p.stickers && p.stickers[i]).length,
+  badges: p => BADGES.filter(b => p.badges && p.badges[b.id]).length,
+  gym: p => (p.tech && p.tech.gymDone) || 0,
+  keys: p => Math.floor(((p.stats && p.stats.keys) || 0) / 1000)
 };
+// "isHwLearn" means counted from the save (Hogwarts and play rewards); PLAY_GO says where a kid earns each play reward
 const isHwLearn = it => !!(it && it.learn && LEARN_CALC[it.learn.t]);
+const PLAY_GO = {critters:['catch','Play Critter Catch'], stickers:['dig','Play Treasure Dig'], badges:['badges','See my badges'], gym:['gym','Go to Finger Gym'], keys:['step','Keep typing']};
+const isPlayLearn = it => !!(it && it.learn && PLAY_GO[it.learn.t]);
+const learnIcon = it => isPlayLearn(it) ? '🏆' : isHwLearn(it) ? '🪄' : '🎓';
 const learnHave = (it, p=P) => Math.min(it.learn.n, LEARN_CALC[it.learn.t] ? LEARN_CALC[it.learn.t](p) : ((p.learn && p.learn[it.learn.t]) || 0));
 function learnText(it){ return LEARN_WHAT[it.learn.t][2].replace('{n}', it.learn.n).replace('{s}', it.learn.n===1 ? '' : 's'); }
-function priceTag(it){ return it.learn ? `<span class="price learn">${isHwLearn(it)?'🪄':'🎓'} ${learnHave(it)}/${it.learn.n}</span><span class="lbar"><i style="width:${Math.round(learnHave(it)/it.learn.n*100)}%"></i></span>` : `<span class="price${P && P.coins>=it.price ? ' ok' : ''}">${ICON.coin}${it.price}</span>`; }
+function priceTag(it){ return it.learn ? `<span class="price learn">${learnIcon(it)} ${learnHave(it)}/${it.learn.n}</span><span class="lbar"><i style="width:${Math.round(learnHave(it)/it.learn.n*100)}%"></i></span>` : `<span class="price${P && P.coins>=it.price ? ' ok' : ''}">${ICON.coin}${it.price}</span>`; }
 // tells a kid once about each Hogwarts reward they have earned (remembered in p.hwSeen)
 function hwRewardToasts(at=900){
   if(!P || !Array.isArray(P.hwSeen)) return 0;
   const got = learnItems().filter(([c, it]) => isHwLearn(it) && learnHave(it) >= it.learn.n && !P.hwSeen.includes(c+':'+it.id));
   if(!got.length) return 0;
   got.forEach(([c, it]) => P.hwSeen.push(c+':'+it.id)); save();
-  got.forEach(([c, it], i) => setTimeout(()=>{ toast(`<span style="font-size:30px">🪄</span><span>Hogwarts reward: <b>${esc(it.name)}</b>! Find it in ${c==='petAcc'?'Pets':'Dress Up'}.</span>`, 3000); sfx('badge'); confetti(); }, at + i*3200));
-  setTimeout(()=>say(`You earned ${got.map(x=>x[1].name).join(' and ')} at Hogwarts!`), at);
+  const where = list => [...new Set(list.map(([c]) => c==='petAcc'?'Pets':'Dress Up'))].join(' and ');
+  // more than two at once (a kid who already did a lot) gets one toast, not a long line of them
+  if(got.length > 2){
+    setTimeout(()=>{ toast(`<span style="font-size:30px">🏆</span><span><b>${got.length} new rewards!</b> Find them in ${where(got)}.</span>`, 3600); sfx('badge'); confetti(); }, at);
+    setTimeout(()=>say(`You earned ${got.length} new rewards! Find them in ${where(got)}.`), at);
+    return 1;
+  }
+  got.forEach(([c, it], i) => setTimeout(()=>{ toast(`<span style="font-size:30px">${learnIcon(it)}</span><span>${isPlayLearn(it)?'New reward':'Hogwarts reward'}: <b>${esc(it.name)}</b>! Find it in ${where([[c]])}.</span>`, 3000); sfx('badge'); confetti(); }, at + i*3200));
+  setTimeout(()=>say(`You earned ${got.map(x=>x[1].name).join(' and ')}${got.every(([c, it]) => !isPlayLearn(it)) ? ' at Hogwarts' : ''}!`), at);
   return got.length;
 }
 // after a lesson run: count it, then hand out any reward that is now earned
@@ -2596,6 +2692,14 @@ function learnToasts(r, at=1400){
 function learnInfo(cat, it){
   const have = learnHave(it);
   sfx('pet');
+  if(isPlayLearn(it)){
+    const [to, label] = PLAY_GO[it.learn.t];
+    openModal(`<div style="font-size:64px;line-height:1">🏆</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned by playing!</p>
+      <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
+      <div class="meter" role="img" aria-label="${have} of ${it.learn.n}"><i style="width:${Math.round(have/it.learn.n*100)}%"></i><span>${have} of ${it.learn.n}</span></div>
+      <div class="acts"><button class="btn" data-m="no">Okay</button><button class="btn big grass" data-m="go" data-default>${esc(label)}</button></div>`, {no:closeModal, go:()=> to==='step' ? goStep(nextStep()) : go(to)});
+    say(learnText(it)); return;
+  }
   if(isHwLearn(it)){
     openModal(`<div style="font-size:64px;line-height:1">🪄</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned at Hogwarts!</p>
       <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
@@ -2669,7 +2773,7 @@ function nextUnlocks(){
   // earned rewards, closest to done first
   const earned = learnItems().filter(([c, it]) => !owns(c, it.id)).map(([c, it]) => ({c, it, have:learnHave(it), n:it.learn.n}))
     .sort((a, b) => (b.have/b.n - a.have/a.n) || ((a.n-a.have) - (b.n-b.have)));
-  const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:hw(e.it)?'🪄 Earn it':'🎓 Earn it', to: hw(e.it) ? ['hogwarts'] : ['step']}));
+  const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:learnIcon(e.it)+' Earn it', to: isPlayLearn(e.it) ? [PLAY_GO[e.it.learn.t][0]] : hw(e.it) ? ['hogwarts'] : ['step']}));
   // the next thing to buy with coins
   const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !owns(c, it.id)).map(it => ({c, it})));
   // a pet they can buy first, then any bigger item they can buy, else the cheapest new pet to save up for
@@ -3537,23 +3641,28 @@ SCREENS.home = () => {
       <div class="row"><button class="btn grape" data-act="studio">Dress Up</button><button class="btn berry" data-act="pets">Pets</button></div>
     </div>
     ${goalCard(dc, today)}</div>
-    <div class="tiles">
+    <div class="tiles shelves">
       ${nextStepCard()}
       ${nextUnlocksCard()}
+      <section class="shelf learn"><h2 class="shelf-h">📚 Learn</h2><div class="srow">
       <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done</p>${keysArt()}</button>
       <button class="tile speedt" data-act="speed"><h3>My Speed</h3><p><b>${speedNow(P)}</b> words a minute</p><p>Next goal: <b>${speedGoal(P)}</b></p><span class="art">${speedChartSVG(P, 10, true)}</span></button>
       <button class="tile gymt" data-act="gym"><h3>Finger Gym</h3><p>${trickyFinger()?'Practice your '+esc(FINGER_NAME[trickyFinger()].toLowerCase()):'Quiz and drills for every finger'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">💪</span></button>
-      ${roundsBar()}
-      <button class="tile bubble${lk}" data-act="bubble"><h3>Bubble Pop</h3><p>Pop letters before they float away</p>${gameKeysHTML()}${bubbleArt()}${lkTag}</button>
-      <button class="tile dash${lk}" data-act="dash"><h3>Pet Dash</h3><p>Type words to race your pet</p>${gameKeysHTML()}<svg class="art" viewBox="0 0 120 120">${petSVG(pet).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>${lkTag}</button>
-      <button class="tile dig${lk}" data-act="dig"><h3>Treasure Dig</h3><p>Type words, dig up stickers</p>${gameKeysHTML()}${shovelArt()}${lkTag}</button>
-      <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${gameKeysHTML()}${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
-      <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${gameKeysHTML()}${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
+      </div></section>
+      <section class="shelf play"><div class="shelf-top"><h2 class="shelf-h">🎮 Games</h2>${roundsBar()}</div><div class="srow">
+      <button class="tile bubble${lk}" data-act="bubble"><h3>Bubble Pop</h3><p>Pop letters before they float away</p>${bubbleArt()}${lkTag}</button>
+      <button class="tile dash${lk}" data-act="dash"><h3>Pet Dash</h3><p>Type words to race your pet</p><svg class="art" viewBox="0 0 120 120">${petSVG(pet).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>${lkTag}</button>
+      <button class="tile dig${lk}" data-act="dig"><h3>Treasure Dig</h3><p>Type words, dig up stickers</p>${shovelArt()}${lkTag}</button>
+      <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
+      <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
+      </div>${gameKeysHTML()}</section>
+      <section class="shelf worlds"><h2 class="shelf-h">🏰 Worlds and collections</h2><div class="srow">
       <button class="tile hogt" data-act="hogwarts"><h3>Hogwarts</h3><p>${P.hw.house ? esc(houseOf(P.hw.house).name)+' house' : 'Get sorted into a house!'}</p><p>Spells, wands and Wizard Duel</p><span class="art">${castleArt()}</span></button>
       <button class="tile buildt" data-act="build"><h3>Block Builder</h3><p>${blockCount()} blocks to build with</p><span class="art blockart">${blockIcon('g',44)}${blockIcon('w',44)}${blockIcon('l',44)}</span></button>
       <button class="tile bookt" data-act="book"><h3>Critter Book</h3><p>${caughtCount()} of ${CRITTERS.length} friends</p>${tileCritterArt(critterById(Object.keys(P.critters).find(id=>critterById(id))||'sproutle'))}</button>
       <button class="tile stickers" data-act="stickers"><h3>Stickers</h3><p>${Object.keys(P.stickers).length} of ${STICKERS.length} found</p><span class="art" style="font-size:62px;display:grid;place-items:center">🦖</span></button>
       <button class="tile badges" data-act="badges"><h3>Badges</h3><p>${BADGES.filter(b=>P.badges[b.id]).length} of ${BADGES.length}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🏅</span></button>
+      </div></section>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
