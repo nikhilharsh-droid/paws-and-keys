@@ -786,6 +786,21 @@ body::before{background:
 .worlds .tile .blockart svg{width:30px;height:30px}
 .play .tile .lktag{font-size:11px!important;padding:1px 8px}
 @media (max-width:700px){ .learn .srow{grid-template-columns:1fr 1fr} .learn .tile.lessons{grid-column:1/-1} .srow{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} }
+
+/* Dec 17: characters come alive (only the kid's own big character; thumbnails stay still) */
+svg.alive{animation:avbob 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes avbob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2.2%) scale(1.012,.988)}}
+svg.alive.calm{animation-delay:-1.7s}
+svg.alive.cheer{animation:avcheer .95s cubic-bezier(.3,.7,.4,1) 2}
+@keyframes avcheer{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(2%) scale(1.06,.92)}48%{transform:translateY(-16%) scale(.96,1.05)}78%{transform:translateY(0) scale(1.05,.95)}100%{transform:translateY(0) scale(1,1)}}
+.av-eyes{transform-box:fill-box;transform-origin:center;transition:transform .07s}
+svg.blink .av-eyes{transform:scaleY(.1)}
+.av-cheereyes,.av-brows,.av-happy,.av-worry{display:none}
+.mood-happy .av-mouth,.mood-worry .av-mouth,.mood-cheer .av-mouth,.mood-cheer .av-eyes{display:none}
+.mood-happy .av-happy,.mood-cheer .av-happy,.mood-cheer .av-cheereyes,.mood-worry .av-brows,.mood-worry .av-worry{display:inline}
+.cheerrow{display:flex;align-items:flex-end;gap:10px}
+.cheerrow svg.av{width:78px;height:auto;overflow:visible}
+@media (prefers-reduced-motion:reduce){svg.alive,svg.alive.cheer{animation:none!important}.av-eyes{transition:none}}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1354,8 +1369,14 @@ function litStops(hex, lift, drop){
 }
 // Each avatar gets its own gradient and filter ids (sk, hr, oc, hd, bd, ct + the shared counter)
 // so two kids on screen, a duel, or a gear preview never share an id.
+// "alive" avatars (the kid's own character on big screens) get extra face layers that CSS shows
+// for a mood: blink (eyes squash), happy (big smile), worry (brows + wobbly mouth), cheer (happy eyes + big smile).
+// Thumbnails never get them, so shop grids stay as light as before.
+const ALIVE_EYES = `<g class="av-cheereyes"><path d="M70,114 Q80,101 90,114 M110,114 Q120,101 130,114" fill="none" stroke="#22305A" stroke-width="5" stroke-linecap="round"/></g><g class="av-brows"><path d="M67,99 Q78,96 90,90 M110,90 Q122,96 133,99" fill="none" stroke="#22305A" stroke-width="4" stroke-linecap="round"/></g>`;
+const ALIVE_MOUTHS = `<g class="av-happy"><path d="M82,130 Q100,158 118,130 Q100,136 82,130 Z" fill="#B83B5E" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M91,143 Q100,151 109,143 Q100,139 91,143 Z" fill="#FF8FA3"/></g><g class="av-worry"><path d="M86,139 Q93,132 100,138 Q107,144 114,137" fill="none" stroke="#22305A" stroke-width="4" stroke-linecap="round"/><path d="M146,78 Q152,90 146,94 Q140,90 146,78 Z" fill="#8FD3FF" stroke="#22305A" stroke-width="2"/></g>`;
 function avatarSVG(av, cls='av'){
   const u = ++_sid;
+  const alive = /\balive\b/.test(cls);
   const hcItem = find(HAIRCOL, av.hairColor);
   const rainbow = hcItem.c==='rainbow';
   const hairHex = rainbow ? '#FFD43B' : hcItem.c;
@@ -1384,9 +1405,9 @@ function avatarSVG(av, cls='av'){
   <circle cx="100" cy="106" r="51" fill="url(#sk${u})" ${st}/>
   <g clip-path="url(#hd${u})"><ellipse cx="74" cy="84" rx="24" ry="15" fill="${skinHi}" opacity=".62"/><ellipse cx="122" cy="132" rx="24" ry="16" fill="${shade(skin,-32)}" opacity=".2"/></g>
   <ellipse cx="68" cy="128" rx="9" ry="6" fill="#FF7A9A" opacity=".35"/><ellipse cx="132" cy="128" rx="9" ry="6" fill="#FF7A9A" opacity=".35"/>
-  ${eyesSVG(av.eyes)}
+  ${alive ? `<g class="av-eyes">${eyesSVG(av.eyes)}</g>${ALIVE_EYES}` : eyesSVG(av.eyes)}
   <path d="M97,121 Q100,124 103,121" fill="none" stroke="rgba(34,48,90,.45)" stroke-width="3" stroke-linecap="round"/>
-  ${mouthSVG(av.mouth)}
+  ${alive ? `<g class="av-mouth">${mouthSVG(av.mouth)}</g>${ALIVE_MOUTHS}` : mouthSVG(av.mouth)}
   ${extraSVG(av.extra,false)}
   ${hp.front}
   <path d="M66,56 Q98,40 136,58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/>
@@ -3510,6 +3531,25 @@ function sleeper(){ let alive = true; cleanups.push(()=>{ alive=false; }); retur
 function waitKey(want, onWrong){
   return new Promise(res=>{ keyHandler = (ch, raw) => { if(want!==want.toLowerCase() && raw!=null) ch = raw; if(ch===want){ keyHandler=null; kbFlash(ch,true); sfx('key'); res(); } else { kbFlash(ch,false); sfx('miss'); onWrong && onWrong(ch); } }; });
 }
+/* ---------- characters come alive: blink, mood faces, cheer ---------- */
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
+let _moodT = 0, _moodRun = 0;
+function moodEls(){ return document.querySelectorAll('svg.alive:not(.calm)'); }
+function mood(kind, ms){   // kind: 'happy' | 'worry' | '' (normal face)
+  moodEls().forEach(e => { if(e.classList.contains('mood-cheer')) return; e.classList.toggle('mood-happy', kind==='happy'); e.classList.toggle('mood-worry', kind==='worry'); });
+  clearTimeout(_moodT); if(kind && ms) _moodT = setTimeout(()=>mood('',0), ms);
+}
+function cheerAvatar(){   // jump with happy eyes and a big smile
+  document.querySelectorAll('svg.alive').forEach(e => { e.classList.remove('mood-happy','mood-worry','cheer'); void e.getBoundingClientRect(); e.classList.add('cheer','mood-cheer'); });
+  setTimeout(()=>document.querySelectorAll('svg.alive.cheer').forEach(e=>e.classList.remove('cheer')), 1900);
+  setTimeout(()=>document.querySelectorAll('svg.alive.mood-cheer').forEach(e=>e.classList.remove('mood-cheer')), 3200);
+}
+setInterval(() => {   // a blink every few seconds; no blinking while hidden or when motion is turned down
+  if(document.hidden || CALM.matches) return;
+  document.querySelectorAll('svg.alive').forEach(e => {
+    setTimeout(() => { e.classList.add('blink'); setTimeout(()=>e.classList.remove('blink'), 150); }, Math.random()*1800);
+  });
+}, 4200);
 function makeTyper(el, text, cb){
   const T = {text, pos:0, errAt:new Set(), keys:0, firstOK:0, activeMs:0, last:0};
   const caseful = text !== text.toLowerCase();
@@ -3529,6 +3569,7 @@ function makeTyper(el, text, cb){
       sp[T.pos].classList.remove('cur','err'); sp[T.pos].classList.add('done');
       kbFlash(ch, true); sfx('key');
       T.pos++;
+      if(++_moodRun >= 5) mood('happy', 1500);
       cb.onCorrect && cb.onCorrect(T);
       if(T.pos >= text.length){ kbHighlight(null); cb.onDone && cb.onDone(T); } else setCur();
     } else {
@@ -3536,6 +3577,7 @@ function makeTyper(el, text, cb){
       T.errAt.add(T.pos); sp[T.pos].classList.add('err');
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       kbFlash(ch, false); sfx('miss');
+      _moodRun = 0; mood('worry', 900);
       cb.onWrong && cb.onWrong(T, exp, ch);
     }
   };
@@ -3709,7 +3751,7 @@ SCREENS.home = () => {
   const lk = gameAllowed() ? '' : ' locked', lkTag = lk ? '<span class="lktag">😴 Lesson first</span>' : '';
   app.innerHTML = topbar() + `<div class="main wrap"><div class="home"><div class="lcol">
     <div class="card stage-card">
-      <div class="stage" style="background:${find(BG,P.avatar.bg).css}">${avatarSVG(P.avatar)}<span data-act="petme">${petSVG(pet)}</span></div>
+      <div class="stage" style="background:${find(BG,P.avatar.bg).css}">${avatarSVG(P.avatar,'av alive')}<span data-act="petme">${petSVG(pet)}</span></div>
       <div style="padding:10px 14px 0;font-family:var(--display);font-weight:800;font-size:22px">${esc(P.name)} and ${esc(pet.name)}</div>
       <div class="row"><button class="btn grape" data-act="studio">Dress Up</button><button class="btn berry" data-act="pets">Pets</button></div>
     </div>
@@ -3799,7 +3841,7 @@ SCREENS.lesson = idx => {
       <div class="card prompt"><div class="lbl">${esc(STAGES[L.stage].name)}: ${esc(L.title)}</div>
         <div class="intro" id="intro"></div>
         <div class="line" id="line" hidden></div><div class="dots${L.timed?' none':''}" id="ldots" hidden>${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
-      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">${esc(rnd(TECH_TIPS))}</div>${avatarSVG(P.avatar)}${petSVG(pet)}</div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">${esc(rnd(TECH_TIPS))}</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(pet)}</div>
     </div>
     ${keyboardHTML(known)}
   </div></div>`;
@@ -3896,7 +3938,7 @@ SCREENS.lesson = idx => {
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
     say(stars===3 ? 'Perfect! Three stars!' : stars===2 ? 'Great job! Two stars!' : 'You did it! Keep practicing for more stars.');
     openModal(`<h2>${stars===3?'Perfect!':stars===2?'Great job!':'You did it!'}</h2>
-      <div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>${easeMsg}
+      <div class="cheerrow">${avatarSVG(P.avatar,'av alive')}<div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div></div>${easeMsg}
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
       ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
@@ -3911,6 +3953,7 @@ SCREENS.lesson = idx => {
         : `<button class="btn" data-m="map">Map</button><button class="btn" data-m="again">Try again</button>${hasNext?'<button class="btn big grass" data-m="next" data-default>Next lesson</button>':'<button class="btn big grass" data-m="home" data-default>Home</button>'}`}</div>`, {
       map:()=>go('map'), again:()=>go('lesson', idx), next:()=>go('lesson', nx), home:()=>go('home'), step:()=>goStep(nextStep())
     });
+    cheerAvatar();
     setTimeout(()=>badgeToasts(badges), 900);
   };
 
@@ -3974,7 +4017,7 @@ SCREENS.handshome = idx => {
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing hh">
     <div class="prompt-wrap">
       <div class="card prompt"><div class="lbl">Home Row: Hands Home</div><div class="intro" id="intro"></div><div class="line" id="line" hidden></div></div>
-      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Let's learn!</div>${avatarSVG(P.avatar)}${petSVG(pet)}</div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Let's learn!</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(pet)}</div>
     </div>
     ${keyboardHTML(null, true, 'hidedots')}
   </div></div>`;
@@ -4044,11 +4087,12 @@ SCREENS.handshome = idx => {
       const goalMsg = recordActivity(60000);
       const badges = checkBadges();
       sfx('win'); confetti(); say('You know where your hands live! Three stars!');
-      openModal(`<h2>Hands home!</h2><div class="bigstars">${[1,2,3].map(n=>ICON.star.replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div>
+      openModal(`<h2>Hands home!</h2><div class="cheerrow">${avatarSVG(P.avatar,'av alive')}<div class="bigstars">${[1,2,3].map(n=>ICON.star.replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div></div>
         <div class="hands big">${handsSVG(null,{color:true})}</div>
         <p>Pointer fingers on <b>F</b> and <b>J</b>. Thumbs on space. Reach, then come back home!</p><p><b>+${coins} coins</b></p>${blk}${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : ''}${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
         ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="next" data-default>Next lesson</button></div>`,
         {map:()=>go('map'), next:()=>go('lesson', idx+1)});
+      cheerAvatar();
       setTimeout(()=>badgeToasts(badges), 900);
     }catch(e){ /* left the screen */ }
   })();
@@ -4100,7 +4144,7 @@ SCREENS.drill = f => {
   const S = {chars:0, ok:0};
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="prompt-wrap"><div class="card prompt"><div class="lbl">Finger Gym: ${esc(FINGER_NAME[f])}</div><div class="line" id="line"></div><div class="dots">${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
-      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Reach, then home!</div>${avatarSVG(P.avatar)}${petSVG(activePet())}</div></div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Reach, then home!</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(activePet())}</div></div>
     ${keyboardHTML(known+' ')}
   </div></div>`;
   say(`Finger drill for your ${FINGER_NAME[f].toLowerCase()}. Reach, then come back home to ${sayKey(home)}.`);
@@ -4375,7 +4419,7 @@ SCREENS.studio = (tab='hair') => {
       return (tab==='outfit') ? avatarSVG(av).replace('viewBox="0 0 200 244"','viewBox="20 120 160 124"') : faceSVG(av).replace('viewBox="30 30 140 140"', tab==='hat'?'viewBox="20 -6 160 160"':'viewBox="30 30 140 140"');
     };
     app.innerHTML = topbar() + `<div class="main wrap fit"><div class="studio">
-      <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css}">${avatarSVG(P.avatar)}</div><div style="padding:12px;font-family:var(--display);font-weight:800;font-size:24px;text-align:center">Looking good, ${esc(P.name)}!</div></div>
+      <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css}">${avatarSVG(P.avatar, 'av alive')}</div><div style="padding:12px;font-family:var(--display);font-weight:800;font-size:24px;text-align:center">Looking good, ${esc(P.name)}!</div></div>
       <div class="card panel"><div class="tabs">${STUDIO_TABS.map(([k,n])=>`<button class="tab ${k===tab?'on':''}" data-act="stab" data-k="${k}">${n}</button>`).join('')}</div>
         <div class="opts">${list.map(it=>{ const own = owns(tab,it.id), on = P.avatar[tab]===it.id;
           return `<button class="opt ${on?'on':''} ${own?'':'locked'}" data-act="sopt" data-id="${it.id}"><span class="th">${thumb(it)}</span><span class="nm">${esc(it.name)}</span>${own?'':priceTag(it)}</button>`; }).join('')}</div></div>
@@ -4721,7 +4765,7 @@ SCREENS.catch = () => {
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="card game-area catch-area" id="area">
       <div class="hud"><span class="chip" id="cHearts"></span><span class="chip" id="cLeft"></span><span class="spacer"></span><span class="chip">Critter <b id="cNum">1</b>&nbsp;of ${N}</span></div>
-      <div class="thrower">${avatarSVG(P.avatar)}</div>
+      <div class="thrower">${avatarSVG(P.avatar,'av alive')}</div>
       <div class="wild" id="wild"></div>
       <div class="cr-name" id="cName"></div>
     </div>
@@ -5275,9 +5319,9 @@ function playDuel(){
   let round = 0, myHits = 0, foeHits = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), raf = 0, over = false;
   const area = $('.duelarena');
   const hearts = n => '⭐'.repeat(n) + '<span class="dim">' + '⭐'.repeat(NEED-n) + '</span>';
-  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(P.name)}</b><div class="dstars" id="sMe">${hearts(0)}</div></div><div class="fart">${avatarSVG(P.avatar)}</div></div>
+  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(P.name)}</b><div class="dstars" id="sMe">${hearts(0)}</div></div><div class="fart">${avatarSVG(P.avatar,'av alive')}</div></div>
     <div class="bmsg" id="bmsg">${esc(foe.name)} from ${esc(foe.house.name)} wants to duel!</div>
-    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="dstars" id="sFoe">${hearts(0)}</div></div><div class="fart">${avatarSVG(foe.av)}</div></div>`;
+    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="dstars" id="sFoe">${hearts(0)}</div></div><div class="fart">${avatarSVG(foe.av,'av alive calm')}</div></div>`;
   const typing = $('.typing');
   typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Spell 1</div><div class="line" id="line"></div><div class="dcharge"><i id="charge"></i><span>${esc(foe.name)} is casting...</span></div></div>${keyboardHTML(gameKeysStr(), false)}`);
   requestAnimationFrame(()=>layoutDots());
