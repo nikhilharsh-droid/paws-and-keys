@@ -704,6 +704,44 @@ body::before{background:
 .livespeed{display:inline-block;margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:17px;border:2px solid var(--line);border-radius:999px;padding:2px 12px;background:#FFF0D6}
 .livespeed.fast{background:#DFF6E5}
 .node .st.try{font-family:var(--display);font-weight:800;font-size:13px;white-space:nowrap}
+.tile.shiftt{position:relative;background:#CFEFFF}.shiftt.weak{outline:4px solid #FAB005;outline-offset:2px}
+.shiftt .pme{position:absolute;top:8px;right:10px;background:#FAB005;color:#22305A;font-style:normal;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;border:2px solid var(--line)}
+.shiftart{font-size:64px;display:grid;place-items:center;font-weight:800;font-family:var(--display)}
+.shifttip{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:15px;margin:2px 0 4px}
+.shifttip span{background:#FFF0D6;border:2px solid var(--line);border-radius:999px;padding:2px 12px}
+.saverchip{margin-left:4px;font-size:16px}
+.saverwon{background:#E7F5FF;border:3px solid var(--line);border-radius:14px;padding:6px 12px}
+.quizt.qready{outline:4px solid #FAB005;outline-offset:2px;animation:qglow 1.6s ease-in-out infinite}
+@keyframes qglow{50%{box-shadow:0 0 0 8px rgba(250,176,5,.35)}}
+@media (prefers-reduced-motion:reduce){.quizt.qready{animation:none}}
+.hearq{margin-top:6px;font-size:18px}
+.qhow{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}.qhow .hands{width:240px}.qarrow{font-size:34px}
+.tile.quidt{background:#FFE9A8}.tile.quidt .qsn{margin:auto}
+.quidarena{position:relative;overflow:hidden}
+.quidarena .fighter{z-index:2}
+.quidarena .hpbox small{display:block;font-size:13px;font-weight:700;opacity:.85}
+.qrider{position:relative;height:100%;aspect-ratio:200/244;max-width:100%;margin:0 auto;animation:qbob 2.4s ease-in-out infinite}
+.fighter.foe .qrider{animation-delay:-1.2s}
+.qrider .av{height:100%;width:100%;display:block}
+.quidarena .fart svg.qbroom{position:absolute;left:-30%;bottom:14%;width:160%;height:auto;max-height:none}
+@keyframes qbob{50%{transform:translateY(-10px)}}
+.qmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;z-index:2;min-width:0;padding-top:4px}
+.qmid .bmsg{flex:none}
+.qscore{display:flex;gap:10px;align-items:center;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:2px 16px;font-family:var(--display);font-weight:800;font-size:24px}
+.qscore b{font-size:30px;display:inline-block;min-width:1.2em;text-align:center}.qscore i{font-style:normal;opacity:.6}
+.qscore b.pop{animation:qpop .5s}
+@keyframes qpop{50%{transform:scale(1.5)}}
+.qball{position:absolute;top:64%;left:calc(50% - 18px);width:36px;height:36px;border-radius:50%;z-index:3;pointer-events:none}
+.qball.quaffle{background:radial-gradient(circle at 35% 30%,#F08C5A,#B23A1E 70%);border:3px solid #22305A}
+.qball.bludger{background:radial-gradient(circle at 35% 30%,#9AA0A6,#2B2B2B 70%);border:3px solid #22305A}
+.qball.snitch{border-radius:0;width:80px;height:44px;left:calc(50% - 40px);animation:qflit 1.3s ease-in-out infinite}
+.qball.snitch svg{width:100%;height:100%;display:block}
+@keyframes qflit{25%{transform:translate(22px,-14px)}50%{transform:translate(-14px,6px)}75%{transform:translate(14px,12px)}}
+.qball.toR{animation:qtoR .7s ease-in forwards}.qball.toL{animation:qtoL .7s ease-in forwards}
+@keyframes qtoR{70%{opacity:1}to{left:96%;top:34%;transform:scale(.6);opacity:0}}@keyframes qtoL{70%{opacity:1}to{left:1%;top:34%;transform:scale(.6);opacity:0}}
+.dcharge.qcharge i{background:#FFB703}.dcharge.qcharge i.hot{background:#FF6B5E}
+.qwinart{display:flex;justify-content:center}
+@media (prefers-reduced-motion:reduce){.qrider,.qball.snitch{animation:none}.qball.toR,.qball.toL{animation-duration:.01s}}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -851,7 +889,7 @@ const OUTFIT = [
   // Dec 15 dress-up pack
   {id:'pajamas',name:'Star Pajamas',price:140},{id:'karate',name:'Karate Gi',price:160},{id:'sweater',name:'Snowflake Sweater',price:160},{id:'astro',name:'Space Suit',price:220},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
-  {id:'quidkit',name:'Quidditch Kit',price:9999,learn:{t:'duel',n:5}},{id:'cloak',name:'Starry Cloak',price:9999,learn:{t:'hwles',n:5}},{id:'wizsweater',name:'House Sweater',price:160}
+  {id:'quidkit',name:'Quidditch Kit',price:9999,learn:{t:'quid',n:5}},{id:'cloak',name:'Starry Cloak',price:9999,learn:{t:'hwles',n:5}},{id:'wizsweater',name:'House Sweater',price:160}
   // Dec 16 pack 3: play rewards (earned by playing, counted from the save) and more to buy
   ,{id:'explorer',name:'Explorer Vest',price:9999,learn:{t:'critters',n:20}},{id:'champjacket',name:'Champion Jacket',price:9999,learn:{t:'badges',n:34}},{id:'raincoat',name:'Rain Coat',price:140},{id:'suit',name:'Fancy Suit',price:200}
 ];
@@ -977,7 +1015,7 @@ const BG = [
   {id:'reef',name:'Coral Reef',price:160,css:'radial-gradient(circle at 20% 30%,rgba(255,255,255,.55) 0 1.6%,transparent 2.2%),radial-gradient(circle at 26% 20%,rgba(255,255,255,.45) 0 1.1%,transparent 1.6%),radial-gradient(ellipse at 15% 100%,#FF8FB1 0 14%,transparent 15%),radial-gradient(ellipse at 85% 100%,#FFA94D 0 16%,transparent 17%),linear-gradient(#3BC9DB,#1C7ED6)'},
   {id:'city',name:'City Lights',price:160,css:'url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20x%3D%270%27%20y%3D%27110%27%20width%3D%2734%27%20height%3D%2790%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2730%27%20y%3D%2780%27%20width%3D%2730%27%20height%3D%27120%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%2758%27%20y%3D%27120%27%20width%3D%2726%27%20height%3D%2780%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%2782%27%20y%3D%2764%27%20width%3D%2736%27%20height%3D%27136%27%20fill%3D%27%233B3555%27%2F%3E%3Crect%20x%3D%27116%27%20y%3D%27100%27%20width%3D%2728%27%20height%3D%27100%27%20fill%3D%27%232B2F45%27%2F%3E%3Crect%20x%3D%27142%27%20y%3D%2776%27%20width%3D%2732%27%20height%3D%27124%27%20fill%3D%27%23353A57%27%2F%3E%3Crect%20x%3D%27172%27%20y%3D%27112%27%20width%3D%2728%27%20height%3D%2788%27%20fill%3D%27%232B2F45%27%2F%3E%3Cg%20fill%3D%27%23FFE066%27%3E%3Crect%20x%3D%275%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27118%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27132%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27146%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27160%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2723%27%20y%3D%27174%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%27188%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%2788%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27102%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27116%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27130%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27144%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27158%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27172%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2735%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2744%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2753%27%20y%3D%27186%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2763%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2772%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%2772%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27100%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27114%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27128%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2796%27%20y%3D%27142%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27156%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27170%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%2787%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27105%27%20y%3D%27184%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27108%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27122%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27136%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27150%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27164%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27121%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27130%27%20y%3D%27178%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%2798%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27112%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27126%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27140%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27156%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27165%27%20y%3D%27154%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27168%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27147%27%20y%3D%27182%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27120%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27148%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27162%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27176%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27177%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3Crect%20x%3D%27186%27%20y%3D%27190%27%20width%3D%275%27%20height%3D%277%27%20rx%3D%271%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 75% no-repeat,radial-gradient(circle at 82% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 50% 8%,#fff 0 .7%,transparent 1.2%),linear-gradient(#5F3DC4,#F783AC)'},
   // Hogwarts pack 2 (Dec 16): some earned at Hogwarts (learn: sorted, duel, hwles, castle), some bought
-  {id:'greathall',name:'Great Hall',price:9999,learn:{t:'hwles',n:2},css:GREATHALL_BG},{id:'pitch',name:'Quidditch Pitch',price:9999,learn:{t:'duel',n:8},css:photoBg('quidditch-pitch.jpg', PITCH_BG)},{id:'potions',name:'Potions Room',price:160,css:photoBg('potions-room.jpg', POTIONS_BG)}
+  {id:'greathall',name:'Great Hall',price:9999,learn:{t:'hwles',n:2},css:GREATHALL_BG},{id:'pitch',name:'Quidditch Pitch',price:9999,learn:{t:'quid',n:8},css:photoBg('quidditch-pitch.jpg', PITCH_BG)},{id:'potions',name:'Potions Room',price:160,css:photoBg('potions-room.jpg', POTIONS_BG)}
   // Dec 16 pack 3
   ,{id:'stickerwall',name:'Sticker Wall',price:9999,learn:{t:'stickers',n:55},css:STICKERWALL_BG},{id:'keytown',name:'Keyboard City',price:9999,learn:{t:'keys',n:10},css:KEYTOWN_BG},{id:'volcano',name:'Volcano Island',price:200,css:VOLCANO_BG},{id:'aurora',name:'Northern Lights',price:220,css:AURORA_BG}
   // Polish rewards (Dec 18)
@@ -2567,7 +2605,7 @@ function fixPlayer(p){
   if(!HOUSES.some(h=>h.id===p.hw.house)) p.hw.house = '';
   p.hw.wands = Array.isArray(p.hw.wands) ? [...new Set(p.hw.wands.filter(w=>WANDS.some(x=>x.id===w)))] : [];
   if(!p.hw.wands.includes(p.hw.wand)) p.hw.wand = '';
-  for(const k of ['plays','wins']) if(typeof p.hw[k]!=='number' || !(p.hw[k]>=0)) p.hw[k] = 0;
+  for(const k of ['plays','wins','qplays','qwins']) if(typeof p.hw[k]!=='number' || !(p.hw[k]>=0)) p.hw[k] = 0;   // qplays/qwins: Quidditch (Dec 18)
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   for(const k of ['plays','wins','rw','rp']) if(typeof p.games.battle[k]!=='number' || !(p.games.battle[k]>=0)) p.games.battle[k] = 0;
   if(!Array.isArray(p.pets)) p.pets = [];
@@ -2575,6 +2613,10 @@ function fixPlayer(p){
   if(!p.pets.length) { const pet={uid:uid(),kind:'kitten',name:'Kitty',color:'natural',acc:'none'}; p.pets.push(pet); p.activePet=pet.uid; }
   if(!p.pets.find(x=>x.uid===p.activePet)) p.activePet = p.pets[0].uid;
   // Save for it (Dec 16 pack 5): one coin goal at a time, or none
+  // Streak saver (Dec 18): earned by finishing a lesson, covers one missed day; a kid holds one at most
+  if(!obj(p.streak)) p.streak = {count:0,last:'',savers:0};
+  if(typeof p.streak.savers!=='number' || !(p.streak.savers>=0)) p.streak.savers = 0;
+  p.streak.savers = Math.min(1, Math.floor(p.streak.savers));
   if(!obj(p.saveGoal) || typeof p.saveGoal.c!=='string' || typeof p.saveGoal.id!=='string' || !CATS[p.saveGoal.c] || !CATS[p.saveGoal.c].some(x=>x.id===p.saveGoal.id)) p.saveGoal = null;
   return p;
 }
@@ -2584,14 +2626,14 @@ function blankPlayer(name){
     owned:[], pets:[], activePet:null, lessons:{}, stickers:{}, badges:{},
     games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0,rw:0,rp:0}},
     stats:{keys:0,correct:0,ms:0,lessonsDone:0,bestWpm:0,recentWpm:[]},
-    daily:{day:'',count:0,claimed:false,gift:'',opened:''}, streak:{count:0,last:''},
+    daily:{day:'',count:0,claimed:false,gift:'',opened:''}, streak:{count:0,last:'',savers:0},
     path:{lesson:-1,m:0,plays:0},
     fingers:Object.fromEntries([...FINGER_ORDER,'th'].map(f=>[f,{ok:0,miss:0}])), keyMiss:{}, gameKeys:{},
-    tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
+    tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0,shiftDone:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[],v:2},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
     gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
-    hw:{house:'',wands:[],wand:'',plays:0,wins:0}};
+    hw:{house:'',wands:[],wand:'',plays:0,wins:0,qplays:0,qwins:0}};
 }
 
 /* ---------- sound + voice ---------- */
@@ -2757,7 +2799,7 @@ const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) retu
   if(LESSONS[i] && LESSONS[i].stage===9 && P.settings.hwEarly && HW_EARLY.includes(i)) return i===HW_EARLY[0] || lessonDone(pv);   // early Hogwarts
   if(LESSONS[i] && LESSONS[i].stage===9 && !lessonDone(33)) return false;   // the rest wait for All the Marks
   return i===0 || (pv>=0 && lessonDone(pv) && !(practicing() && P.path.lesson===pv)); };
-const showStreak = () => (P.streak.last && daysBetween(P.streak.last, dayStr())<=1) ? P.streak.count : 0;
+const showStreak = () => { if(!P.streak.last) return 0; const g = daysBetween(P.streak.last, dayStr()); return g<=1 || (g===2 && P.streak.savers>0) ? P.streak.count : 0; };
 function owns(cat, id){
   if(cat==='pet') return P.pets.some(p=>p.kind===id);
   const item = find(CATS[cat], id); return (item.price===0 && !item.learn) || P.owned.includes(cat+':'+id) || (isHwLearn(item) && learnHave(item) >= item.learn.n);
@@ -2876,7 +2918,7 @@ function gameKeysHTML(){ const L = [...new Set(gameLetters())]; let t = L.length
   return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
-const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', duel:'Wizard Duel'};
+const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', duel:'Wizard Duel', quidditch:'Quidditch'};
 const GAME_ORDER = ['bubble','catch','dash','battle','dig'];
 function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===nextLessonOf(p.lesson) && !lessonDone(p.lesson+1)); }
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
@@ -3067,7 +3109,11 @@ function recordActivity(ms){
   P.stats.ms += ms||0;
   if(P.streak.last !== t){
     const gap = P.streak.last ? daysBetween(P.streak.last, t) : 99;
-    P.streak.count = gap===1 ? P.streak.count+1 : 1; P.streak.last = t;
+    if(gap===2 && P.streak.savers>0 && P.streak.count>0){   // one missed day: the streak saver keeps the streak going
+      P.streak.savers--; P.streak.count++;
+      const n = P.streak.count; setTimeout(()=>{ toast(`🛡️ Your streak saver kept your <b>${n} day</b> streak going!`, 4000); say(`Your streak saver kept your ${n} day streak going!`); }, 1600);
+    } else P.streak.count = gap===1 ? P.streak.count+1 : 1;
+    P.streak.last = t;
   }
   if(P.daily.day !== t){ P.daily.day = t; P.daily.count = 0; P.daily.claimed = false; }
   P.daily.count++;
@@ -3417,7 +3463,7 @@ function topbar(){
     <button class="btn lblbtn" data-act="home" aria-label="Home">${ICON.home}<span>Home</span></button>
     <div class="who"><span class="face">${faceSVG(P.avatar)}</span>${esc(P.name)}</div>
     <div class="spacer"></div>
-    <span class="chip" title="Days in a row">${ICON.flame}${showStreak()}</span>
+    <span class="chip" title="Days in a row">${ICON.flame}${showStreak()}${P.streak.savers ? '<span class="saverchip" title="Streak saver: keeps your streak if you miss one day">🛡️</span>' : ''}</span>
     <span class="chip" title="Stars">${ICON.star}${totalStars()}</span>
     <span class="chip" id="coinChip" title="Coins">${ICON.coin}<span id="coinN">${P.coins}</span></span>
     <button class="btn savebtn${storageOK?'':' bad'}" id="saveBtn" data-act="savebtn" aria-label="Save">${saveBtnHTML()}</button>
@@ -3575,7 +3621,7 @@ const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
 function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,n).map(e=>e[0]); }
 /* ---- Game Coach: what each kid finds hard in games feeds a warm-up line in their lessons ---- */
-const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build','duel'];
+const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build','duel','quidditch'];
 // per key: [right first try, missed, ms total, timed presses]; capitals count as '⇧'. Older results fade.
 function recGame(ch, ok, ms){
   if(!P || !P.gameKeys || !COACH_SCREENS.includes(currentScreen) || ch==null || ch===' ') return;
@@ -3880,7 +3926,7 @@ SCREENS.home = () => {
   const evo = checkEvolution();
   if(!evo && P.daily.gift !== today){
     P.daily.gift = today; save();
-    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 7 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(7); }}); say('Daily gift! 7 coins'); }, 350);
+    setTimeout(()=>{ if(currentScreen!=='home') return; sfx('win'); openModal(`<div style="width:120px">${ICON.chest}</div><h2>Daily gift!</h2><p>Welcome back, ${esc(P.name)}. Here are 7 coins.</p>${showStreak()?`<p>${ICON.flame.replace('<svg','<svg width="26" height="26" style="vertical-align:middle"')} ${showStreak()} day streak. Play today to keep it going!</p>${daysBetween(P.streak.last, dayStr())===2 ? '<p>🛡️ You missed a day, but your streak saver keeps your streak when you play today!</p>' : ''}`:''}<div class="acts"><button class="btn big sun" data-m="ok" data-default>Yay!</button></div>`, {ok:()=>{ closeModal(); addCoins(7); }}); say('Daily gift! 7 coins'); }, 350);
   }
 };
 
@@ -4043,6 +4089,7 @@ SCREENS.lesson = idx => {
       return;
     }
     sfx('win'); if(stars===3) confetti();
+    const saverNew = !P.streak.savers; if(saverNew){ P.streak.savers = 1; save(); }   // Dec 18: a finished lesson earns a streak saver
     const nx = nextLessonOf(idx), hasNext = nx >= 0 && (L.stage!==9 || lessonUnlocked(nx));   // early Hogwarts: no Next into a locked lesson
     const tricky = Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).filter(k=>k!==' ');
     say(stars===3 ? 'Perfect! Three stars!' : stars===2 ? 'Great job! Two stars!' : 'You did it! Keep practicing for more stars.');
@@ -4055,6 +4102,7 @@ SCREENS.lesson = idx => {
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
       ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[nx].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
+      ${saverNew ? '<p class="saverwon">🛡️ <b>You earned a streak saver!</b> If you miss one day, it keeps your streak going.</p>' : ''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
       ${practicing() && P.path.lesson===idx ? `<div class="pathnote"><p>Now practice ${keyChipsHTML(focusKeys())} in a game until you master them!</p>${meterHTML(P.path.m)}</div>` : ''}
       ${savedNote()}<div class="acts">${practicing() && P.path.lesson===idx
@@ -4225,7 +4273,8 @@ SCREENS.gym = () => {
   app.innerHTML = topbar() + `<div class="main wrap"><div class="gym">
     <div class="card gcoach"><div class="hands big">${handsSVG(tf, {color:!tf})}</div><div><h2>Finger Gym</h2><p>${coach}</p>${tk.length?`<p>Tricky keys: ${tk.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p>`:''}</div></div>
     <div class="gcards">
-      <button class="tile quizt" data-act="quiz"><h3>Which finger?</h3><p>Tap the finger that presses each key.${P.tech.quizBest?` Best: ${P.tech.quizBest} of 10`:''}</p><p class="qwk">${quizWeekDone() ? '✅ This week\'s quiz is done!' : `🧠 This week's quiz: get ${QUIZ_PASS} right for a reward!`}</p><span class="art" style="font-size:56px;display:grid;place-items:center">🧠</span></button>
+      <button class="tile quizt${quizWeekDone() ? '' : ' qready'}" data-act="quiz"><h3>Which finger?</h3><p>Tap the finger that presses each key.${P.tech.quizBest?` Best: ${P.tech.quizBest} of 10`:''}</p><p class="qwk">${quizWeekDone() ? '✅ This week\'s quiz is done!' : `🧠 This week's quiz: get ${QUIZ_PASS} right for a reward!`}</p><span class="art" style="font-size:56px;display:grid;place-items:center">🧠</span></button>
+      ${shiftKnown() ? `<button class="tile shiftt${shiftWeak()?' weak':''}" data-act="shiftdrill"><h3>Shift Drill</h3><p>Big letters! Hold Shift with the pinky on the other hand.</p>${P.tech.shiftDone?`<p>Drills done: ${P.tech.shiftDone}</p>`:''}${shiftWeak()?'<em class="pme">Practice me!</em>':''}<span class="art shiftart">⇧</span></button>` : ''}
       <button class="tile hht" data-act="hh"><h3>Hands Home</h3><p>Practice where your hands and fingers rest.</p><span class="art" style="font-size:56px;display:grid;place-items:center">🖐️</span></button>
     </div>
     <div class="card drills"><h3>Finger drills</h3><p class="note">Pick a finger. Reach, then come back home.${P.tech.gymDone?` Drills done: ${P.tech.gymDone}`:''}</p>
@@ -4234,8 +4283,64 @@ SCREENS.gym = () => {
   </div></div>`;
   SCR.quiz = () => go('quiz');
   SCR.hh = () => go('lesson', 0);
+  SCR.shiftdrill = () => go('shiftdrill');
   SCR.drill = b => { const f=b.dataset.f; if(!fingerKeys(f, known).length){ sfx('miss'); toast(`Learn the ${FINGER_NAME[f].toLowerCase()} keys in the lessons first!`); return; } go('drill', f); };
-  say(tf ? 'Your trickiest finger is your '+FINGER_NAME[tf].toLowerCase()+'.' : 'Welcome to the Finger Gym!');
+  say((shiftKnown() && shiftWeak() ? 'Big letters are tricky for you. Try the Shift drill!' : tf ? 'Your trickiest finger is your '+FINGER_NAME[tf].toLowerCase()+'.' : 'Welcome to the Finger Gym!') + (quizWeekDone() ? '' : " This week's quiz is ready. Tap the brain to win a prize!"));
+};
+
+/* ---- Shift Drill (Dec 18): big letters, holding Shift with the pinky on the other hand ---- */
+const shiftKnown = () => /[A-Z]/.test(knownNow());
+// capitals are missed in games at least 15% of the time (10+ tries); game results count capitals as '⇧'
+const shiftWeak = () => { const g = P.gameKeys && P.gameKeys['⇧']; return !!(Array.isArray(g) && g[0]+g[1] >= 10 && g[1]/(g[0]+g[1]) >= .15); };
+SCREENS.shiftdrill = () => {
+  currentScreen='shiftdrill';
+  const known = knownNow(), lo = known.replace(/[^a-z]/g,''), LEFT = 'qwertasdfgzxcvb';
+  let words = WORDS.filter(w=>w.length>=2 && w.length<=5 && [...w].every(c=>lo.includes(c)));
+  if(words.length < 6) words = ['dad','sad','ask','all','lad','jak','fall','hall'];
+  const lw = words.filter(w=>LEFT.includes(w[0])), rw = words.filter(w=>!LEFT.includes(w[0]));
+  const cap = w => w[0].toUpperCase()+w.slice(1);
+  const n = P.settings.size==='short' ? 3 : 5, len = P.settings.size==='short' ? 16 : 24;
+  const lines = [];   // every line mixes both sides, so both Shift keys get used
+  for(let i=0;i<n;i++){ let j=i; lines.push(fillTo(len, ()=>cap(rnd((j++)%2 ? (lw.length?lw:words) : (rw.length?rw:words))))); }
+  let li = 0, typer = null;
+  const S = {chars:0, ok:0, caps:0, capOK:0};
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="prompt-wrap"><div class="card prompt"><div class="lbl">Finger Gym: Shift Drill</div>
+      <div class="shifttip"><span>⬅️ <b>J K L</b>: left pinky holds Shift</span><span><b>A S D</b>: right pinky holds Shift ➡️</span></div>
+      <div class="line" id="line"></div><div class="dots">${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Hold Shift, tap the letter, let go!</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(activePet())}</div></div>
+    ${keyboardHTML(known+' ')}
+  </div></div>`;
+  say('Shift drill! For a big letter, hold Shift with the pinky on the other hand, tap the letter, then let go.');
+  const startLine = () => {
+    $$('.dots i').forEach((d,i)=>d.classList.toggle('on', i<li));
+    typer = makeTyper($('#line'), lines[li], { onDone: T => {
+      S.chars += T.text.length; S.ok += T.firstOK;
+      [...T.text].forEach((c,i)=>{ if(/[A-Z]/.test(c)){ S.caps++; if(!T.errAt.has(i)) S.capOK++; } });
+      li++; sfx('line');
+      if(li < lines.length){ keyHandler=null; setTimeout(()=>{ if(currentScreen==='shiftdrill'){ startLine(); keyHandler=(k,r)=>typer.key(k,r); } }, 300); }
+      else done();
+    }, onWrong:(T,exp,ch)=>{
+      const side = shiftSide(exp)==='L' ? 'left' : 'right';
+      const m = isShifted(exp) ? (baseKey(ch)===baseKey(exp) ? `Hold Shift with your ${side} pinky for ${sayKey(exp)}!` : `${sayKey(exp)}: hold Shift with your ${side} pinky.`)
+        : (isShifted(ch) && baseKey(ch)===baseKey(exp) ? 'No Shift for this one!' : `Find the ${sayKey(exp)} key!`);
+      $('#talk').textContent = m; if(T.errAt.size<=3) say(m);
+    } });
+  };
+  const done = () => {
+    keyHandler = null;
+    const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(5 + stars*3);
+    P.tech.gymDone++; P.tech.shiftDone = (P.tech.shiftDone||0) + 1; addCoins(coins);
+    const goalMsg = recordActivity(45000), badges = checkBadges();
+    sfx('win'); if(stars===3) confetti();
+    say(S.capOK===S.caps ? 'Every big letter right! Strong pinkies!' : `You got ${S.capOK} of ${S.caps} big letters right on the first try.`);
+    openModal(`<h2>${stars===3?'Strong pinkies!':'Good work!'}</h2><div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff)).join('')}</div>
+      <div class="stats"><div class="stat"><b>${S.capOK} of ${S.caps}</b><span>big letters right</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      <p class="note">Hold Shift first, tap the letter, then let go of Shift.</p>${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
+      ${savedNote()}<div class="acts"><button class="btn" data-m="again">Again</button><button class="btn big grass" data-m="gym" data-default>Finger Gym</button></div>`, {again:()=>go('shiftdrill'), gym:()=>go('gym')});
+    setTimeout(()=>badgeToasts(badges), 900);
+  };
+  startLine(); keyHandler = (k,r)=>typer.key(k,r);
 };
 
 SCREENS.drill = f => {
@@ -4288,9 +4393,11 @@ SCREENS.quiz = () => {
   Q[4] = ' ';
   let qi = 0, score = 0, locked = false;
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing quiz">
-    <div class="card prompt qcard"><div class="lbl" id="qn"></div><div class="qrow"><div class="qleft"><span class="kchip huge" id="qk"></span><p class="istep" id="qmsg"></p></div><div class="hands handpick" id="qhands"></div></div></div>
+    <div class="card prompt qcard"><div class="lbl" id="qn"></div><div class="qrow"><div class="qleft"><span class="kchip huge" id="qk"></span><p class="istep" id="qmsg"></p><button class="btn hearq" data-act="hearq" aria-label="Hear the question again">🔊 Hear it</button></div><div class="hands handpick" id="qhands"></div></div></div>
     ${keyboardHTML(null, false, 'hidedots')}
   </div></div>`;
+  const qLine = k => k===' ' ? 'Which finger presses the space bar?' : 'Which finger presses '+sayKey(k)+'?';
+  SCR.hearq = () => speak(qLine(Q[qi]) + ' Tap the finger!');   // Dec 18: read the question again, even with the voice off
   const ask = () => {
     locked = false; const k = Q[qi];
     $('#qn').textContent = `Question ${qi+1} of 10 · ${score} right`;
@@ -4298,7 +4405,7 @@ SCREENS.quiz = () => {
     $('#qmsg').innerHTML = 'Which finger presses this key? <b>Tap the finger!</b>';
     $('#qhands').innerHTML = handsSVG(null, {pick:true});
     $$('.key.next').forEach(x=>x.classList.remove('next')); const ke = $(`.key[data-key="${CSS.escape(k)}"]`); if(ke) ke.classList.add('next');
-    say(k===' ' ? 'Which finger presses the space bar?' : 'Which finger presses '+sayKey(k)+'?');
+    say(qLine(k));
   };
   SCR.qpick = async b => {
     if(locked) return; locked = true;
@@ -4319,7 +4426,7 @@ SCREENS.quiz = () => {
     const lr = weekly ? learnTick({}) : null;
     const goalMsg = recordActivity(40000), badges = checkBadges();
     sfx('win'); if(score===10) confetti();
-    say(score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!`);
+    say(weekly ? `You passed this week's quiz! ${score} out of 10. ${QUIZ_BONUS} bonus coins!` : score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!` + (!quizWeekDone() ? ` Get ${QUIZ_PASS} right to win this week's prize. Try again!` : ''));
     openModal(`<h2>${score===10?'Finger expert!':score>=7?'Great job!':'Nice try!'}</h2><div class="stats"><div class="stat"><b>${score}/10</b><span>right</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${weekly ? `<p class="quizwk">🧠 <b>Weekly quiz done! +${QUIZ_BONUS} bonus coins.</b>${quizPrize() ? ` ${quizPrize()[1].learn.n - learnHave(quizPrize()[1])} more week${quizPrize()[1].learn.n - learnHave(quizPrize()[1])===1?'':'s'} for the ${esc(quizPrize()[1].name)}.` : ''} A new weekly quiz comes on Monday.</p>` : !quizWeekDone() ? `<p class="note">🧠 Get ${QUIZ_PASS} right to pass this week's quiz and earn quiz rewards!</p>` : ''}
       <p class="note">Tip: the colour under each key matches the finger that presses it.</p>${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
@@ -4327,7 +4434,16 @@ SCREENS.quiz = () => {
     setTimeout(()=>badgeToasts(badges), 900);
     if(lr) learnToasts(lr, 1400);
   };
-  ask();
+  // first quiz or two: a spoken how-to before question 1, so a kid who can't read the words yet can play (Dec 18)
+  if(P.tech.quizPlays < 2){
+    const intro = `Look at the key. Tap the finger that presses it! Get ${QUIZ_PASS} right to win this week's prize.`;
+    openModal(`<div style="font-size:64px;line-height:1">🧠</div><h2>Which finger?</h2>
+      <div class="qhow"><span class="kchip huge" style="--fc:${FINGER_COL[fingerOf('f')]}">f</span><span class="qarrow">➡️</span><div class="hands">${handsSVG('li', {})}</div></div>
+      <p><b>Look at the key. Tap the finger that presses it!</b></p><p>Get <b>${QUIZ_PASS} right</b> to win this week's prize.</p>
+      <div class="acts"><button class="btn" data-m="hear">🔊 Hear it</button><button class="btn big grass" data-m="go" data-default>Start</button></div>`,
+      {hear:()=>speak(intro), go:()=>{ closeModal(); ask(); }});
+    say(intro);
+  } else ask();
 };
 
 /* ---- bubble pop ---- */
@@ -4633,7 +4749,7 @@ SCREENS.grown = () => {
       <p class="note">The clock runs only while a player is playing, and pauses after a minute and a half with no typing or tapping. Time counts for each player across every Chromebook, and a new day starts at midnight Eastern by the family server's clock. "Lessons: Free" stops the clock during typing lessons, and "5 min free" lets the first 5 minutes of lessons each day not count. Extra time is for today only. With a limit on, the ⏰ button shows the time left instead of the kids' own timer, and opening Grown-ups or adding a player needs a code the grown-ups get by email.</p>
       <p class="note">When time runs out, a kid can tap "Ask for more time". You and the other grown-up get an email: tap the link to give 10 more minutes or say no, or type the code on the Chromebook if you're there. The link and code work once and only for 15 minutes, and a kid can ask up to 4 times a day.</p></div>
     <div class="card sec"><h2>Progress</h2>${list.length?`<div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Lessons</th><th>Stars</th><th>Best speed</th><th>Accuracy</th><th>Keys typed</th><th>Minutes</th><th>Streak</th><th>Coins</th><th>Critters</th><th>Game rounds</th><th></th></tr></thead><tbody>
-      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? (p.learn.last===dayStr() ? 'open today' : 'after a lesson today') + (p.gate.free ? ' (+'+p.gate.free+')' : '') : (p.gate?p.gate.free:0)}</td>
+      ${list.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${Object.values(p.lessons).filter(l=>l.stars).length} / ${LESSONS.length}</td><td>${Object.values(p.lessons).reduce((s,l)=>s+(l.stars||0),0)}</td><td>${p.stats.bestWpm} wpm</td><td>${avgAcc(p)}%</td><td>${p.stats.keys.toLocaleString()}</td><td>${mins(p.stats.ms)}</td><td>${p.streak.count}${p.streak.savers ? ' 🛡️' : ''}</td><td>${p.coins}</td><td>${Object.keys(p.critters||{}).length} / ${CRITTERS.length}</td><td>${p.lessons[CORE_LAST]&&p.lessons[CORE_LAST].stars ? (p.learn.last===dayStr() ? 'open today' : 'after a lesson today') + (p.gate.free ? ' (+'+p.gate.free+')' : '') : (p.gate?p.gate.free:0)}</td>
         <td style="white-space:nowrap"><button class="btn small" data-act="gcode" data-id="${p.id}">Backup code</button> <button class="btn small" data-act="gcoins" data-id="${p.id}">+50 coins</button> <button class="btn small" data-act="grounds" data-id="${p.id}">+3 game rounds</button> <button class="btn small berry" data-act="gdel" data-id="${p.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p>No players yet.</p>'}
       <p class="note">Accuracy counts keys pressed right on the first try. Speed is words per minute in lessons (5 letters = 1 word).</p>
       <p class="note">Games are earned by learning: each new lesson gives ${ROUNDS_PER_LESSON} game rounds, and the practice games after a lesson are always free until its keys are mastered. Replaying old lessons or drills pays very little. "+3 game rounds" gives a player extra play.</p>
@@ -4741,7 +4857,7 @@ function checkEvolution(){
 }
 
 /* ---------- play rounds: games are earned by doing lessons ---------- */
-const GATED_GAMES = ['bubble','dash','dig','catch','battle','duel'];
+const GATED_GAMES = ['bubble','dash','dig','catch','battle','duel','quidditch'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 // after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
 const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
@@ -5362,6 +5478,7 @@ SCREENS.hogwarts = () => {
         <div class="row"><button class="btn ${h?'':'big grass'}" data-act="sort">${h ? 'Change house' : '🎩 Pick my house'}</button></div></div></div>
     <div class="tiles hogtiles">
       <button class="tile duelt${lk}" data-act="duel"><h3>Wizard Duel</h3><p>Type the spell before the other wizard!</p><p>${P.hw.wins} win${P.hw.wins===1?'':'s'}</p><span class="art">${wandSVG(w, 96)}</span>${lkTag}</button>
+      <button class="tile quidt${lk}" data-act="quid"><h3>Quidditch</h3><p>Type fast to score goals and catch the Snitch!</p><p>${P.hw.qwins} match win${P.hw.qwins===1?'':'s'}</p><span class="art">${qSnitchSVG(110)}</span>${lkTag}</button>
       <button class="tile wandt" data-act="wands"><h3>Wand Shop</h3><p>${w ? 'Using: <b>'+esc(w.name)+'</b>' : 'Buy a wand with coins'}</p><p>${P.coins} coins</p><span class="art">${wandSVG(WANDS[2], 96)}</span></button>
       <button class="tile hogles" data-act="hlessons"><h3>Hogwarts Lessons</h3><p>${hogDone} of ${hogIdx.length} done</p><p>${lessonDone(33) ? 'Spells, potions and more' : P.settings.hwEarly ? 'First 3 open now! The rest after <b>All the Marks</b>' : 'Opens after <b>All the Marks</b>'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🪄</span></button>
       <button class="tile castlet" data-act="creatures"><h3>Castle Creatures</h3><p>${castleN} of ${castleAll} met</p><p>Meet one in each Hogwarts lesson</p>${tileCritterArt(critterById(CRITTERS.find(c=>c.hab===7 && P.critters[c.id])?.id || 'pygmypuff'))}</button>
@@ -5369,6 +5486,7 @@ SCREENS.hogwarts = () => {
     <p class="note" style="text-align:center">Wizard robes, house scarves and round glasses are in <b>Dress Up</b>.</p></div>`;
   SCR.sort = () => sortingHat();
   SCR.duel = () => go('duel');
+  SCR.quid = () => go('quidditch');
   SCR.wands = () => wandShop();
   SCR.hlessons = () => { go('map'); setTimeout(()=>{ const el = [...document.querySelectorAll('.island h2')].find(x=>x.textContent==='Hogwarts'); el && el.scrollIntoView({block:'start', behavior:'smooth'}); }, 80); };
   SCR.creatures = () => go('book', 7);
@@ -5514,6 +5632,110 @@ function playDuel(){
     hwRewardToasts(900 + bd.length*3200 + 400);
   };
   setTimeout(()=>{ if(T0.alive()) nextRound(); }, 1200);
+}
+
+/* ---- Quidditch (Dec 18): a typing match on brooms. Quidditch words and house names only; every picture is our own ---- */
+const QUID_WORDS = ['broom','hoop','goal','zoom','dive','pass','fly','team','cheer','score','swoop','catch','Keeper','Seeker','Chaser','Beater',
+  'Quaffle','Bludger','Snitch','Quidditch','Gryffindor','Hufflepuff','Ravenclaw','Slytherin','fly fast','great save','top score','nice pass'];
+LEARN_CALC.quid = p => ((p.hw && p.hw.wins) || 0) + ((p.hw && p.hw.qwins) || 0);
+LEARN_WHAT.quid = ['match win', 'match wins', 'Win {n} Wizard Duels or Quidditch matches'];
+const qSnitchSVG = (w=96) => `<svg class="qsn" viewBox="-40 -22 80 44" width="${w}" height="${Math.round(w*.55)}" aria-hidden="true"><path d="M-8,-2 Q-30,-18 -34,-4 Q-28,0 -30,6 Q-18,2 -8,4 Z M8,-2 Q30,-18 34,-4 Q28,0 30,6 Q18,2 8,4 Z" fill="#F8F9FA" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M-26,-6 L-12,0 M26,-6 L12,0" stroke="#ADB5BD" stroke-width="1.5"/><circle r="10" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M-6,-3 Q0,-8 6,-3 M-7,4 Q0,8 7,4" fill="none" stroke="#E0A100" stroke-width="1.8"/><circle cx="-3" cy="-4" r="2.2" fill="#fff"/></svg>`;
+const qBroomSVG = () => `<svg class="qbroom" viewBox="0 0 220 46" aria-hidden="true"><path d="M50,19 L210,15 Q218,18 210,22 L50,28 Z" fill="#9C6B3C" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M52,17 L6,3 L14,22 L2,40 L52,30 Z" fill="#E7B65C" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M46,20 L16,10 M46,24 L10,23 M46,27 L14,36" stroke="#B5832F" stroke-width="2"/><rect x="44" y="13" width="10" height="19" rx="3" fill="#6B3F22" stroke="#22305A" stroke-width="2.5"/></svg>`;
+const quidPrizeNote = () => { const pz = learnItems().filter(([c, it]) => it.learn.t==='quid' && !owns(c, it.id)).sort((a, b) => a[1].learn.n - b[1].learn.n)[0];
+  if(!pz) return ''; const left = pz[1].learn.n - learnHave(pz[1]); return `<p class="note">🧹 ${left} more win${left===1?'':'s'} (duels or Quidditch) for the <b>${esc(pz[1].name)}</b>.</p>`; };
+SCREENS.quidditch = () => {
+  currentScreen='quidditch';
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena quidarena" style="background:${find(BG,'pitch').css}"></div></div></div>`;
+  playQuidditch();
+};
+function playQuidditch(){
+  const S = gameSkills(), lo = knownNow().toLowerCase();
+  let pool = QUID_WORDS.map(w => S.caps ? w : w.toLowerCase());
+  const fits = pool.filter(w => [...w.toLowerCase()].every(c => c===' ' || lo.includes(c)));
+  if(fits.length >= 10) pool = fits;                     // only letters the kid has learned, when there are enough words
+  const short = shuffle(pool.filter(w=>w.length<=6)), long = shuffle(pool.filter(w=>w.length>6));
+  const words = [...short.slice(0,2), ...shuffle([...short.slice(2), ...long])];
+  const snitchWord = S.caps ? 'Catch the Snitch' : 'catch the snitch';
+  const foe = duelFoe(), mineH = P.hw.house ? houseOf(P.hw.house) : null;
+  const team = mineH ? {e:mineH.e, name:mineH.name} : {e:'🧹', name:'Your team'};
+  const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
+  const foeCps = Math.max(4, rec*.8) * 5 / 60;          // the other team plays a little slower than the kid's usual speed, like the duel
+  const PLAYS = ['quaffle','quaffle','bludger','quaffle','bludger','quaffle'];
+  let play = 0, my = 0, them = 0, goals = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), raf = 0, over = false, caught = '';
+  const area = $('.quidarena');
+  const rider = (av, cls) => `<div class="qrider">${avatarSVG(av, cls)}${qBroomSVG()}</div>`;
+  area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(P.name)}</b><small>${team.e} ${esc(team.name)}</small></div><div class="fart">${rider(P.avatar,'av alive')}</div></div>
+    <div class="qmid"><div class="qscore"><span>${team.e} <b id="qMy">0</b></span><i>:</i><span><b id="qFoe">0</b> ${foe.house.e}</span></div>
+      <div class="bmsg" id="bmsg">${esc(foe.name)} and ${esc(foe.house.name)} want a Quidditch match!</div></div>
+    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><small>${foe.house.e} ${esc(foe.house.name)}</small></div><div class="fart">${rider(foe.av,'av alive calm')}</div></div>
+    <div class="qball" id="qball" hidden></div>`;
+  $('.typing').insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Play 1</div><div class="line" id="line"></div><div class="dcharge qcharge"><i id="charge"></i><span id="chtx"></span></div></div>${keyboardHTML(gameKeysStr(), false)}`);
+  requestAnimationFrame(()=>layoutDots());
+  const msg = t => { $('#bmsg').innerHTML = t; };
+  const anim = (sel, cls) => { const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const score = () => { const a = $('#qMy'), b = $('#qFoe'); if(a.textContent!=String(my)){ a.textContent = my; anim('#qMy','pop'); } if(b.textContent!=String(them)){ b.textContent = them; anim('#qFoe','pop'); } };
+  const ball = (kind, fly) => { const el = $('#qball'); el.hidden = false; el.className = 'qball '+kind+(fly?' '+fly:''); el.innerHTML = kind==='snitch' ? qSnitchSVG(80) : ''; };
+  const T0 = sleeper();
+  cleanups.push(()=>{ over = true; cancelAnimationFrame(raf); });
+  say(`${foe.name} from ${foe.house.name} wants a Quidditch match! Type each word before ${foe.name} to score.`);
+  const nextPlay = () => {
+    if(over) return;
+    const snitch = play >= PLAYS.length, kind = snitch ? 'snitch' : PLAYS[play];
+    const word = snitch ? snitchWord : words[play % words.length];
+    $('#wlbl').textContent = snitch ? 'The Golden Snitch!' : `Play ${play+1} of ${PLAYS.length}: ${kind==='quaffle' ? 'Quaffle' : 'Bludger'}`;
+    $('#chtx').textContent = snitch ? `${foe.name} is chasing the Snitch...` : kind==='quaffle' ? `${foe.name} is going for the Quaffle...` : 'A Bludger is coming...';
+    msg(snitch ? '<b>The Golden Snitch!</b> Catch it for 150 points!' : kind==='quaffle' ? 'Grab the <b>Quaffle</b>! Type to throw it through a hoop!' : 'Look out, a <b>Bludger</b>! Type to dodge it and score!');
+    if(snitch) say('The Golden Snitch! Type fast to catch it!');
+    ball(kind);
+    const foeMs = (snitch ? 1800 : 1400) + word.length / foeCps * 1000;
+    const t0 = performance.now(); let done = false;
+    const bar = $('#charge'); bar.style.width = '0%';
+    const tick = () => {
+      if(over || done) return;
+      const f = Math.min(1, (performance.now()-t0)/foeMs);
+      bar.style.width = (f*100)+'%'; bar.classList.toggle('hot', f>.75);
+      if(f>=1){ done = true; keyHandler = null; kbHighlight(null); resolve(false, typer, kind); return; }
+      raf = requestAnimationFrame(tick);
+    };
+    typer = makeTyper($('#line'), word, { onDone: T => { if(done) return; done = true; cancelAnimationFrame(raf); keyHandler = null; resolve(true, T, kind); } });
+    keyHandler = (k,r)=>typer.key(k,r);
+    raf = requestAnimationFrame(tick);
+  };
+  const resolve = async (mine, T, kind) => {
+    keys += T.keys; firstOK += T.firstOK; chars += T.pos; play++;
+    try{
+      if(kind==='snitch'){
+        caught = mine ? 'me' : 'foe';
+        if(mine){ my += 150; anim('#fMe','lunge'); ball('snitch','toL'); sfx('win'); msg(`<b>You caught the Snitch!</b> +150 for ${esc(team.name)}!`); }
+        else { them += 150; anim('#fFoe','lunge-r'); ball('snitch','toR'); sfx('miss'); msg(`${esc(foe.name)} caught the Snitch! +150 for ${esc(foe.house.name)}.`); }
+        score(); await T0.wait(1500); return end();
+      }
+      if(mine){ my += 10; goals++; anim('#fMe','lunge'); ball(kind,'toR'); sfx('hit'); msg(kind==='quaffle' ? (T.errAt.size===0 ? '<b>Goal!</b> A perfect throw! +10' : '<b>Goal!</b> +10 for your team!') : '<b>Dodged!</b> And you scored! +10'); }
+      else { them += 10; anim('#fFoe','lunge-r'); ball(kind,'toL'); sfx('miss'); msg(kind==='quaffle' ? `${esc(foe.name)} scored for ${esc(foe.house.name)}. +10` : `Bonk! The Bludger slowed you down. ${esc(foe.house.name)} scored. +10`); if(kind==='bludger') anim('#fMe','hurt'); }
+      score();
+      await T0.wait(1300);
+      nextPlay();
+    }catch(e){}
+  };
+  const end = () => {
+    over = true; keyHandler = null; kbHighlight(null);
+    const win = my > them, acc = chars ? Math.min(1, firstOK/Math.max(1,chars)) : 1;
+    P.hw.qplays++; if(win) P.hw.qwins++;
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    if(win){ anim('#fFoe','beaten'); confetti(); } else sfx('line');
+    const coins = win ? 10 + 2*goals : 3 + goals;
+    addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
+    const pr = practiceResult(acc);
+    say(win ? `You won the Quidditch match, ${my} to ${them}!` : `${foe.house.name} won this time, ${them} to ${my}. Try again!`);
+    openModal(`<div class="qwinart">${qSnitchSVG(90)}</div><h2>${win ? 'You won the match!' : 'Good match!'}</h2>
+      <p>${win ? `${esc(team.name)} beat ${esc(foe.house.name)}, ${my} to ${them}!` : `${esc(foe.name)} caught the Snitch for ${esc(foe.house.name)}. Fast fingers catch Snitches!`}</p>
+      <div class="stats"><div class="stat"><b>${my} : ${them}</b><span>points</span></div><div class="stat"><b>${goals} of ${PLAYS.length}</b><span>goals</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${quidPrizeNote()}${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'quidditch', 'Play again', '<button class="btn" data-m="home">Hogwarts</button>')}`,
+      {home:()=>go('hogwarts'), again:()=>go('quidditch'), step:()=>goStep(pr.after)});
+    setTimeout(()=>badgeToasts(bd), 900);
+    hwRewardToasts(900 + bd.length*3200 + 400);
+  };
+  setTimeout(()=>{ if(T0.alive()) nextPlay(); }, 1400);
 }
 /* ---------- boot ---------- */
 loadDB();
