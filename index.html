@@ -801,6 +801,19 @@ svg.blink .av-eyes{transform:scaleY(.1)}
 .cheerrow{display:flex;align-items:flex-end;gap:10px}
 .cheerrow svg.av{width:78px;height:auto;overflow:visible}
 @media (prefers-reduced-motion:reduce){svg.alive,svg.alive.cheer{animation:none!important}.av-eyes{transition:none}}
+/* rival battles (Dec 18) */
+.rivalnote{background:linear-gradient(90deg,#FFF3BF,#FFE8CC);border:3px solid #F59F00;border-radius:14px;padding:8px 12px;margin:6px 0;font-weight:600}
+.rivalwin{background:#FFF3BF;border:3px solid #F59F00;border-radius:14px;padding:8px 12px;font-weight:600}
+.foemeet.rival svg{filter:drop-shadow(0 0 6px #FAB005) drop-shadow(0 0 2px #F08C00)}
+.fighter.foe.rival .fart svg{filter:drop-shadow(0 0 8px #FAB005) drop-shadow(0 0 3px #F08C00)}
+.fighter.foe.rival .hpbox{border-color:#F59F00;background:#FFF9DB}
+/* polish your stars (Dec 18) */
+.polishcard{background:linear-gradient(135deg,#FFF9DB,#FFF0F6)}
+.polishcard .node.polish{border-color:#F59F00}
+.polishcard .pnote{flex-basis:100%;margin:0}
+/* weekly quiz (Dec 18) */
+.quizwk{background:#E6FCF5;border:3px solid #20C997;border-radius:14px;padding:8px 12px}
+.tile .qwk{margin-top:6px;font-weight:700}
 </style>
 </head><body>
 <div id="app"></div>
@@ -851,6 +864,10 @@ const HAT = [
   ,{id:'safari',name:'Safari Hat',price:9999,learn:{t:'critters',n:55}},{id:'laurel',name:'Gold Laurel',price:9999,learn:{t:'badges',n:10}},{id:'viking',name:'Viking Helmet',price:160},{id:'beret',name:'Painter Beret',price:120}
   // Eyes Up rewards (Dec 16 pack 4): lessons passed without peeking
   ,{id:'ninjaband',name:'Ninja Headband',price:9999,learn:{t:'eyesup',n:3}}
+  // Polish rewards (Dec 18): earned only by replaying a finished lesson for more stars
+  ,{id:'starhalo',name:'Star Halo',price:9999,learn:{t:'polish',n:1}}
+  // Weekly quiz rewards (Dec 18): earned only by passing the weekly finger quiz
+  ,{id:'thinkcap',name:'Thinking Cap',price:9999,learn:{t:'quiz',n:1}}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -866,6 +883,8 @@ const EXTRA = [
   // Dec 16 pack 3
   ,{id:'cheekstars',name:'Sticker Cheeks',price:9999,learn:{t:'stickers',n:10}},{id:'sweatband',name:'Gym Sweatband',price:9999,learn:{t:'gym',n:5}},{id:'whiskers',name:'Cat Whiskers',price:60},{id:'monocle',name:'Fancy Monocle',price:100}
   ,{id:'eaglegoggles',name:'Eagle Eye Goggles',price:9999,learn:{t:'eyesup',n:1}}
+  // Weekly quiz rewards (Dec 18)
+  ,{id:'earpencil',name:'Pencil Behind Ear',price:9999,learn:{t:'quiz',n:2}}
 ];
 // a castle on a hill under the stars, drawn here (Dec 14)
 const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
@@ -916,6 +935,20 @@ function photoBg(file, fallback, night){
     : 'linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,0) 18%,rgba(16,24,48,0) 60%,rgba(16,24,48,.34) 100%),radial-gradient(ellipse at 50% 44%,rgba(16,24,48,0) 54%,rgba(16,24,48,.26) 100%)';
   return scrim + ',url(assets/backdrops/' + file + ') center / cover no-repeat,' + fallback;
 }
+// Polish reward (Dec 18): a night sky with shooting stars, drawn here
+const SHOOTSTARS_BG = svgBg('<defs><linearGradient id="ssk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A46"/><stop offset="1" stop-color="#3D2C7A"/></linearGradient><linearGradient id="stl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE066" stop-opacity="0"/><stop offset="1" stop-color="#FFE066"/></linearGradient></defs><rect width="200" height="200" fill="url(#ssk)"/>'
+  + [[14,20],[40,46],[70,14],[96,60],[130,22],[168,40],[186,12],[24,90],[58,110],[150,96],[182,120],[112,100],[8,140],[80,150]].map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i%3?1.2:2)+'" fill="#fff" opacity="'+(i%2?.7:1)+'"/>').join('')
+  + [[30,30,70],[90,24,60],[120,70,56]].map(([x,y,l])=>'<path d="M'+x+','+y+' L'+(x+l)+','+(y+l*.45)+'" stroke="url(#stl)" stroke-width="4" stroke-linecap="round"/><path d="M'+(x+l+6)+','+(y+l*.45-7)+' L'+(x+l+8.5)+','+(y+l*.45-1.5)+' L'+(x+l+14)+','+(y+l*.45-1)+' L'+(x+l+9.5)+','+(y+l*.45+2.5)+' L'+(x+l+11)+','+(y+l*.45+8)+' L'+(x+l+6)+','+(y+l*.45+5)+' L'+(x+l+1)+','+(y+l*.45+8)+' L'+(x+l+2.5)+','+(y+l*.45+2.5)+' L'+(x+l-2)+','+(y+l*.45-1)+' L'+(x+l+3.5)+','+(y+l*.45-1.5)+' Z" fill="#FFE066"/>').join('')
+  + '<path d="M0,168 Q50,150 100,164 Q150,178 200,158 L200,200 L0,200 Z" fill="#241A4F"/><path d="M0,182 Q60,170 120,184 Q170,194 200,180 L200,200 L0,200 Z" fill="#1A1238"/>');
+// Weekly quiz reward (Dec 18): a game-show stage with lights, drawn here
+const QUIZSHOW_BG = svgBg('<defs><linearGradient id="qsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B1F6B"/><stop offset="1" stop-color="#7B2FBE"/></linearGradient></defs><rect width="200" height="200" fill="url(#qsb)"/>'
+  + '<path d="M40,0 L80,150 L0,150 L0,40 Z M160,0 L120,150 L200,150 L200,40 Z" fill="#fff" opacity=".1"/>'
+  + '<path d="M0,0 L34,0 Q26,70 40,150 L0,150 Z" fill="#C92A2A"/><path d="M200,0 L166,0 Q174,70 160,150 L200,150 Z" fill="#C92A2A"/><path d="M10,0 Q4,70 14,150 M22,0 Q16,70 28,150 M190,0 Q196,70 186,150 M178,0 Q184,70 172,150" fill="none" stroke="#A61E1E" stroke-width="3"/>'
+  + '<rect x="0" y="0" width="200" height="16" fill="#A61E1E"/>' + [12,32,52,72,92,112,132,152,172,192].map(x=>'<circle cx="'+x+'" cy="8" r="4" fill="#FFE066"/>').join('')
+  + '<rect x="0" y="150" width="200" height="50" fill="#2B2F45"/><rect x="0" y="150" width="200" height="6" fill="#FFD43B"/>'
+  + [[60,52,'#FFD43B'],[140,52,'#4DABF7']].map(([x,y,c])=>'<circle cx="'+x+'" cy="'+y+'" r="19" fill="'+c+'" stroke="#22305A" stroke-width="3"/><text x="'+x+'" y="'+(y+10)+'" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="900" text-anchor="middle" fill="#22305A">?</text>').join('')
+  + '<path d="M60,150 L66,128 L134,128 L140,150 Z" fill="#4C8DFF" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><rect x="62" y="122" width="76" height="9" rx="3" fill="#FFD43B" stroke="#22305A" stroke-width="3"/>'
+  + [[60,30],[140,34],[50,100],[150,96]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2" fill="#fff" opacity=".8"/>').join(''));
 const BG = [
   {id:'sky',name:'Sunny Sky',price:0,css:'linear-gradient(#BFE6FF,#E9F7FF 60%,#9FE0A8 60%,#7FD18D)'},
   {id:'meadow',name:'Meadow',price:0,css:'radial-gradient(circle at 80% 20%,#FFE27A 0 9%,transparent 10%),linear-gradient(#CFF3FF,#F2FBFF 55%,#8ED89A 55%)'},
@@ -938,6 +971,10 @@ const BG = [
   {id:'greathall',name:'Great Hall',price:9999,learn:{t:'hwles',n:2},css:GREATHALL_BG},{id:'pitch',name:'Quidditch Pitch',price:9999,learn:{t:'duel',n:8},css:photoBg('quidditch-pitch.jpg', PITCH_BG)},{id:'potions',name:'Potions Room',price:160,css:photoBg('potions-room.jpg', POTIONS_BG)}
   // Dec 16 pack 3
   ,{id:'stickerwall',name:'Sticker Wall',price:9999,learn:{t:'stickers',n:55},css:STICKERWALL_BG},{id:'keytown',name:'Keyboard City',price:9999,learn:{t:'keys',n:10},css:KEYTOWN_BG},{id:'volcano',name:'Volcano Island',price:200,css:VOLCANO_BG},{id:'aurora',name:'Northern Lights',price:220,css:AURORA_BG}
+  // Polish rewards (Dec 18)
+  ,{id:'shootstars',name:'Shooting Stars',price:9999,learn:{t:'polish',n:6},css:SHOOTSTARS_BG}
+  // Weekly quiz rewards (Dec 18)
+  ,{id:'quizshow',name:'Quiz Show',price:9999,learn:{t:'quiz',n:4},css:QUIZSHOW_BG}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -969,6 +1006,8 @@ const PETACC = [
   // Dec 16 pack 3
   ,{id:'petpack',name:'Pet Backpack',price:9999,learn:{t:'critters',n:10}},{id:'petmedal',name:'Gym Medal',price:9999,learn:{t:'gym',n:20}},{id:'bowtie',name:'Bow Tie',price:80},{id:'petphones',name:'Pet Headphones',price:100}
   ,{id:'ninjascarf',name:'Pet Ninja Scarf',price:9999,learn:{t:'eyesup',n:5}}
+  // Polish rewards (Dec 18)
+  ,{id:'starcollar',name:'Star Collar',price:9999,learn:{t:'polish',n:3}}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1209,6 +1248,10 @@ const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} dif
   sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch'],
   // play rewards (Dec 16 pack 3): also counted from the save, never stored
   critters:['critter','critters','Meet {n} different critters in Critter Catch'], stickers:['sticker','stickers','Find {n} different stickers'], badges:['badge','badges','Earn {n} badges'], gym:['drill','drills','Finish {n} Finger Gym drills'], keys:['thousand keys','thousand keys','Type {n},000 keys in lessons and games'],
+  // Polish rewards (Dec 18): replays that got more stars on a finished lesson (stored in p.learn.polish)
+  polish:['polish','polishes','Polish {n} lesson{s}: replay a finished lesson and get more stars'],
+  // Weekly quiz rewards (Dec 18): weeks the finger quiz was passed with 8 or more (stored in p.learn.quiz)
+  quiz:['weekly quiz','weekly quizzes','Pass the weekly finger quiz {n} time{s} (8 of 10 right)'],
   // Eyes Up rewards (Dec 16 pack 4): different lessons passed in Eyes Up mode
   eyesup:['Eyes Up lesson','Eyes Up lessons','Pass {n} lesson{s} in 🙈 Eyes Up mode']};
 /* ===== Art: avatar, pets, icons (all original inline SVG) ===== */
@@ -1300,6 +1343,10 @@ function hatSVG(h){
       return out + `<circle cx="100" cy="38" r="5" fill="#FAB005" stroke="#B08900" stroke-width="2"/>`; }
     case 'viking': return `<path d="M50,66 Q22,46 30,12 Q42,38 60,50 Z" fill="#F8F0E3" ${st}/><path d="M150,66 Q178,46 170,12 Q158,38 140,50 Z" fill="#F8F0E3" ${st}/><path d="M48,84 C48,28 152,28 152,84 Z" fill="#ADB5BD" ${st}/><path d="M100,32 L100,76" stroke="#868E96" stroke-width="9"/><rect x="44" y="74" width="112" height="15" rx="7" fill="#868E96" ${st}/>${[58,79,100,121,142].map(x=>`<circle cx="${x}" cy="81" r="2.6" fill="#DEE2E6"/>`).join('')}`;
     case 'ninjaband': return `<path d="M152,74 Q172,70 184,84 Q170,82 160,86 Z" fill="#343A40" ${st}/><path d="M152,80 Q170,86 178,104 Q164,94 154,92 Z" fill="#343A40" ${st}/><path d="M46,72 Q100,56 154,72 L154,88 Q100,72 46,88 Z" fill="#343A40" ${st}/><rect x="86" y="64" width="28" height="18" rx="4" fill="#CED4DA" ${st}/><circle cx="94" cy="73" r="4" fill="none" stroke="#22305A" stroke-width="2.5"/><path d="M98,73 L109,73 M106,73 L106,77" stroke="#22305A" stroke-width="2.5" stroke-linecap="round"/>`;
+    // Polish reward (Dec 18)
+    case 'starhalo': return `<ellipse cx="100" cy="40" rx="46" ry="11" fill="none" stroke="#22305A" stroke-width="9"/><ellipse cx="100" cy="40" rx="46" ry="11" fill="none" stroke="#FFD43B" stroke-width="5"/><ellipse cx="100" cy="37" rx="40" ry="7" fill="none" stroke="#FFF3BF" stroke-width="2" opacity=".8"/>${STAR(54,42,8,'#FFE066','#22305A')}${STAR(76,30,9,'#FFE066','#22305A')}${STAR(100,25,12,'#FFD43B','#22305A')}${STAR(124,30,9,'#FFE066','#22305A')}${STAR(146,42,8,'#FFE066','#22305A')}`;
+    // Weekly quiz reward (Dec 18)
+    case 'thinkcap': return `<path d="M46,86 C46,34 154,34 154,86 Z" fill="#20C997" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="76" width="116" height="14" rx="7" fill="#12B886" stroke="#22305A" stroke-width="3"/><rect x="92" y="26" width="16" height="12" rx="3" fill="#ADB5BD" stroke="#22305A" stroke-width="3"/><circle cx="100" cy="14" r="14" fill="#FFE066" stroke="#22305A" stroke-width="3"/><path d="M95,20 Q95,12 100,12 Q105,12 105,20" fill="none" stroke="#F08C00" stroke-width="2.5"/><path d="M78,6 L70,0 M122,6 L130,0 M76,20 L66,22 M124,20 L134,22" stroke="#FAB005" stroke-width="3.5" stroke-linecap="round"/><circle cx="70" cy="58" r="6" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M68,58 L72,58 M70,56 L70,60" stroke="#22305A" stroke-width="2"/>`;
     case 'beret': return `<path d="M44,78 C34,52 70,32 106,34 C142,36 162,52 156,66 C150,78 120,82 92,82 Q60,84 44,78 Z" fill="#E03131" ${st}/><path d="M50,80 Q100,90 150,72" fill="none" stroke="#A61E1E" stroke-width="7" stroke-linecap="round"/><rect x="98" y="24" width="8" height="12" rx="3" fill="#A61E1E" ${st}/>`;
     case 'sortinghat': return `<path d="M40,80 Q44,64 68,62 Q84,40 92,12 Q98,2 108,8 Q130,20 118,30 Q112,26 108,30 Q112,48 132,62 Q156,64 160,80 Q100,92 40,80 Z" fill="#8C6B4A" ${st}/><path d="M68,62 Q100,72 132,62" fill="none" stroke="#5C4430" stroke-width="3"/><path d="M84,50 Q90,46 96,50 M104,50 Q110,46 116,50" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M88,58 Q100,64 112,57" fill="none" stroke="#3E2E20" stroke-width="3" stroke-linecap="round"/><path d="M72,74 L80,70 M120,72 L128,76" stroke="#5C4430" stroke-width="2.5"/><rect x="92" y="24" width="10" height="8" rx="2" fill="#A9835A" stroke="#5C4430" stroke-width="2" transform="rotate(-14 97 28)"/>`;
     case 'startip': return `<path d="M54,74 Q74,40 92,14 Q100,2 116,6 Q136,14 140,32 Q128,24 116,24 Q130,48 146,74 Z" fill="#1F2552" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#26306B" ${st}/><path d="M64,66 Q100,76 138,66" fill="none" stroke="#FFD43B" stroke-width="4"/><path d="M112,38 A10,10 0 1 0 122,52 A7,7 0 1 1 112,38 Z" fill="#FFE066"/>${STAR(90,50,6,'#FFE066')}${STAR(80,30,4,'#fff')}${STAR(128,60,4,'#fff')}${STAR(140,32,5,'#FFE066','#22305A')}`;
@@ -1352,6 +1399,8 @@ function extraSVG(x, front){
   if(x==='snitch') return `<g transform="translate(166 64)"><path d="M-8,-2 Q-30,-18 -34,-4 Q-28,0 -30,6 Q-18,2 -8,4 Z M8,-2 Q30,-18 34,-4 Q28,0 30,6 Q18,2 8,4 Z" fill="#F8F9FA" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M-26,-6 L-12,0 M26,-6 L12,0" stroke="#ADB5BD" stroke-width="1.5"/><circle r="10" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M-6,-3 Q0,-8 6,-3 M-7,4 Q0,8 7,4" fill="none" stroke="#E0A100" stroke-width="1.8"/><circle cx="-3" cy="-4" r="2.2" fill="#fff"/></g>`;
   if(x==='roundglasses') return `<circle cx="80" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><circle cx="120" cy="112" r="13" fill="rgba(255,255,255,.2)" stroke="#22305A" stroke-width="3.5"/><path d="M93,111 Q100,105 107,111 M67,110 L54,106 M133,110 L146,106" fill="none" stroke="#22305A" stroke-width="3"/>`;
   // Dec 16 pack 3
+  // Weekly quiz reward (Dec 18)
+  if(x==='earpencil') return `<g transform="rotate(32 158 92)"><rect x="152" y="58" width="12" height="52" rx="2" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M156,60 L156,108 M160,60 L160,108" stroke="#F59F00" stroke-width="1.5"/><rect x="152" y="50" width="12" height="9" rx="3" fill="#FF8FB1" stroke="#22305A" stroke-width="2.5"/><rect x="152" y="57" width="12" height="5" fill="#ADB5BD" stroke="#22305A" stroke-width="2"/><path d="M152,110 L158,124 L164,110 Z" fill="#F4D3A1" stroke="#22305A" stroke-width="2.5" stroke-linejoin="round"/><path d="M156.2,119.5 L158,124 L159.8,119.5 Z" fill="#22305A"/></g>`;
   if(x==='sweatband') return `<path d="M47,84 Q100,66 153,84 L153,97 Q100,79 47,97 Z" fill="#FF5C6C" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><path d="M50,90 Q100,73 150,90" fill="none" stroke="#fff" stroke-width="3"/>`;
   if(x==='eaglegoggles') return `<path d="M47,108 L64,110 M136,110 L153,108" stroke="#22305A" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="112" r="16" fill="rgba(255,212,59,.28)" stroke="#E8590C" stroke-width="5"/><circle cx="120" cy="112" r="16" fill="rgba(255,212,59,.28)" stroke="#E8590C" stroke-width="5"/><path d="M95,108 Q100,103 105,108" fill="none" stroke="#E8590C" stroke-width="4"/><path d="M71,104 L77,100 M111,104 L117,100" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
   if(x==='monocle') return `<path d="M126,124 Q140,150 150,176" fill="none" stroke="#FAB005" stroke-width="2" stroke-dasharray="3 3"/><circle cx="120" cy="112" r="14" fill="rgba(255,255,255,.25)" stroke="#FAB005" stroke-width="4"/><circle cx="120" cy="112" r="14" fill="none" stroke="#22305A" stroke-width="1.5"/>`;
@@ -1536,6 +1585,8 @@ function petAccSVG(a){
     case 'petwizhat': return `<path d="M44,26 L64,-6 L76,26 Z" fill="#7048E8" ${st}/><ellipse cx="60" cy="26" rx="22" ry="5" fill="#5F3DC4" ${st}/>${STAR(62,12,4,'#FFE066')}${STAR(54,21,2.5,'#FFE066')}`;
     case 'housescarf': { const h = (typeof P!=='undefined' && P && P.hw && P.hw.house && typeof houseOf==='function') ? houseOf(P.hw.house) : {col:'#A6262C', c2:'#F2C14E'};
       return `<path d="M36,68 Q60,80 84,68 L84,76 Q60,88 36,76 Z" fill="${h.col}" ${st}/><path d="M66,78 L72,96 L62,96 L60,80 Z" fill="${h.col}" ${st}/><path d="M48,72 L48,80 M60,74 L60,82 M72,72 L72,80" stroke="${h.c2}" stroke-width="4"/><path d="M63,86 L70,86 M64,91 L71,91" stroke="${h.c2}" stroke-width="3"/>`; }
+    // Polish reward (Dec 18)
+    case 'starcollar': return `<path d="M38,70 Q60,82 82,70" fill="none" stroke="#22305A" stroke-width="9" stroke-linecap="round"/><path d="M38,70 Q60,82 82,70" fill="none" stroke="#7048E8" stroke-width="5" stroke-linecap="round"/>${STAR(60,84,8,'#FFD43B','#22305A')}${STAR(46,76,3.5,'#FFE066')}${STAR(74,76,3.5,'#FFE066')}`;
     case 'crown': return `<path d="M46,26 L46,10 L54,18 L60,6 L66,18 L74,10 L74,26 Z" fill="#FFD43B" ${st}/><circle cx="60" cy="20" r="2.5" fill="#FF5D8F"/>`;
   }
   return '';
@@ -2453,6 +2504,9 @@ function fixPlayer(p){
   if(!p.learn || typeof p.learn!=='object') p.learn = {days:0,last:'',three:0,pb:0};
   for(const k of ['days','three','pb']) if(typeof p.learn[k]!=='number' || !(p.learn[k]>=0)) p.learn[k] = 0;
   if(typeof p.learn.last!=='string') p.learn.last = '';
+  if(typeof p.learn.quiz!=='number' || !(p.learn.quiz>=0)) p.learn.quiz = 0;   // weekly quiz rewards (Dec 18)
+  if(typeof p.learn.quizWk!=='string') p.learn.quizWk = '';
+  if(typeof p.learn.polish!=='number' || !(p.learn.polish>=0)) p.learn.polish = 0;   // polish rewards (Dec 18)
   if(!Array.isArray(p.hwSeen)) p.hwSeen = [];   // Hogwarts rewards already announced (Dec 16)
   if(!p.gameKeys || typeof p.gameKeys!=='object' || Array.isArray(p.gameKeys)) p.gameKeys = {};
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
@@ -2505,6 +2559,7 @@ function fixPlayer(p){
   if(!p.hw.wands.includes(p.hw.wand)) p.hw.wand = '';
   for(const k of ['plays','wins']) if(typeof p.hw[k]!=='number' || !(p.hw[k]>=0)) p.hw[k] = 0;
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
+  for(const k of ['plays','wins','rw','rp']) if(typeof p.games.battle[k]!=='number' || !(p.games.battle[k]>=0)) p.games.battle[k] = 0;
   if(!Array.isArray(p.pets)) p.pets = [];
   p.pets = p.pets.filter(obj);
   if(!p.pets.length) { const pet={uid:uid(),kind:'kitten',name:'Kitty',color:'natural',acc:'none'}; p.pets.push(pet); p.activePet=pet.uid; }
@@ -2517,7 +2572,7 @@ function blankPlayer(name){
   return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:40, saveGoal:null,
     avatar:{hair:'short',hairColor:'brown',skin:'s3',eyes:'dots',mouth:'smile',outfit:'tee',outfitColor:'blue',hat:'none',extra:'none',bg:'sky'},
     owned:[], pets:[], activePet:null, lessons:{}, stickers:{}, badges:{},
-    games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0}},
+    games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0,rw:0,rp:0}},
     stats:{keys:0,correct:0,ms:0,lessonsDone:0,bestWpm:0,recentWpm:[]},
     daily:{day:'',count:0,claimed:false,gift:'',opened:''}, streak:{count:0,last:''},
     path:{lesson:-1,m:0,plays:0},
@@ -2525,7 +2580,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[]},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0}, hwSeen:[], limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0}};
 }
 
@@ -2715,7 +2770,27 @@ const LEARN_CALC = {
 const isHwLearn = it => !!(it && it.learn && LEARN_CALC[it.learn.t]);
 const PLAY_GO = {critters:['catch','Play Critter Catch'], stickers:['dig','Play Treasure Dig'], badges:['badges','See my badges'], gym:['gym','Go to Finger Gym'], keys:['step','Keep typing'], eyesup:['step','Try Eyes Up in a lesson']};
 const isPlayLearn = it => !!(it && it.learn && PLAY_GO[it.learn.t]);
-const learnIcon = it => isPlayLearn(it) ? '🏆' : isHwLearn(it) ? '🪄' : '🎓';
+// Dec 18: polish and weekly quiz rewards set their own icon, toast name and how-to line here
+const LEARN_ICON = {}, LEARN_NAME = {}, LEARN_HOW = {};
+const learnIcon = it => (it && it.learn && LEARN_ICON[it.learn.t]) || (isPlayLearn(it) ? '🏆' : isHwLearn(it) ? '🪄' : '🎓');
+// Polish your stars (Dec 18): finished lessons with 1 or 2 stars, fewest stars first, then the newest
+PLAY_GO.polish = ['map', 'Polish a lesson']; LEARN_ICON.polish = '✨'; LEARN_NAME.polish = 'Polish reward'; LEARN_HOW.polish = "It's earned by polishing your lesson stars!";
+const POLISH_BONUS = 5;
+function polishList(){ return LESSONS.map((L, i) => [i, (P.lessons[i] && P.lessons[i].stars) || 0]).filter(([i, s]) => s > 0 && s < 3 && LESSONS[i].kind!=='hands' && lessonUnlocked(i)).sort((a, b) => a[1] - b[1] || b[0] - a[0]).map(x => x[0]); }
+const polishPrize = () => learnItems().filter(([c, it]) => it.learn.t==='polish' && !owns(c, it.id)).sort((a, b) => a[1].learn.n - b[1].learn.n)[0];
+function polishCard(){
+  const list = polishList(); if(!list.length) return '';
+  const pz = polishPrize(), left = pz ? pz[1].learn.n - learnHave(pz[1]) : 0;
+  return `<div class="card island polishcard"><h2>✨ Polish your stars</h2><div class="nodes">${list.slice(0, 3).map(i => { const l = LESSONS[i], s = P.lessons[i].stars;
+    return `<button class="node polish" data-act="lesson" data-i="${i}"><span class="k">✨</span><span class="t">${esc(l.title)}</span><span class="st">${[1,2,3].map(n=>n<=s?ICON.star:ICON.starOff).join('')}</span></button>`; }).join('')}</div>
+    <p class="note pnote">Play one again and get more stars for <b>+${POLISH_BONUS} bonus coins</b>.${pz ? ` Polish ${left} more for the <b>${esc(pz[1].name)}</b>!` : ' You earned every polish reward!'}</p></div>`;
+}
+// Weekly finger quiz (Dec 18): once a week, 8 or more right counts toward quiz rewards and pays a bonus
+PLAY_GO.quiz = ['quiz', 'Take the quiz']; LEARN_ICON.quiz = '🧠'; LEARN_NAME.quiz = 'Quiz reward'; LEARN_HOW.quiz = "It's earned in the weekly finger quiz!";
+const QUIZ_PASS = 8, QUIZ_BONUS = 10;
+const weekKey = (d=new Date()) => dayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay()+6)%7));   // the Monday of this week
+const quizWeekDone = () => !!(P && P.learn && P.learn.quizWk === weekKey());
+const quizPrize = () => learnItems().filter(([c, it]) => it.learn.t==='quiz' && !owns(c, it.id)).sort((a, b) => a[1].learn.n - b[1].learn.n)[0];
 const learnHave = (it, p=P) => Math.min(it.learn.n, LEARN_CALC[it.learn.t] ? LEARN_CALC[it.learn.t](p) : ((p.learn && p.learn[it.learn.t]) || 0));
 function learnText(it){ return LEARN_WHAT[it.learn.t][2].replace('{n}', it.learn.n).replace('{s}', it.learn.n===1 ? '' : 's'); }
 function priceTag(it){ return it.learn ? `<span class="price learn">${learnIcon(it)} ${learnHave(it)}/${it.learn.n}</span><span class="lbar"><i style="width:${Math.round(learnHave(it)/it.learn.n*100)}%"></i></span>` : `<span class="price${P && P.coins>=it.price ? ' ok' : ''}">${ICON.coin}${it.price}</span>`; }
@@ -2752,9 +2827,9 @@ function learnToasts(r, at=1400){
     const next = learnItems().map(x=>x[1]).filter(it=>it.learn.t==='days' && learnHave(it) < it.learn.n).sort((a,b)=>a.learn.n-b.learn.n)[0];
     msgs.push([`<span style="font-size:30px">📚</span> Lesson day ${P.learn.days}! Games are open today.${next ? ` ${next.learn.n - P.learn.days} more for ${esc(next.name)}.` : ''}`, false]);
   }
-  for(const [cat, it] of r.got) msgs.push([`<span style="font-size:30px">🎓</span> Lesson reward: <b>${esc(it.name)}</b>! Find it in ${cat==='petAcc'?'Pets':'Dress Up'}.`, true]);
+  for(const [cat, it] of r.got) msgs.push([`<span style="font-size:30px">${learnIcon(it)}</span> ${LEARN_NAME[it.learn.t] || 'Lesson reward'}: <b>${esc(it.name)}</b>! Find it in ${cat==='petAcc'?'Pets':'Dress Up'}.`, true]);
   msgs.forEach(([m, big], i)=>setTimeout(()=>{ toast(m, 3000); if(big){ sfx('badge'); confetti(); } }, at + i*3200));
-  if(r.got.length) setTimeout(()=>say(`You earned ${r.got.map(x=>x[1].name).join(' and ')} in lessons!`), at + (r.firstToday?3200:0));
+  if(r.got.length) setTimeout(()=>say(`You earned ${r.got.map(x=>x[1].name).join(' and ')}${r.got.some(x=>LEARN_NAME[x[1].learn.t]) ? '' : ' in lessons'}!`), at + (r.firstToday?3200:0));
   hwRewardToasts(at + msgs.length*3200);
 }
 function learnInfo(cat, it){
@@ -2762,7 +2837,7 @@ function learnInfo(cat, it){
   sfx('pet');
   if(isPlayLearn(it)){
     const [to, label] = PLAY_GO[it.learn.t];
-    openModal(`<div style="font-size:64px;line-height:1">🏆</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. It's earned by playing!</p>
+    openModal(`<div style="font-size:64px;line-height:1">${learnIcon(it)}</div><h2>${esc(it.name)}</h2><p class="big">This one can't be bought. ${LEARN_HOW[it.learn.t] || "It's earned by playing!"}</p>
       <p><b>${esc(learnText(it))}.</b> You have <b>${have} of ${it.learn.n}</b>.</p>
       <div class="meter" role="img" aria-label="${have} of ${it.learn.n}"><i style="width:${Math.round(have/it.learn.n*100)}%"></i><span>${have} of ${it.learn.n}</span></div>
       <div class="acts"><button class="btn" data-m="no">Okay</button><button class="btn big grass" data-m="go" data-default>${esc(label)}</button></div>`, {no:closeModal, go:()=> to==='step' ? goStep(nextStep()) : go(to)});
@@ -2843,6 +2918,8 @@ function nextUnlocks(){
     .sort((a, b) => (b.have/b.n - a.have/a.n) || ((a.n-a.have) - (b.n-b.have)));
   const eyesFirst = earned.findIndex(e => e.it.learn.t==='eyesup');
   if(eyesFirst > 0 && typeof eyesUpUnlocked==='function' && eyesUpUnlocked()) earned.unshift(earned.splice(eyesFirst, 1)[0]);
+  { const qf = earned.findIndex(e => e.it.learn.t==='quiz'); if(qf > 0 && !quizWeekDone()) earned.unshift(earned.splice(qf, 1)[0]); }
+  { const pf = earned.findIndex(e => e.it.learn.t==='polish'); if(pf > 0 && polishList().length && !learnItems().some(([c, it]) => it.learn.t==='polish' && owns(c, it.id))) earned.unshift(earned.splice(pf, 1)[0]); }
   const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:learnIcon(e.it)+' Earn it', to: isPlayLearn(e.it) ? [PLAY_GO[e.it.learn.t][0]] : hw(e.it) ? ['hogwarts'] : ['step']}));
   // the next thing to buy with coins
   const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !owns(c, it.id)).map(it => ({c, it})));
@@ -3760,9 +3837,9 @@ SCREENS.home = () => {
       ${nextStepCard()}
       ${nextUnlocksCard()}
       <section class="shelf learn"><h2 class="shelf-h">📚 Learn</h2><div class="srow">
-      <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done</p>${keysArt()}</button>
+      <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done${polishList().length ? ` · ✨ ${polishList().length} to polish` : ''}</p>${keysArt()}</button>
       <button class="tile speedt" data-act="speed"><h3>My Speed</h3><p><b>${speedNow(P)}</b> words a minute</p><p>Next goal: <b>${speedGoal(P)}</b></p><span class="art">${speedChartSVG(P, 10, true)}</span></button>
-      <button class="tile gymt" data-act="gym"><h3>Finger Gym</h3><p>${trickyFinger()?'Practice your '+esc(FINGER_NAME[trickyFinger()].toLowerCase()):'Quiz and drills for every finger'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">💪</span></button>
+      <button class="tile gymt" data-act="gym"><h3>Finger Gym</h3><p>${!quizWeekDone() ? '🧠 This week\'s quiz is ready!' : trickyFinger()?'Practice your '+esc(FINGER_NAME[trickyFinger()].toLowerCase()):'Quiz and drills for every finger'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">💪</span></button>
       </div></section>
       <section class="shelf play"><div class="shelf-top"><h2 class="shelf-h">🎮 Games</h2>${roundsBar()}</div><div class="srow">
       <button class="tile bubble${lk}" data-act="bubble"><h3>Bubble Pop</h3><p>Pop letters before they float away</p>${bubbleArt()}${lkTag}</button>
@@ -3815,7 +3892,7 @@ function openChest(){
 SCREENS.map = () => {
   currentScreen='map';
   const nl = nextLesson();
-  app.innerHTML = topbar() + `<div class="main wrap"><div class="map">${STAGE_ORDER.map(si=>[STAGES[si],si]).map(([st,si])=>`
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="map">${polishCard()}${STAGE_ORDER.map(si=>[STAGES[si],si]).map(([st,si])=>`
     <div class="card island" style="background:${st.col}"><h2>${st.name}</h2><div class="nodes">${LESSON_ORDER.map(i=>{ const l = LESSONS[i]; if(l.stage!==si) return '';
       const un = lessonUnlocked(i), s = (P.lessons[i]&&P.lessons[i].stars)||0;
       return `<button class="node ${!un?'locked':''} ${i===nl&&!lessonDone(i)?'next':''}" data-act="lesson" data-i="${i}" ${un?'':'aria-disabled="true"'}>
@@ -3908,7 +3985,8 @@ SCREENS.lesson = idx => {
     const improved = passedBefore && stars > (prev.stars||0);
     const eyesBonus = eyes && !prev.eyes && passed ? 7 : 0;   // once per lesson
     // replaying a lesson without doing better pays very little, so coins come from learning new keys
-    const coins = firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus;
+    const coins = (firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus) + (improved ? POLISH_BONUS : 0);
+    if(improved) P.learn.polish++;   // polish your stars (Dec 18)
     if(firstTime){ grantRounds(); if(P.settings.autoEase!==false) easePass(P, idx, target); }
     if(L.keys && idx<=CORE_LAST && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
@@ -3941,7 +4019,7 @@ SCREENS.lesson = idx => {
       <div class="cheerrow">${avatarSVG(P.avatar,'av alive')}<div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff).replace('<svg',`<svg style="animation-delay:${n*.25}s"`)).join('')}</div></div>${easeMsg}
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
-      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${blk}
+      ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${improved ? `<p><b>✨ Polished! +${POLISH_BONUS} bonus coins.</b>${polishPrize() ? ` ${polishPrize()[1].learn.n - learnHave(polishPrize()[1])} more for the ${esc(polishPrize()[1].name)}.` : ''}</p>` : ''}${blk}
       ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
       ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[nx].title)}</b></p>`:''}
@@ -4116,7 +4194,7 @@ SCREENS.gym = () => {
   app.innerHTML = topbar() + `<div class="main wrap"><div class="gym">
     <div class="card gcoach"><div class="hands big">${handsSVG(tf, {color:!tf})}</div><div><h2>Finger Gym</h2><p>${coach}</p>${tk.length?`<p>Tricky keys: ${tk.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p>`:''}</div></div>
     <div class="gcards">
-      <button class="tile quizt" data-act="quiz"><h3>Which finger?</h3><p>Tap the finger that presses each key.${P.tech.quizBest?` Best: ${P.tech.quizBest} of 10`:''}</p><span class="art" style="font-size:56px;display:grid;place-items:center">🧠</span></button>
+      <button class="tile quizt" data-act="quiz"><h3>Which finger?</h3><p>Tap the finger that presses each key.${P.tech.quizBest?` Best: ${P.tech.quizBest} of 10`:''}</p><p class="qwk">${quizWeekDone() ? '✅ This week\'s quiz is done!' : `🧠 This week's quiz: get ${QUIZ_PASS} right for a reward!`}</p><span class="art" style="font-size:56px;display:grid;place-items:center">🧠</span></button>
       <button class="tile hht" data-act="hh"><h3>Hands Home</h3><p>Practice where your hands and fingers rest.</p><span class="art" style="font-size:56px;display:grid;place-items:center">🖐️</span></button>
     </div>
     <div class="card drills"><h3>Finger drills</h3><p class="note">Pick a finger. Reach, then come back home.${P.tech.gymDone?` Drills done: ${P.tech.gymDone}`:''}</p>
@@ -4204,14 +4282,19 @@ SCREENS.quiz = () => {
   };
   const end = () => {
     P.tech.quizPlays++; P.tech.quizBest = Math.max(P.tech.quizBest, score);
-    const coins = gymPay(Math.round(score*4/3) + (score===10?7:0)); addCoins(coins);
+    const weekly = score >= QUIZ_PASS && !quizWeekDone();
+    if(weekly){ P.learn.quiz++; P.learn.quizWk = weekKey(); }
+    const coins = gymPay(Math.round(score*4/3) + (score===10?7:0)) + (weekly ? QUIZ_BONUS : 0); addCoins(coins);
+    const lr = weekly ? learnTick({}) : null;
     const goalMsg = recordActivity(40000), badges = checkBadges();
     sfx('win'); if(score===10) confetti();
     say(score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!`);
     openModal(`<h2>${score===10?'Finger expert!':score>=7?'Great job!':'Nice try!'}</h2><div class="stats"><div class="stat"><b>${score}/10</b><span>right</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${weekly ? `<p class="quizwk">🧠 <b>Weekly quiz done! +${QUIZ_BONUS} bonus coins.</b>${quizPrize() ? ` ${quizPrize()[1].learn.n - learnHave(quizPrize()[1])} more week${quizPrize()[1].learn.n - learnHave(quizPrize()[1])===1?'':'s'} for the ${esc(quizPrize()[1].name)}.` : ''} A new weekly quiz comes on Monday.</p>` : !quizWeekDone() ? `<p class="note">🧠 Get ${QUIZ_PASS} right to pass this week's quiz and earn quiz rewards!</p>` : ''}
       <p class="note">Tip: the colour under each key matches the finger that presses it.</p>${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${savedNote()}<div class="acts"><button class="btn" data-m="again">Play again</button><button class="btn big grass" data-m="gym" data-default>Finger Gym</button></div>`, {again:()=>go('quiz'), gym:()=>go('gym')});
     setTimeout(()=>badgeToasts(badges), 900);
+    if(lr) learnToasts(lr, 1400);
   };
   ask();
 };
@@ -4901,26 +4984,32 @@ SCREENS.book = (hab=0) => {
   render();
 };
 
+/* ---- Rival battles (Dec 18): after 10 wins, every third battle is a tougher rival that grows with each rival beaten ---- */
+const RIVAL_AFTER = 10, RIVAL_BONUS = 10;
+const rivalLevel = (p=P) => Math.min(4, 1 + Math.floor(((p.games.battle.rw)||0) / 2));
+const rivalNow = (p=P) => p.games.battle.wins >= RIVAL_AFTER && p.games.battle.plays % 3 === 2 ? rivalLevel(p) : 0;
+const rivalIn = (p=P) => p.games.battle.wins >= RIVAL_AFTER ? 2 - p.games.battle.plays % 3 : -1;   // battles until the next rival (0 = this one)
 /* ---- Critter Battle ---- */
 SCREENS.battle = () => {
   currentScreen='battle';
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena"></div></div></div>`;
   const pet = activePet(), st = playerStage(P);
   const foeC = pickCritter(), ft = critterType(foeC);
+  const rv = rivalNow(), rin = rivalIn();
   const mine = CRITTERS.filter(c=>P.critters[c.id]);
   const strong = t => typeMult(t, ft) > 1;
   // strong picks first so they are easy to find
   mine.sort((a,b)=>strong(critterType(b)) - strong(critterType(a)));
-  const H = {back:()=>go('home'), pet:()=>{ closeModal(); playBattle({kind:'pet', pet}, foeC); }};
-  mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); playBattle({kind:'critter', c}, foeC); }; });
+  const H = {back:()=>go('home'), pet:()=>{ closeModal(); playBattle({kind:'pet', pet}, foeC, rv); }};
+  mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); playBattle({kind:'critter', c}, foeC, rv); }; });
   const ppTag = t => `${typeChip(t)}${strong(t)?'<span class="rare strongtag">Strong!</span>':''}`;
-  openModal(`<h2>Critter Battle</h2><div class="foemeet">${critterSVG(foeC)}<div><b>${esc(foeC.name)}</b> wants to battle! ${typeChip(ft)}<p class="note" style="margin:4px 0 0">${beatsLine(ft)}</p></div></div><p>Type words to power up attacks. <b>No mistakes</b> means your attack hits. A mistake makes it miss!</p><p><b>Who will battle with you?</b></p>
+  openModal(`<h2>${rv ? '⚡ Rival Battle!' : 'Critter Battle'}</h2>${rv ? `<p class="rivalnote">⚡ <b>Level ${rv} rival!</b> Rivals have lots more health and hit harder. Type clean and fast to win <b>+${RIVAL_BONUS} bonus coins</b>.</p>` : rin > 0 ? `<p class="note rivalsoon">⚡ A tough rival comes ${rin===1 ? 'next battle' : `in ${rin} battles`}!</p>` : ''}<div class="foemeet${rv ? ' rival' : ''}">${critterSVG(foeC)}<div><b>${rv ? 'Rival ' : ''}${esc(foeC.name)}</b> wants to battle! ${typeChip(ft)}<p class="note" style="margin:4px 0 0">${beatsLine(ft)}</p></div></div><p>Type words to power up attacks. <b>No mistakes</b> means your attack hits. A mistake makes it miss!</p><p><b>Who will battle with you?</b></p>
     <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small>${ppTag(petType(pet))}</button>
     ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b>${ppTag(critterType(c))}</button>`).join('')}</div>
     ${mine.length?'':'<p class="note">Make critter friends in Critter Catch and they can battle with you too.</p>'}
     <div class="acts"><button class="btn small" data-m="back">Back home</button></div>`, H);
 };
-function playBattle(partner, foeC){
+function playBattle(partner, foeC, rv=0){
   foeC = foeC || pickCritter();
   const myType = partner.kind==='pet' ? petType(partner.pet) : critterType(partner.c), foeType = critterType(foeC);
   const hitX = typeMult(myType, foeType), backX = typeMult(foeType, myType);
@@ -4929,6 +5018,8 @@ function playBattle(partner, foeC){
     ? (bs => ({name:partner.pet.name, art:petSVG(partner.pet), max:50+8*bs, power:1+.15*bs}))(Math.min(st,4)+Math.max(0,st-4)*.5)
     : (f => ({name:f.name, art:critterSVG(f), max:46+8*partner.c.rare+6*(f.stage||0), power:1+.12*partner.c.rare+.06*(f.stage||0)}))(myCritter(partner.c));
   const foe = {name:foeC.name, art:critterSVG(foeC), max:34+14*foeC.rare, rare:foeC.rare};
+  // rival: health worth about 6 to 8 clean hits from this partner, and it hits back harder (below), so stronger pets don't make it easy
+  if(rv){ foe.max = Math.round(14 * me.power * (5 + .8*rv)); foe.name = 'Rival ' + foe.name; }
   me.hp = me.max; foe.hp = foe.max;
   const MAX_TURNS = 12, words = practiceWords(MAX_TURNS+2, 3);
   const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
@@ -4938,7 +5029,7 @@ function playBattle(partner, foeC){
   area.style.background = HABITATS[foeC.hab].bg;
   area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b> ${typeChip(myType)}<div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
     <div class="bmsg" id="bmsg">${esc(foe.name)} wants to battle!</div>
-    <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b> ${typeChip(foeType)}<div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
+    <div class="fighter foe${rv ? ' rival' : ''}" id="fFoe"><div class="hpbox"><b>${rv ? '⚡ ' : ''}${esc(foe.name)}</b> ${typeChip(foeType)}<div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
   const typing = $('.typing');
   typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}`);
   requestAnimationFrame(()=>layoutDots());
@@ -4977,7 +5068,7 @@ function playBattle(partner, foeC){
           }
           await T0.wait(800);
           if(foe.hp<=0) return end('win');
-          const fd = Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
+          const fd = rv ? Math.round(me.max * (.10 + .01*rv) * (.8 + Math.random()*.4) * backX) : Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
           anim('#fFoe','lunge-r'); await T0.wait(260); anim('#fMe','hurt'); sfx('dig');
           me.hp -= fd; bars(); pop('#fMe','-'+fd);
           const fm = pokeOn() ? rnd(POKE_MOVES[foeType]) : '';
@@ -4995,10 +5086,11 @@ function playBattle(partner, foeC){
     keyHandler = null; kbHighlight(null);
     const acc = chars ? firstOK/chars : 1;
     P.games.battle.plays++; if(result==='win') P.games.battle.wins++;
+    if(rv){ P.games.battle.rp = (P.games.battle.rp||0) + 1; if(result==='win') P.games.battle.rw = (P.games.battle.rw||0) + 1; }
     P.stats.keys += keys; P.stats.correct += firstOK;
     let isNew = false;
     if(result==='win'){ isNew = befriend(foeC); anim('#fFoe','beaten'); sfx('catch'); confetti(); }
-    const coins = result==='win' ? 10 + 3*foe.rare : 3;
+    const coins = result==='win' ? 10 + 3*foe.rare + (rv ? RIVAL_BONUS : 0) : 3;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx(result==='win'?'win':'line');
     const pr = practiceResult(acc);
@@ -5006,6 +5098,7 @@ function playBattle(partner, foeC){
     openModal(`<h2>${result==='win'?'You won!':result==='draw'?'Good battle!':'Nice try!'}</h2>
       <div class="caughtrow"><div class="cc">${foe.art}<b>${esc(foe.name)}</b>${isNew?'<span class="rare newc">New friend!</span>':''}</div></div>
       <p>${result==='win' ? (isNew ? `${esc(foe.name)} liked your typing so much it joined your Critter Book!` : `${esc(foe.name)} had fun battling you.`) : result==='draw' ? `${esc(foe.name)} got tired and went home.` : `${esc(me.name)} needs a rest. Type with no mistakes so every attack hits!`}</p>
+      ${rv ? (result==='win' ? `<p class="rivalwin">⚡ You beat a level ${rv} rival! <b>+${RIVAL_BONUS} bonus coins.</b>${rivalLevel() > rv ? ` The next rival is level ${rivalLevel()}!` : ''}</p>` : `<p class="note">⚡ Rivals are tough! Clean, fast words hit hardest. Another rival comes in a few battles.</p>`) : ''}
       <div class="stats"><div class="stat"><b>${cleanHits}/${turn}</b><span>clean hits</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'battle', 'Battle again', '<button class="btn" data-m="home">Home</button>')}`,
       {home:()=>go('home'), again:()=>go('battle'), step:()=>goStep(pr.after)});
