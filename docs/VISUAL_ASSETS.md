@@ -4,7 +4,7 @@ Paws & Keys keeps its art in a few places: backdrop photos in `assets/backdrops/
 
 ## Backdrop files
 
-Every file is a 16:9 JPEG (1280×720). Paint a replacement at that ratio, keep the same file name, and the scene will cover the frame without a code change.
+Every backdrop is a 16:9 picture (1280×720). Since the December 2026 art upgrade each one has a small WebP copy (`name.webp`, about 80 KB) that the game uses; the old JPEG (`name.jpg`, about 470 KB) stays beside it. `BACKDROP_WEBP` in `index.html` lists the backdrops that have a WebP copy: a new backdrop can be a JPEG only and still works. Paint a replacement at that ratio, keep the same file name, and the scene will cover the frame without a code change.
 
 | File | Used by |
 | --- | --- |
@@ -58,6 +58,23 @@ Dress-up backdrops store that stack on `BG[].css`. Habitats store it on `HABITAT
 3. To give a painted scene a photo, wrap its existing gradient with `photoBg('your-file.jpg', existingGradient)` (pass `true` as the third argument for a dark scene). For a habitat, set `bg`. For a dress-up scene, set `css` on that `BG` entry.
 4. Keep the gradient. It is the fallback and the scrim still has something to sit on while the photo loads.
 5. Merge to `main`. See the deployment note below.
+
+## Painted critters (December 2026)
+
+Each critter form has a painted picture: `assets/critters/{id}-{form}.webp` (form 0 = first form, 1 and 2 = evolved), 320×320
+with a see-through background, about 23 KB, 180 in all. `critterSVG()` puts the picture in place of the drawn body
+(`<g>` group) inside the same 120×120 `<svg>`, so every size, silhouette (`.cr.sil`) and animation rule still applies; the
+ground shadow, evolution glow and sparkles are still drawn in code. `CRITTER_ART` lists the critters that have pictures:
+a critter not in it (a new one) keeps its drawing. When the page starts it loads `mossbun-0.webp` once; if that fails
+(a host that doesn't serve the pictures), every critter keeps its drawing. Pictures load only when a critter is shown.
+
+How they were made (so new critters can match): `tools/art/`. `pk_ref.js` draws each form with the game's own code
+(the body alone, for position, and the whole critter on white, as the reference); `orgen.py` asks OpenRouter for a
+repaint (model `google/gemini-nano-banana-3`, about $0.04 a picture; the backdrops used `google/gemini-3.1-flash-image`,
+about $0.07) with the prompts in `pk_prompts.py`; `pk_cut.py` removes the white background and fits the critter into
+the spot its drawing used. The OpenRouter key is read from the server's private env file, never from this repo, and
+every call's cost is logged. All art is original: prompts ask the model to keep the game's own designs and not
+resemble any existing creature.
 
 ## Character, pet, and critter shading
 
@@ -122,4 +139,5 @@ Wave 2 replaced the flat paw icons and the old share banner with the painted paw
 Merging to `main` publishes both places this game is played:
 
 - **GitHub Pages** serves the repository (`.nojekyll` is in the root, so `assets/` is published as-is).
+- **play.nikhilharsh.com** serves only the file types its Worker (`pawsandkeys`) allows: before the WebP backdrops and critter pictures can work there, that Worker must serve `.webp` from `assets/backdrops/` and `assets/critters/` (see the art upgrade notes). Without it, critters keep their drawings and backdrops show their gradient.
 - **play.nikhilharsh.com** proxies `raw.githubusercontent.com/nikhilharsh-droid/paws-and-keys/main`. The Cloudflare Worker cache is about 60 seconds, so a new backdrop can take that long to replace the previous file.
