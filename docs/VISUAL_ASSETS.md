@@ -1,6 +1,6 @@
 # Visual assets
 
-Paws & Keys keeps its art in two places: backdrop photos in `assets/backdrops/`, and the kid, gear, and pet drawings inside `index.html`. Paths are relative (`assets/backdrops/<name>.jpg`) so the same files load on GitHub Pages and on play.nikhilharsh.com.
+Paws & Keys keeps its art in two places: backdrop photos in `assets/backdrops/`, and the kid, gear, pet, and critter drawings inside `index.html`. Paths are relative (`assets/backdrops/<name>.jpg`) so the same files load on GitHub Pages and on play.nikhilharsh.com.
 
 ## Backdrop files
 
@@ -11,21 +11,45 @@ Every file is a 16:9 JPEG (1280×720). Paint a replacement at that ratio, keep t
 | `assets/backdrops/clover-meadow.jpg` | Clover Meadow habitat (Critter Catch and Critter Battle) |
 | `assets/backdrops/whisper-woods.jpg` | Whisper Woods habitat |
 | `assets/backdrops/splash-cove.jpg` | Splash Cove habitat |
+| `assets/backdrops/cloud-peaks.jpg` | Cloud Peaks habitat |
+| `assets/backdrops/sunset-dunes.jpg` | Sunset Dunes habitat |
+| `assets/backdrops/glimmer-caves.jpg` | Glimmer Caves habitat (night scrim) |
+| `assets/backdrops/toadstool-hollow.jpg` | Toadstool Hollow habitat |
 | `assets/backdrops/castle-night.jpg` | Castle Night dress-up backdrop (`castle`) and Castle Grounds habitat. Wizard Duel uses the same photo. |
+| `assets/backdrops/sunny-sky.jpg` | Sunny Sky dress-up backdrop (`sky`, the default home background) |
+| `assets/backdrops/meadow.jpg` | Meadow dress-up backdrop (`meadow`) |
+| `assets/backdrops/sunset-glow.jpg` | Sunset dress-up backdrop (`sunset`) |
+| `assets/backdrops/ocean-waves.jpg` | Ocean dress-up backdrop (`ocean`) |
+| `assets/backdrops/candy-land.jpg` | Candy Land dress-up backdrop (`candy`) |
+| `assets/backdrops/starry-night.jpg` | Starry Night dress-up backdrop (`night`, night scrim) |
+| `assets/backdrops/outer-space.jpg` | Outer Space dress-up backdrop (`space`, night scrim) |
+| `assets/backdrops/story-library.jpg` | Story Library dress-up backdrop (`library`) |
+| `assets/backdrops/chalkboard.jpg` | Chalkboard dress-up backdrop (`chalk`, night scrim so the kid and talk bubble stay readable on the dark green board) |
 | `assets/backdrops/potions-room.jpg` | Potions Room dress-up backdrop (`potions`) |
 | `assets/backdrops/quidditch-pitch.jpg` | Quidditch Pitch dress-up backdrop (`pitch`) |
-
-The other habitats (Cloud Peaks, Sunset Dunes, Glimmer Caves, Toadstool Hollow) and the other dress-up scenes still use the painted CSS gradients.
+| `assets/backdrops/beach-day.jpg` | Beach Day dress-up backdrop (`beach`) |
+| `assets/backdrops/snowy-day.jpg` | Snowy Day dress-up backdrop (`snow`) |
+| `assets/backdrops/jungle.jpg` | Jungle dress-up backdrop (`jungle`) |
+| `assets/backdrops/coral-reef.jpg` | Coral Reef dress-up backdrop (`reef`) |
+| `assets/backdrops/city-lights.jpg` | City Lights dress-up backdrop (`city`, night scrim) |
+| `assets/backdrops/great-hall.jpg` | Great Hall dress-up backdrop (`greathall`, night scrim) |
+| `assets/backdrops/sticker-wall.jpg` | Sticker Wall dress-up backdrop (`stickerwall`) |
+| `assets/backdrops/keyboard-city.jpg` | Keyboard City dress-up backdrop (`keytown`, night scrim) |
+| `assets/backdrops/volcano-island.jpg` | Volcano Island dress-up backdrop (`volcano`) |
+| `assets/backdrops/northern-lights.jpg` | Northern Lights dress-up backdrop (`aurora`, night scrim) |
+| `assets/backdrops/shooting-stars.jpg` | Shooting Stars dress-up backdrop (`shootstars`, night scrim) |
+| `assets/backdrops/quiz-show.jpg` | Quiz Show dress-up backdrop (`quizshow`, night scrim) |
+| `assets/backdrops/bubbles.jpg` | Bubble Pop mini-game (`.bubbles-bg`) |
 
 ### How a photo is painted on
 
 `photoBg(file, fallback, night)` in `index.html` stacks three layers, top to bottom:
 
-1. A soft scrim: a darker floor and a light edge vignette, so names, badges, and the outlined characters stay easy to read on a busy photo. Night scenes (Castle Night, Castle Grounds, Wizard Duel) use a slightly stronger night scrim.
+1. A soft scrim: a darker floor and a light edge vignette, so names, badges, and the outlined characters stay easy to read on a busy photo. Night scenes (Castle Night, Castle Grounds, Wizard Duel, Glimmer Caves, Great Hall, Starry Night, Outer Space, City Lights, Keyboard City, Northern Lights, Shooting Stars, Quiz Show, and Chalkboard) use a slightly stronger night scrim.
 2. The JPEG, positioned at `center` and sized with `cover`.
 3. The old CSS gradient. It is the last layer, so it still shows if the image file is missing.
 
-Dress-up backdrops store that stack on `BG[].css`. Habitats store it on `HABITATS[].bg`. Wizard Duel sets the same castle stack in the `.duelarena` rule. Do not put quotes around the `url(...)`. These strings are dropped into `style=""` attributes.
+Dress-up backdrops store that stack on `BG[].css`. Habitats store it on `HABITATS[].bg`. Wizard Duel sets the same castle stack in the `.duelarena` rule. Bubble Pop uses the same three-layer stack on `.bubbles-bg`, with a lighter floor scrim so the letter bubbles stay easy to read. Do not put quotes around the `url(...)`. These strings are dropped into `style=""` attributes.
 
 ### Add or replace a backdrop
 
@@ -35,24 +59,25 @@ Dress-up backdrops store that stack on `BG[].css`. Habitats store it on `HABITAT
 4. Keep the gradient. It is the fallback and the scrim still has something to sit on while the photo loads.
 5. Merge to `main`. See the deployment note below.
 
-## Character and pet shading
+## Character, pet, and critter shading
 
-`avatarSVG(av, cls)` draws the kid. `gearAvatarSVG(av, eq, cls)` calls it (and hides the hat when a helmet is equipped), then adds the held item and shield. `faceSVG(av)` is the same drawing with a tighter view box for the round face in the top bar. `petSVG(pet, cls, stage)` draws every pet.
+`avatarSVG(av, cls)` draws the kid. `gearAvatarSVG(av, eq, cls)` calls it (and hides the hat when a helmet is equipped), then adds the held item and shield. `faceSVG(av)` is the same drawing with a tighter view box for the round face in the top bar. `petSVG(pet, cls, stage)` draws every pet. `critterSVG(c, cls)` draws every critter in Critter Catch, Critter Battle, the Critter Book, and the home tiles.
 
-Nothing in the catalogs changed. Skin tones, hairstyles, hair colors, outfits, hats, extras, wands and other gear, all 20 pets, pet recolors, pet accessories, and the growth stages still come from the same ids. The growth overlay (`formOverlay`) is unchanged; only the body under it is lit.
+Nothing in the catalogs changed. Skin tones, hairstyles, hair colors, outfits, hats, extras, wands and other gear, all 20 pets, pet recolors, pet accessories, the growth stages, and every critter species, color, pattern, ear, tail, wing, and evolution form still come from the same ids. The growth overlay (`formOverlay`) is unchanged; only the body under it is lit.
 
 Lighting is one source, from the upper left, shared across each drawing:
 
 - **Skin.** A radial gradient (`sk`) on the head, neck, and hands, plus a soft highlight and a little shade clipped to the head.
 - **Hair.** A linear gradient (`hr`) from a lighter crown to darker tips. Rainbow hair still uses its own rainbow gradient (`rb`). Two thin white strokes sit on the hair as a highlight. Hats are drawn after those strokes, so a hat still covers them.
 - **Clothes.** A linear gradient (`oc`) from a lighter shoulder to a darker hem. `outfitSVG` fills the colored cloth with that gradient and still uses the flat color for straps, the hero-cape check, and the house-sweater star. A clipped sheen and a slim side shade add a fold.
-- **Eyes.** Bright and sparkly eyes, and the usual pet eyes, keep a large catchlight and a smaller one.
+- **Eyes.** Bright and sparkly eyes, and the usual pet and critter eyes, keep a large catchlight and a smaller one.
 - **Fur.** Each pet color (including a recolor) gets a radial gradient (`fur`) from a lighter chest to a darker edge. Rainbow pets still use the rainbow gradient (`prb`). A faint lower-body shade and a small forehead sheen sit on top. Ears, tails, shells, wings, and markings are the same shapes as before.
-- **Ground.** An ellipse under the feet, softened with a blur filter (`ct` on the kid, `psh` on a pet).
+- **Critters.** Each critter body (and any ears, claws, or spike tail that used the body color) gets a radial gradient (`cfur`) from a lighter upper-left to a darker edge. A clipped forehead sheen and a lower-body shade sit on top. Patterns, bellies, gems, crowns, mushroom caps, leaves, and the other species marks keep their own colors. The usual round eyes pick up a second catchlight; sparkle eyes already had two. Sleepy eyes stay closed lines.
+- **Ground.** An ellipse under the feet, softened with a blur filter (`ct` on the kid, `psh` on a pet, `csh` on a critter).
 
 ### Unique SVG ids
 
-Every call to `avatarSVG` or `petSVG` takes the next number from `_sid` and builds ids only for that drawing:
+Every call to `avatarSVG`, `petSVG`, or `critterSVG` takes the next number from `_sid` and builds ids only for that drawing:
 
 | Prefix | What it is |
 | --- | --- |
@@ -69,10 +94,14 @@ Every call to `avatarSVG` or `petSVG` takes the next number from `_sid` and buil
 | `psh` | Contact-shadow blur on the pet |
 | `mw`, `aura` | Wing and aura gradients from a pet's growth stage |
 | `gc` | Shield clip, minted when that shield is drawn |
+| `cfur` | Critter body radial gradient |
+| `crc` | Critter body clip for belly, pattern, and light |
+| `csh` | Contact-shadow blur on the critter |
+| `cau` | Critter evolution aura, minted when that form is drawn |
 
-A duel, a battle, the pet picker, and Night Watch can show several drawings at once. Because each call gets new ids, `url(#sk12)` never points at another kid's gradient. Keep calling `avatarSVG()` / `petSVG()` when you need another copy. Pasting the same SVG string twice would reuse ids.
+A duel, a battle, the pet picker, Critter Catch, Critter Battle, and Night Watch can show several drawings at once. Because each call gets new ids, `url(#sk12)` never points at another kid's gradient, and `url(#cfur40)` never points at another critter's fill. Keep calling `avatarSVG()` / `petSVG()` / `critterSVG()` when you need another copy. Pasting the same SVG string twice would reuse ids.
 
-`tilePetArt` peels off the outer `<svg>` tag and keeps the `<defs>`, so home-screen tiles still find their gradients.
+`tilePetArt` peels off the outer `<svg>` tag and keeps the `<defs>`, so home-screen tiles still find their gradients. `tileCritterArt` keeps the whole `critterSVG` drawing, including its `<defs>`.
 
 ## Deployment
 
