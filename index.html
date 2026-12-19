@@ -742,6 +742,34 @@ body::before{background:
 .dcharge.qcharge i{background:#FFB703}.dcharge.qcharge i.hot{background:#FF6B5E}
 .qwinart{display:flex;justify-content:center}
 @media (prefers-reduced-motion:reduce){.qrider,.qball.snitch{animation:none}.qball.toR,.qball.toL{animation-duration:.01s}}
+.tile.gymlt{background:#FFE3D6}
+.gymtileart{display:grid;place-items:center}
+.gymbadgesvg{flex:0 0 auto;filter:drop-shadow(0 2px 0 rgba(34,48,90,.25))}
+.gymbadgesvg.dim{filter:grayscale(1);opacity:.35}
+.gymtop{padding:16px 18px;margin-bottom:14px}
+.gymtop h2{margin:0 0 4px}
+.gymcase{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gymgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gymcard{background:var(--paper);border:3px solid var(--line);border-radius:var(--r);box-shadow:0 5px 0 var(--line);padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-top:8px solid var(--tc)}
+.gymcard.shut{opacity:.62}
+.gymcard.nextgym{outline:3px solid var(--tc);outline-offset:3px}
+.gymhead{display:flex;align-items:center;gap:8px;text-align:left;align-self:stretch}
+.gymhead h3{margin:0;font-size:18px}
+.gymhead p{margin:2px 0 0}
+.gymlv{font-size:13px;font-weight:700;color:var(--ink2,#55607F)}
+.gymart svg{width:96px;height:96px}
+.gymgot{margin:0;font-weight:800}
+.gymgot.dimtx{opacity:.5;font-weight:600}
+.gymwin{display:flex;align-items:center;gap:12px;text-align:left;background:#FFF6D6;border:2px solid #F2C14E;border-radius:14px;padding:8px 12px;margin:6px 0}
+.gymwin p{margin:0}
+.tile.isnew{box-shadow:0 6px 0 var(--line),0 0 0 4px #FFD43B,0 0 22px 6px rgba(255,212,59,.65)}
+.newtag{position:absolute;top:-2px;right:-2px;z-index:3;background:#FF5D8F;color:#fff;border:2px solid var(--line);border-radius:0 0 0 14px;padding:1px 9px;font-size:13px!important;font-weight:800;line-height:1.4;animation:newpop 1.6s ease-in-out infinite;pointer-events:none}
+.tile.locked .newtag{top:24px}
+.tile.isnew > h3:first-child{padding-top:14px}
+@keyframes newpop{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion: reduce){.newtag{animation:none}}
+.avsh *{fill:#1B2444!important;stroke:#1B2444!important}
+.mood-worry .av-basebrows{display:none}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -1287,7 +1315,9 @@ const BADGES = [
   {id:'builder',e:'🧱',name:'Builder',hint:'Place 30 blocks in your world'},
   {id:'evolve',e:'✨',name:'Growing Up',hint:'Your pet grows into a new form'},
   {id:'hogwarts',e:'🏰',name:'Hogwarts Star',hint:'Finish all Hogwarts lessons'},
-  {id:'duel1',e:'🪄',name:'Duel Winner',hint:'Win a Wizard Duel'}
+  {id:'duel1',e:'🪄',name:'Duel Winner',hint:'Win a Wizard Duel'},
+  {id:'gymbadge',e:'🏟️',name:'Gym Challenger',hint:'Beat your first Gym Leader'},
+  {id:'gymchamp',e:'👑',name:'Gym Champion',hint:'Beat all 8 Gym Leaders'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -1417,8 +1447,9 @@ function eyesSVG(e){
   const ink='#22305A';
   if(e==='happy') return `<path d="M70,114 Q80,102 90,114 M110,114 Q120,102 130,114" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
   if(e==='starry') return STAR(80,112,11,ink)+STAR(120,112,11,ink)+`<circle cx="77" cy="108" r="2.4" fill="#fff"/><circle cx="117" cy="108" r="2.4" fill="#fff"/>`;
-  if(e==='sparkly') return `<ellipse cx="80" cy="112" rx="9" ry="11" fill="${ink}"/><ellipse cx="120" cy="112" rx="9" ry="11" fill="${ink}"/><circle cx="83" cy="107" r="3.6" fill="#fff"/><circle cx="123" cy="107" r="3.6" fill="#fff"/><circle cx="77" cy="116" r="1.8" fill="#fff"/><circle cx="117" cy="116" r="1.8" fill="#fff"/><circle cx="86.2" cy="112.5" r="1.1" fill="#fff" opacity=".75"/><circle cx="126.2" cy="112.5" r="1.1" fill="#fff" opacity=".75"/><path d="M70,101 L66,97 M90,101 L94,97 M110,101 L106,97 M130,101 L134,97" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
-  return `<circle cx="80" cy="112" r="7" fill="${ink}"/><circle cx="120" cy="112" r="7" fill="${ink}"/><circle cx="82.6" cy="109.4" r="2.5" fill="#fff"/><circle cx="122.6" cy="109.4" r="2.5" fill="#fff"/><circle cx="78.4" cy="113.4" r="1.05" fill="#fff" opacity=".82"/><circle cx="118.4" cy="113.4" r="1.05" fill="#fff" opacity=".82"/>`;
+  if(e==='sparkly') return `<ellipse cx="80" cy="112" rx="11" ry="12.6" fill="#fff" stroke="${ink}" stroke-width="2"/><ellipse cx="120" cy="112" rx="11" ry="12.6" fill="#fff" stroke="${ink}" stroke-width="2"/><ellipse cx="80" cy="112" rx="9" ry="11" fill="${ink}"/><ellipse cx="120" cy="112" rx="9" ry="11" fill="${ink}"/><circle cx="83" cy="107" r="3.6" fill="#fff"/><circle cx="123" cy="107" r="3.6" fill="#fff"/><circle cx="77" cy="116" r="1.8" fill="#fff"/><circle cx="117" cy="116" r="1.8" fill="#fff"/><circle cx="86.2" cy="112.5" r="1.1" fill="#fff" opacity=".75"/><circle cx="126.2" cy="112.5" r="1.1" fill="#fff" opacity=".75"/><path d="M70,101 L66,97 M90,101 L94,97 M110,101 L106,97 M130,101 L134,97" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+  const eye = x => `<ellipse cx="${x}" cy="112" rx="9.2" ry="10.4" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="${x+.6}" cy="113" r="7" fill="url(#iris)"/><circle cx="${x+.6}" cy="113" r="3.4" fill="${ink}"/><circle cx="${x+3.2}" cy="109.6" r="2.6" fill="#fff"/><circle cx="${x-1.6}" cy="116" r="1.15" fill="#fff" opacity=".85"/><path d="M${x-9.6},108.5 Q${x},99.5 ${x+9.6},108.5" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+  return eye(80) + eye(120);
 }
 function mouthSVG(m){
   const ink='#22305A';
@@ -1484,12 +1515,22 @@ function avatarSVG(av, cls='av'){
   const st='stroke="#22305A" stroke-width="3"';
   const skinHi = shade(skin, 42);
   const hairDef = rainbow ? '' : `<linearGradient id="hr${u}" gradientUnits="userSpaceOnUse" x1="64" y1="28" x2="140" y2="210">${litStops(hairHex, 52, -42)}</linearGradient>`;
+  // Dec 19 redraw: hair shine stays on the hair, soft shadows under the fringe and the hat, brows, blush and a chin shadow
+  const shapesOnly = s => s.replace(/ (fill|stroke|stroke-width|stroke-linejoin|stroke-linecap|opacity)="[^"]*"/g, '');
+  const browCol = rainbow ? '#6B4423' : shade(hairHex, hairHex==='#2B2730' ? 10 : -38);
+  const hatM = hatSVG(av.hat);
   return `<svg class="${cls}" viewBox="0 0 200 244" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${rainbowDef('rb'+u)}
   <radialGradient id="sk${u}" gradientUnits="userSpaceOnUse" cx="76" cy="74" r="96">${litStops(skin, 34, -30)}</radialGradient>
   ${hairDef}
   <linearGradient id="oc${u}" gradientUnits="userSpaceOnUse" x1="58" y1="162" x2="154" y2="244">${litStops(oc, 36, -38)}</linearGradient>
   <filter id="ct${u}" x="-70%" y="-80%" width="240%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
   <clipPath id="hd${u}"><circle cx="100" cy="106" r="48"/></clipPath>
+  <clipPath id="hf${u}"><circle cx="100" cy="106" r="51"/></clipPath>
+  <clipPath id="hc${u}">${shapesOnly(hp.front + hp.back)}</clipPath>
+  <clipPath id="nk${u}"><rect x="88" y="142" width="24" height="26"/></clipPath>
+  <filter id="ao${u}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+  <radialGradient id="bl${u}"><stop offset="0" stop-color="#FF6F91" stop-opacity=".55"/><stop offset="1" stop-color="#FF6F91" stop-opacity="0"/></radialGradient>
+  <radialGradient id="iris" cx="45%" cy="38%" r="65%"><stop offset="0" stop-color="#5A7BD8"/><stop offset=".55" stop-color="#2F4590"/><stop offset="1" stop-color="#1B2444"/></radialGradient>
   <clipPath id="bd${u}"><path d="M44,242 L46,202 Q50,170 82,163 L118,163 Q150,170 154,202 L156,242 Z"/></clipPath>
   </defs>
   <ellipse cx="100" cy="236" rx="54" ry="8" fill="#1B2444" opacity=".2" filter="url(#ct${u})"/>
@@ -1497,20 +1538,27 @@ function avatarSVG(av, cls='av'){
   ${outfitSVG(av.outfit, oc, u)}
   <g clip-path="url(#bd${u})"><rect x="44" y="168" width="34" height="76" fill="#22305A" opacity=".07"/><path d="M74,176 Q104,166 134,178" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".26"/></g>
   <rect x="88" y="142" width="24" height="26" fill="url(#sk${u})" ${st}/>
+  <g clip-path="url(#nk${u})"><ellipse cx="100" cy="146" rx="16" ry="9" fill="${shade(skin,-50)}" opacity=".32" filter="url(#ao${u})"/></g>
   <circle cx="50" cy="114" r="11" fill="url(#sk${u})" ${st}/><circle cx="150" cy="114" r="11" fill="url(#sk${u})" ${st}/>
   <circle cx="46" cy="110" r="3.6" fill="${skinHi}" opacity=".55"/><circle cx="146" cy="110" r="3.6" fill="${skinHi}" opacity=".45"/>
+  <path d="M52,108 Q46,113 51,120" fill="none" stroke="${shade(skin,-45)}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><path d="M148,108 Q154,113 149,120" fill="none" stroke="${shade(skin,-45)}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
   <circle cx="100" cy="106" r="51" fill="url(#sk${u})" ${st}/>
   <g clip-path="url(#hd${u})"><ellipse cx="74" cy="84" rx="24" ry="15" fill="${skinHi}" opacity=".62"/><ellipse cx="122" cy="132" rx="24" ry="16" fill="${shade(skin,-32)}" opacity=".2"/></g>
-  <ellipse cx="68" cy="128" rx="9" ry="6" fill="#FF7A9A" opacity=".35"/><ellipse cx="132" cy="128" rx="9" ry="6" fill="#FF7A9A" opacity=".35"/>
+  <g clip-path="url(#hf${u})"><path d="M142,84 Q156,108 140,140" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".22"/></g>
+  <ellipse cx="68" cy="129" rx="13" ry="8.5" fill="url(#bl${u})"/><ellipse cx="132" cy="129" rx="13" ry="8.5" fill="url(#bl${u})"/>
+  <g class="av-basebrows"><path d="M70,95.5 Q79,90.5 89,94 M111,94 Q121,90.5 130,95.5" fill="none" stroke="${browCol}" stroke-width="3.6" stroke-linecap="round" opacity=".9"/></g>
   ${alive ? `<g class="av-eyes">${eyesSVG(av.eyes)}</g>${ALIVE_EYES}` : eyesSVG(av.eyes)}
   <path d="M97,121 Q100,124 103,121" fill="none" stroke="rgba(34,48,90,.45)" stroke-width="3" stroke-linecap="round"/>
   ${alive ? `<g class="av-mouth">${mouthSVG(av.mouth)}</g>${ALIVE_MOUTHS}` : mouthSVG(av.mouth)}
   ${extraSVG(av.extra,false)}
+  ${hp.front ? `<g clip-path="url(#hf${u})" opacity=".24"><g transform="translate(1 6)" class="avsh" filter="url(#ao${u})">${hp.front}</g></g>` : ''}
   ${hp.front}
-  <path d="M66,56 Q98,40 136,58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/>
+  <g clip-path="url(#hc${u})"><path d="M66,56 Q98,40 136,58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/>
   <path d="M78,68 Q102,58 120,66" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".28"/>
+  <path d="M58,74 Q66,56 84,48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".22"/></g>
   ${extraSVG(av.extra,true)}
-  ${hatSVG(av.hat)}
+  ${hatM ? `<g clip-path="url(#hf${u})" opacity=".2"><g transform="translate(2 6)" class="avsh" filter="url(#ao${u})">${hatM}</g></g>` : ''}
+  ${hatM}
   </svg>`;
 }
 function faceSVG(av){ // head-only crop
@@ -1688,7 +1736,8 @@ const HABITATS = [
   {name:'Sunset Dunes', col:'#FFE0B0', bg:photoBg('sunset-dunes.jpg', 'radial-gradient(circle at 78% 24%,#FFD43B 0 8%,transparent 8.5%),radial-gradient(ellipse at 22% 58%,#F7CF8C 0 22%,transparent 22.5%),linear-gradient(#FF9F7A,#FFD7A8 52%,#F4C27A 52%,#E8A85A)')},
   {name:'Glimmer Caves', col:'#DCD4FA', bg:photoBg('glimmer-caves.jpg', 'radial-gradient(circle at 16% 28%,#9FE3FF 0 2.5%,transparent 3%),radial-gradient(circle at 84% 22%,#FF9FCB 0 2.5%,transparent 3%),radial-gradient(circle at 60% 12%,#E6DCFF 0 2%,transparent 2.5%),radial-gradient(circle at 36% 18%,#FFF3B0 0 1.5%,transparent 2%),linear-gradient(#5A4C8C,#7B6BB5 56%,#9A8AD6 56%,#6E5FA8)', true)},
   {name:'Toadstool Hollow', col:'#FFD9D2', bg:photoBg('toadstool-hollow.jpg', 'radial-gradient(ellipse at 18% 62%,#FF6B5E 0 7%,transparent 7.5%),radial-gradient(ellipse at 84% 58%,#FFB347 0 6%,transparent 6.5%),radial-gradient(circle at 70% 18%,#FFF6C9 0 4%,transparent 4.5%),linear-gradient(#BFE3C6,#E8F6E2 54%,#7DBE72 54%,#5A9E55)')},
-  {name:'Castle Grounds', col:'#E2D6FF', bg:photoBg('castle-night.jpg', 'radial-gradient(circle at 80% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 46% 22%,#fff 0 .8%,transparent 1.3%),radial-gradient(ellipse at 50% 58%,#4B3F6E 0 16%,transparent 16.5%),linear-gradient(#2B2F6E,#6A5AAE 56%,#5E9E6A 56%,#3F7E4F)', true)}
+  {name:'Castle Grounds', col:'#E2D6FF', bg:photoBg('castle-night.jpg', 'radial-gradient(circle at 80% 16%,#FFF3B0 0 6%,transparent 6.5%),radial-gradient(circle at 20% 14%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 46% 22%,#fff 0 .8%,transparent 1.3%),radial-gradient(ellipse at 50% 58%,#4B3F6E 0 16%,transparent 16.5%),linear-gradient(#2B2F6E,#6A5AAE 56%,#5E9E6A 56%,#3F7E4F)', true)},
+  {name:'Frostpeak', col:'#DDF0FF', bg:photoBg('snowy-day.jpg', 'radial-gradient(circle at 14% 18%,#fff 0 1.4%,transparent 2%),radial-gradient(circle at 46% 10%,#fff 0 1.2%,transparent 1.8%),radial-gradient(circle at 76% 24%,#fff 0 1.4%,transparent 2%),radial-gradient(ellipse at 30% 58%,#F4FAFF 0 30%,transparent 31%),linear-gradient(#9EC9F2,#DCEEFF 56%,#FFFFFF 56%,#E6F2FF)')}
 ];
 // lesson: the lesson that must be finished to meet it (-1 = from the start). rare: 1 common .. 4 legend
 const CRITTERS = [
@@ -1753,7 +1802,15 @@ const CRITTERS = [
   {id:'kneazle',name:'Kneazle',hab:7,lesson:49,rare:2,fact:'A clever cat that can always find its way home.',a:{shape:'pear',c:'#E8B86B',b:'#FFEED0',ears:'pointy',tail:'fluff',pat:'spots',pc:'#B07D4F',feet:1}},
   {id:'fwooper',name:'Fwooper',hab:7,lesson:50,rare:3,fact:'A bright bird whose silly song makes everyone giggle.',a:{shape:'round',c:'#FF9F43',b:'#FFE3C2',wings:'feather',ears:'crest',pat:'stripes',pc:'#FF5D8F',mouth:'beak'}},
   {id:'pixie',name:'Cornish Pixie',hab:7,lesson:51,rare:3,fact:'A tiny blue prankster that loves to make a mess.',a:{shape:'tall',c:'#4C8DFF',b:'#C9DDFF',ears:'pointy',wings:'bug',feet:1,mouth:'fang'}},
-  {id:'hippogriff',name:'Hippogriff',hab:7,lesson:52,rare:4,fact:'Bow to it politely, and it may take you for a ride.',a:{shape:'tall',c:'#C9D1E0',b:'#FFFFFF',wings:'feather',ears:'crest',claws:1,mouth:'beak',feet:1,eyes:'sparkle'}}
+  {id:'hippogriff',name:'Hippogriff',hab:7,lesson:52,rare:4,fact:'Bow to it politely, and it may take you for a ride.',a:{shape:'tall',c:'#C9D1E0',b:'#FFFFFF',wings:'feather',ears:'crest',claws:1,mouth:'beak',feet:1,eyes:'sparkle'}},
+  // Frostpeak (Dec 19): a snowy mountain. Jinglefawn only visits in the winter holidays.
+  {id:'flurrypup',name:'Flurrypup',hab:8,lesson:-1,rare:1,fact:'Chases snowflakes and never catches one. It does not mind.',a:{shape:'round',c:'#F4FAFF',b:'#FFFFFF',ears:'round',tail:'fluff',feet:1,fuzz:1,cheek:'#9AD0FF'}},
+  {id:'icicub',name:'Icicub',hab:8,lesson:3,rare:1,fact:'A little bear cub who slides down hills on its tummy.',a:{shape:'tall',c:'#BFE3FF',b:'#EEF8FF',ears:'round',feet:1,mouth:'w'}},
+  {id:'mittenmouse',name:'Mittenmouse',hab:8,lesson:8,rare:2,fact:'Lives inside a lost red mitten and keeps it toasty.',a:{shape:'pear',c:'#FF7A7A',b:'#FFFFFF',ears:'round',tail:'curl',feet:1,fuzz:1,cheek:'#FFB3C7'}},
+  {id:'sledhog',name:'Sledhog',hab:8,lesson:14,rare:2,fact:'Curls into a ball and sleds down the mountain. Wheee!',a:{shape:'long',c:'#9AA6C8',b:'#E6EBF5',ears:'crest',feet:1,pat:'spots',pc:'#FFFFFF',eyes:'sleepy'}},
+  {id:'auroraowl',name:'Auroraowl',hab:8,lesson:20,rare:3,fact:'Its feathers shimmer green and purple like the northern lights.',a:{shape:'round',c:'#7FD8C8',b:'#E3FAF5',ears:'crest',wings:'feather',mouth:'beak',pat:'stars',pc:'#C9B6FF',feet:1,eyes:'sparkle'}},
+  {id:'glaciursa',name:'Glaciursa',hab:8,lesson:30,rare:3,fact:'A big gentle bear who builds snow forts for its friends.',a:{shape:'tall',c:'#E8F4FF',b:'#FFFFFF',ears:'round',claws:1,feet:1,gem:'#9FE3FF'}},
+  {id:'jinglefawn',name:'Jinglefawn',hab:8,lesson:-1,rare:4,season:'holiday',boost:2,fact:'Only visits Frostpeak in the winter holidays. Listen for its tiny bells!',a:{shape:'tall',c:'#C98F5E',b:'#FFF1DE',ears:'horns',pat:'stars',pc:'#FFFFFF',gem:'#FFD43B',feet:1,eyes:'sparkle'}}
 ];
 const RARE_NAME = ['','Common','Uncommon','Rare','Legend'];
 const RARE_COL = ['','#8C98B8','#3FBF73','#8C6BF2','#FF9F43'];
@@ -1789,6 +1846,13 @@ const CRITTER_EVO = {
   nimbuscat:[['Drizzlecat',{pat:'spots',pc:'#AEB8CC'}],['Stormpaw',{c:'#9AA6C8',pat:'stripes',pc:'#FFE27A',wings:'feather',eyes:'sparkle'}]],
   qwertle:[['Keyshell',{gem:'#FFD43B'}],['Qwertoise',{shape:'round',gem:'#FFD43B',crown:1,eyes:'sparkle'}]],
   keyvern:[['Keydragon',{pat:'keys'}],['Keystorm',{c:'#2F6BFF',pat:'keys',crown:1,eyes:'sparkle'}]],
+  flurrypup:[['Snowdrift',{ears:'pointy',pat:'stars',pc:'#BFE3FF'}],['Blizzhound',{shape:'tall',ears:'pointy',pat:'stars',pc:'#9AD0FF',eyes:'sparkle'}]],
+  icicub:[['Icebear',{claws:1}],['Polarking',{crown:1,claws:1,gem:'#9FE3FF'}]],
+  mittenmouse:[['Scarfmouse',{pat:'stripes',pc:'#FFFFFF'}],['Cozymouse',{shape:'round',pat:'hearts',pc:'#FFFFFF',eyes:'sparkle'}]],
+  sledhog:[['Toboggahog',{tail:'spike'}],['Avalanchog',{shape:'round',tail:'spike',claws:1,eyes:'open'}]],
+  auroraowl:[['Glowlight Owl',{gem:'#C9B6FF'}],['Skyshimmer',{shape:'tall',c:'#5FC7B8',gem:'#C9B6FF',crown:1}]],
+  glaciursa:[['Glacierbear',{pat:'spots',pc:'#BFE3FF'}],['Peakguardian',{crown:1,pat:'stars',pc:'#9FE3FF',eyes:'sparkle'}]],
+  jinglefawn:[['Jinglestag',{gem:'#FF6B6B'}],['Starbell Stag',{c:'#B07D4F',crown:1,wings:'feather',gem:'#FFD43B'}]],
   sandsnip:[['Dunesnip',{pat:'spots',pc:'#D9A35A'}],['Sandsphinx',{shape:'tall',gem:'#3FA9F5',crown:1,eyes:'sparkle'}]],
   cactoo:[['Cactbloom',{gem:'#FF5D8F',claws:1}],['Cactower',{claws:1,crown:1,eyes:'sparkle'}]],
   dunebug:[['Dunebeetle',{ears:'horns'}],['Scarabeam',{c:'#3FA9F5',ears:'horns',pat:'stars',pc:'#FFE27A',gem:'#FFD43B'}]],
@@ -2058,14 +2122,15 @@ const CRITTER_TYPE = {
   gemmouse:'rock', glowbit:'electric', shardpaw:'ice', lanternfin:'electric', opalowl:'ghost', geodrake:'dragon',
   capling:'grass', snailette:'bug', puffshroom:'fairy', fernfrog:'water', mossmole:'rock', grandcap:'psychic',
   ladybop:'bug', acornip:'normal', ottertot:'water', humplet:'normal', kitepup:'flying', quartzling:'fairy',
-  pygmypuff:'fairy', bowtruckle:'grass', niffler:'normal', mandrake:'grass', kneazle:'psychic', fwooper:'flying', pixie:'fairy', hippogriff:'flying'
+  pygmypuff:'fairy', bowtruckle:'grass', niffler:'normal', mandrake:'grass', kneazle:'psychic', fwooper:'flying', pixie:'fairy', hippogriff:'flying',
+  flurrypup:'ice', icicub:'ice', mittenmouse:'normal', sledhog:'ice', auroraowl:'psychic', glaciursa:'ice', jinglefawn:'fairy'
 };
 const PET_TYPE = {
   kitten:'normal', puppy:'normal', bunny:'normal', hamster:'normal', turtle:'water', fox:'fire', panda:'normal', owl:'flying',
   dragon:'dragon', unicorn:'fairy', penguin:'ice', lamb:'fairy', monkey:'normal', koala:'grass', axolotl:'water', phoenix:'fire',
   hedgehog:'normal', seal:'ice', redpanda:'fire'
 };
-const HAB_TYPE = ['grass','grass','water','flying','rock','rock','grass','fairy'];
+const HAB_TYPE = ['grass','grass','water','flying','rock','rock','grass','fairy','ice'];
 const critterType = c => (c && (CRITTER_TYPE[c.id] || HAB_TYPE[c.hab])) || 'normal';
 const petType = pet => PET_TYPE[pet && pet.kind] || 'normal';
 const typeChip = t => `<span class="tchip" style="background:${TYPES[t].c}">${TYPES[t].ic} ${TYPES[t].name}</span>`;
@@ -2560,7 +2625,13 @@ function fixPlayer(p){
   if(typeof p.learn.quiz!=='number' || !(p.learn.quiz>=0)) p.learn.quiz = 0;   // weekly quiz rewards (Dec 18)
   if(typeof p.learn.quizWk!=='string') p.learn.quizWk = '';
   if(typeof p.learn.polish!=='number' || !(p.learn.polish>=0)) p.learn.polish = 0;   // polish rewards (Dec 18)
-  if(!Array.isArray(p.hwSeen)) p.hwSeen = [];   // Hogwarts rewards already announced (Dec 16)
+  if(!Array.isArray(p.hwSeen)) p.hwSeen = [];
+  if(!p.seen || typeof p.seen!=='object' || Array.isArray(p.seen)) p.seen = {};   // "New!" tiles opened (Dec 19)
+  for(const k of Object.keys(p.seen)) if(p.seen[k]!==1) delete p.seen[k];
+  if(!p.gyms || typeof p.gyms!=='object' || Array.isArray(p.gyms)) p.gyms = {b:{},plays:0};   // Gym Leaders (Dec 19)
+  if(!p.gyms.b || typeof p.gyms.b!=='object' || Array.isArray(p.gyms.b)) p.gyms.b = {};
+  for(const k of Object.keys(p.gyms.b)) if(typeof p.gyms.b[k]!=='number') delete p.gyms.b[k];
+  if(typeof p.gyms.plays!=='number' || !(p.gyms.plays>=0)) p.gyms.plays = 0;   // Hogwarts rewards already announced (Dec 16)
   if(!p.gameKeys || typeof p.gameKeys!=='object' || Array.isArray(p.gameKeys)) p.gameKeys = {};
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
@@ -2638,7 +2709,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0,shiftDone:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[],v:2},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, gyms:{b:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0,qplays:0,qwins:0}};
 }
 
@@ -2924,7 +2995,7 @@ function gameKeysHTML(){ const L = [...new Set(gameLetters())]; let t = L.length
   return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
-const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', duel:'Wizard Duel', quidditch:'Quidditch'};
+const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', gyms:'Gym Leaders', duel:'Wizard Duel', quidditch:'Quidditch'};
 const GAME_ORDER = ['bubble','catch','dash','battle','dig'];
 function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===nextLessonOf(p.lesson) && !lessonDone(p.lesson+1)); }
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
@@ -3140,7 +3211,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3455,11 +3526,29 @@ function askAnswered(p, added){
 
 /* ---------- navigation ---------- */
 const SCREENS = {};
+/* ---- "New!" sparkle (Dec 19): a tile glows until the kid opens it. parent: the tile on the screen before it. ok: shown only when the kid can use it. ---- */
+const NEW_TILES = [
+  {act:'quid', parent:'hogwarts', ok:()=>true},
+  {act:'shiftdrill', parent:'gym', ok:()=>shiftKnown()},
+  {act:'gyms', parent:'', ok:()=>true}
+];
+const newUnseen = () => P && P.seen ? NEW_TILES.filter(t => !P.seen[t.act] && t.ok()) : [];
+function markNewTiles(){
+  for(const t of newUnseen()) for(const a of [t.act, t.parent].filter(Boolean)) document.querySelectorAll(`.tile[data-act="${a}"]`).forEach(b=>{
+    if(b.classList.contains('isnew')) return;
+    b.classList.add('isnew'); b.insertAdjacentHTML('beforeend', '<span class="newtag" aria-label="New">✨ New!</span>');
+  });
+}
+function seeNewTile(a, b){
+  if(!P || !P.seen || P.seen[a] || (b && b.classList.contains('locked'))) return;
+  if(NEW_TILES.some(t=>t.act===a)){ P.seen[a] = 1; save(); }
+}
 function go(name, arg){
   if(P && GATED_GAMES.includes(name) && !gameAllowed()){ lockedGame(); return; }
   cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[]; keyHandler=null; SCR={}; closeModal();
   try{ stopClip(); window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   SCREENS[name](arg);
+  try{ markNewTiles(); }catch(e){}
   if(name==='home') setTimeout(askNameClips, 2000);
   requestAnimationFrame(()=>layoutDots());
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -3497,7 +3586,7 @@ document.addEventListener('click', e=>{
     keyHandler(raw.toLowerCase(), raw); return;
   }
   const b = e.target.closest('[data-act]'); if(!b || (MODAL && !MODAL.ov.contains(b))) return;
-  const a = b.dataset.act; (SCR[a] || ACT[a])?.(b, e);
+  const a = b.dataset.act; try{ seeNewTile(a, b); }catch(err){} (SCR[a] || ACT[a])?.(b, e);
   if(keyHandler && !MODAL && document.activeElement && document.activeElement.blur) document.activeElement.blur();
 });
 document.addEventListener('mousedown', e=>{ if(e.target.closest('.key')) e.preventDefault(); });
@@ -3627,7 +3716,7 @@ const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
 function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,n).map(e=>e[0]); }
 /* ---- Game Coach: what each kid finds hard in games feeds a warm-up line in their lessons ---- */
-const COACH_SCREENS = ['bubble','dash','dig','catch','battle','build','duel','quidditch'];
+const COACH_SCREENS = ['bubble','dash','dig','catch','battle','gyms','build','duel','quidditch'];
 // per key: [right first try, missed, ms total, timed presses]; capitals count as '⇧'. Older results fade.
 function recGame(ch, ok, ms){
   if(!P || !P.gameKeys || !COACH_SCREENS.includes(currentScreen) || ch==null || ch===' ') return;
@@ -3913,6 +4002,7 @@ SCREENS.home = () => {
       <button class="tile dig${lk}" data-act="dig"><h3>Treasure Dig</h3><p>Type words, dig up stickers</p>${shovelArt()}${lkTag}</button>
       <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
       <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
+      <button class="tile gymlt${lk}" data-act="gyms"><h3>Gym Leaders</h3><p>${P.games.battle.wins>=GYM_OPEN_WINS ? Object.keys(P.gyms.b).length+' of '+GYMS.length+' badges' : 'Win '+GYM_OPEN_WINS+' battles to open'}</p><span class="art gymtileart">${gymBadgeSVG(GYMS.find(g=>!P.gyms.b[g.id])||GYMS[GYMS.length-1], 76)}</span>${lkTag}</button>
       </div>${gameKeysHTML()}</section>
       <section class="shelf worlds"><h2 class="shelf-h">🏰 Worlds and collections</h2><div class="srow">
       <button class="tile hogt" data-act="hogwarts"><h3>Hogwarts</h3><p>${P.hw.house ? esc(houseOf(P.hw.house).name)+' house' : 'Get sorted into a house!'}</p><p>Spells, wands and Wizard Duel</p><span class="art">${castleArt()}</span></button>
@@ -3923,7 +4013,7 @@ SCREENS.home = () => {
       </div></section>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
-  SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
+  SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.gyms=()=>go('gyms'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
   SCR.chest = () => openChest();
@@ -4863,7 +4953,7 @@ function checkEvolution(){
 }
 
 /* ---------- play rounds: games are earned by doing lessons ---------- */
-const GATED_GAMES = ['bubble','dash','dig','catch','battle','duel','quidditch'];
+const GATED_GAMES = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 // after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
 const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
@@ -4953,7 +5043,9 @@ function newRecipes(){
 }
 
 /* ---------- critters ---------- */
-const critterOpen = c => c.lesson < 0 || lessonDone(c.lesson);
+// winter holidays: Dec 19 to Jan 6 (the kid's own clock)
+function inSeason(s){ if(s!=='holiday') return true; const d = new Date(), m = d.getMonth()+1, day = d.getDate(); return (m===12 && day>=19) || (m===1 && day<=6); }
+const critterOpen = c => (!c.season || inSeason(c.season)) && (c.lesson < 0 || lessonDone(c.lesson));
 const caughtCount = () => CRITTERS.filter(c=>P.critters[c.id]).length;
 // friends grow: 3 friendships for the first evolution, 6 for the second
 const critterStage = c => critterStageFor(c, P.critters[c.id]||0);
@@ -4971,7 +5063,7 @@ function pickCritter(avoid=[]){
   let pool = CRITTERS.filter(c=>critterOpen(c) && !avoid.includes(c.id));
   if(!pool.length) pool = CRITTERS.filter(critterOpen);
   const newest = Math.max(...pool.map(c=>c.lesson));
-  const w = c => (P.critters[c.id] ? 1 : 3) * [0,1,.7,.5,.35][c.rare] * (c.lesson===newest && c.lesson>=0 ? 2 : 1);
+  const w = c => (P.critters[c.id] ? 1 : 3) * [0,1,.7,.5,.35][c.rare] * (c.lesson===newest && c.lesson>=0 ? 2 : 1) * (c.boost||1);
   const tot = pool.reduce((s,c)=>s+w(c),0); let r = Math.random()*tot;
   for(const c of pool){ r -= w(c); if(r<=0) return c; }
   return pool[pool.length-1];
@@ -5114,7 +5206,7 @@ SCREENS.book = (hab=0) => {
         const n = P.critters[c.id], open = critterOpen(c);
         const f = myCritter(c);
         if(n) return `<div class="card bk" style="background:${HABITATS[c.hab].col}">${critterSVG(f)}<b>${esc(f.name)}</b><span class="bkchips">${typeChip(critterType(c))}<span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span></span>${evoRow(c)}<small class="evohint">${evoHint(c)}</small><small>${esc(c.fact)}</small>${n>1?`<span class="cnt">x${n}</span>`:''}</div>`;
-        return `<div class="card bk off">${critterSVG(c,'cr sil')}<b>???</b><small>${open ? 'Lives here. Go find it!' : `Learn <b>${esc(LESSONS[c.lesson].title)}</b> to meet it.`}</small></div>`;
+        return `<div class="card bk off">${critterSVG(c,'cr sil')}<b>???</b><small>${open ? (c.season ? 'Visiting for the holidays! Go find it!' : 'Lives here. Go find it!') : c.season && !inSeason(c.season) ? 'Visits only in the winter holidays, Dec 19 to Jan 6.' : `Learn <b>${esc(LESSONS[c.lesson].title)}</b> to meet it.`}</small></div>`;
       }).join('')}</div>
       <p class="note" style="text-align:center;margin-top:12px">New critters show up as you learn new keys in the lessons. Make friends with a critter again and again to help it evolve!</p></div>`;
   };
@@ -5162,7 +5254,7 @@ SCREENS.battle = () => {
     ${mine.length?'':'<p class="note">Make critter friends in Critter Catch and they can battle with you too.</p>'}
     <div class="acts"><button class="btn small" data-m="back">Back home</button></div>`, H);
 };
-function playBattle(partner, foeC, rv=0){
+function playBattle(partner, foeC, rv=0, gym=null){
   foeC = foeC || pickCritter();
   const myType = partner.kind==='pet' ? petType(partner.pet) : critterType(partner.c), foeType = critterType(foeC);
   const hitX = typeMult(myType, foeType), backX = typeMult(foeType, myType);
@@ -5173,15 +5265,17 @@ function playBattle(partner, foeC, rv=0){
   const foe = {name:foeC.name, art:critterSVG(foeC), max:34+14*foeC.rare, rare:foeC.rare};
   // rival: health worth about 6 to 8 clean hits from this partner, and it hits back harder (below), so stronger pets don't make it easy
   if(rv){ foe.max = Math.round(14 * me.power * (5 + .8*rv)); foe.name = 'Rival ' + foe.name; }
+  // Gym Leader: about 5 clean hits at level 1 up to 9 at level 8, scaled to this partner, so a stronger partner doesn't make it easy
+  if(gym){ foe.max = Math.round(14 * me.power * (4.2 + .55*gym.lv)); foe.name = gym.name + "'s " + foe.name; }
   me.hp = me.max; foe.hp = foe.max;
-  const MAX_TURNS = 12, words = practiceWords(MAX_TURNS+2, 3);
+  const MAX_TURNS = gym ? 14 : 12, words = practiceWords(MAX_TURNS+2, gym ? Math.min(6, 3 + Math.ceil(gym.lv/2)) : 3);   // gyms: longer words
   const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
-  const fastWpm = Math.max(6, rec*1.15);
+  const fastWpm = Math.max(6, rec*(gym ? 1.25 : 1.15));
   let turn = 0, streak = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), cleanHits = 0;
   const area = $('.arena');
   area.style.background = HABITATS[foeC.hab].bg;
   area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b> ${typeChip(myType)}<div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
-    <div class="bmsg" id="bmsg">${esc(foe.name)} wants to battle!</div>
+    <div class="bmsg" id="bmsg">${gym ? `Gym Leader ${esc(gym.name)} wants to battle!` : `${esc(foe.name)} wants to battle!`}</div>
     <div class="fighter foe${rv ? ' rival' : ''}" id="fFoe"><div class="hpbox"><b>${rv ? '⚡ ' : ''}${esc(foe.name)}</b> ${typeChip(foeType)}<div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
   const typing = $('.typing');
   typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}`);
@@ -5193,7 +5287,7 @@ function playBattle(partner, foeC, rv=0){
   const anim = (sel, cls) => { const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const T0 = sleeper();
   bars();
-  say(`${foe.name} wants to battle! Type with no mistakes to hit.`);
+  say(gym ? `Gym Leader ${gym.name} wants to battle! Long words, so type carefully.` : `${foe.name} wants to battle! Type with no mistakes to hit.`);
   const nextTurn = () => {
     $('#wlbl').textContent = `Turn ${turn+1}${streak>=2?` · ${streak} clean in a row!`:''}`;
     let word = words[turn % words.length], move = '';
@@ -5221,7 +5315,7 @@ function playBattle(partner, foeC, rv=0){
           }
           await T0.wait(800);
           if(foe.hp<=0) return end('win');
-          const fd = rv ? Math.round(me.max * (.10 + .01*rv) * (.8 + Math.random()*.4) * backX) : Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
+          const fd = (rv || gym) ? Math.round(me.max * (gym ? .07 + .008*gym.lv : .10 + .01*rv) * (.8 + Math.random()*.4) * backX) : Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
           anim('#fFoe','lunge-r'); await T0.wait(260); anim('#fMe','hurt'); sfx('dig');
           me.hp -= fd; bars(); pop('#fMe','-'+fd);
           const fm = pokeOn() ? rnd(POKE_MOVES[foeType]) : '';
@@ -5238,23 +5332,26 @@ function playBattle(partner, foeC, rv=0){
   const end = result => {
     keyHandler = null; kbHighlight(null);
     const acc = chars ? firstOK/chars : 1;
-    P.games.battle.plays++; if(result==='win') P.games.battle.wins++;
+    if(gym) P.gyms.plays++; else { P.games.battle.plays++; if(result==='win') P.games.battle.wins++; }   // gym battles don't move the rival count
+    const newBadge = !!(gym && result==='win' && !P.gyms.b[gym.id]); if(newBadge) P.gyms.b[gym.id] = Date.now();
     if(rv){ P.games.battle.rp = (P.games.battle.rp||0) + 1; if(result==='win') P.games.battle.rw = (P.games.battle.rw||0) + 1; }
     P.stats.keys += keys; P.stats.correct += firstOK;
     let isNew = false;
     if(result==='win'){ isNew = befriend(foeC); anim('#fFoe','beaten'); sfx('catch'); confetti(); }
-    const coins = result==='win' ? 10 + 3*foe.rare + (rv ? RIVAL_BONUS : 0) : 3;
+    const coins = (result==='win' ? 10 + 3*foe.rare + (rv ? RIVAL_BONUS : 0) : 3) + (newBadge ? gymBonus(gym) : 0);
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx(result==='win'?'win':'line');
     const pr = practiceResult(acc);
     say(result==='win' ? (isNew ? `You won! ${foe.name} wants to be your friend!` : 'You won the battle!') : result==='draw' ? `${foe.name} got tired and went home.` : `${me.name} needs a rest. Clean words hit hardest!`);
+    if(newBadge) say(`You beat Gym Leader ${gym.name} and won the ${gym.badge}!`);
     openModal(`<h2>${result==='win'?'You won!':result==='draw'?'Good battle!':'Nice try!'}</h2>
       <div class="caughtrow"><div class="cc">${foe.art}<b>${esc(foe.name)}</b>${isNew?'<span class="rare newc">New friend!</span>':''}</div></div>
       <p>${result==='win' ? (isNew ? `${esc(foe.name)} liked your typing so much it joined your Critter Book!` : `${esc(foe.name)} had fun battling you.`) : result==='draw' ? `${esc(foe.name)} got tired and went home.` : `${esc(me.name)} needs a rest. Type with no mistakes so every attack hits!`}</p>
+      ${gym ? gymResultHTML(gym, result, newBadge) : ''}
       ${rv ? (result==='win' ? `<p class="rivalwin">⚡ You beat a level ${rv} rival! <b>+${RIVAL_BONUS} bonus coins.</b>${rivalLevel() > rv ? ` The next rival is level ${rivalLevel()}!` : ''}</p>` : `<p class="note">⚡ Rivals are tough! Clean, fast words hit hardest. Another rival comes in a few battles.</p>`) : ''}
       <div class="stats"><div class="stat"><b>${cleanHits}/${turn}</b><span>clean hits</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
-      ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'battle', 'Battle again', '<button class="btn" data-m="home">Home</button>')}`,
-      {home:()=>go('home'), again:()=>go('battle'), step:()=>goStep(pr.after)});
+      ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, gym ? 'gyms' : 'battle', gym ? 'Gym Leaders' : 'Battle again', '<button class="btn" data-m="home">Home</button>')}`,
+      {home:()=>go('home'), again:()=>go(gym ? 'gyms' : 'battle'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
   };
   setTimeout(()=>{ if(T0.alive()) nextTurn(); }, 900);
@@ -5437,6 +5534,75 @@ SCREENS.build = () => {
     save(); side();
     setTimeout(()=>{ openModal(`<h2>Welcome, builder!</h2><p style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${Object.keys(pack).map(k=>blockIcon(k,40)).join('')}</p><p>Here are <b>30 blocks</b> to start your world. Finish lessons and games to earn more, and new kinds of blocks show up as you learn more keys!</p><div class="acts"><button class="btn big grass" data-m="ok" data-default>Let's build!</button></div>`, {ok:closeModal}); say('Welcome, builder! Here are 30 blocks to start your world.'); }, 300);
   }
+};
+
+/* ---- Gym Leaders (Dec 19): 8 leaders, one type each, harder words, a badge for each. Our own leaders and badges. ---- */
+const GYM_OPEN_WINS = 10;
+const GYMS = [
+  {id:'grass',    type:'grass',    name:'Coach Fern',   badge:'Leaf Badge',      crit:'thistlehog', st:0},
+  {id:'water',    type:'water',    name:'Coach Rill',   badge:'Wave Badge',      crit:'tidetoad',   st:0},
+  {id:'electric', type:'electric', name:'Coach Sparky', badge:'Spark Badge',     crit:'nimbuscat',  st:1},
+  {id:'rock',     type:'rock',     name:'Coach Cobble', badge:'Pebble Badge',    crit:'rockroo',    st:1},
+  {id:'fire',     type:'fire',     name:'Coach Cinder', badge:'Ember Badge',     crit:'emberkit',   st:1},
+  {id:'ice',      type:'ice',      name:'Coach Sleet',  badge:'Snowflake Badge', crit:'frostfox',   st:2},
+  {id:'psychic',  type:'psychic',  name:'Coach Luna',   badge:'Moon Badge',      crit:'starfawn',   st:2},
+  {id:'dragon',   type:'dragon',   name:'Coach Wyvern', badge:'Scale Badge',     crit:'keyvern',    st:2}
+].map((g,i)=>Object.assign(g, {lv:i+1}));
+const gymBonus = g => 20 + 5*g.lv;
+const gymFoe = g => critterForm(critterById(g.crit), g.st);
+function gymBadgeSVG(g, size=48, dim=false){
+  const t = TYPES[g.type], dk = shade(t.c, -40), u = ++_sid;
+  return `<svg class="gymbadgesvg${dim?' dim':''}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="gb${u}" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="${shade(t.c,55)}"/><stop offset=".6" stop-color="${t.c}"/><stop offset="1" stop-color="${dk}"/></radialGradient></defs>
+    <path d="M32,4 L56,15 L56,37 Q56,52 32,61 Q8,52 8,37 L8,15 Z" fill="url(#gb${u})" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32,10 L50,18.5 L50,36 Q50,47.5 32,55 Q14,47.5 14,36 L14,18.5 Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+    <circle cx="32" cy="33" r="13" fill="#fff" fill-opacity=".85" stroke="#22305A" stroke-width="2"/>
+    <text x="32" y="39.5" text-anchor="middle" font-size="17">${t.ic}</text>
+    <path d="M17,17 Q24,12 31,11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".7"/></svg>`;
+}
+function gymResultHTML(g, result, newBadge){
+  if(newBadge) return `<div class="gymwin">${gymBadgeSVG(g, 72)}<p>You beat Gym Leader <b>${esc(g.name)}</b> and won the <b>${esc(g.badge)}</b>! <b>+${gymBonus(g)} bonus coins.</b>${g.lv < GYMS.length ? ` Next up: <b>${esc(GYMS[g.lv].name)}</b>.` : ' You beat every Gym Leader!'}</p></div>`;
+  if(result==='win') return `<p class="rivalwin">🏟️ You beat ${esc(g.name)} again!</p>`;
+  return `<p class="note">🏟️ Gym Leaders are tough! Pick a partner that is <b>Strong!</b> against ${TYPES[g.type].name}, and type clean words in a row.</p>`;
+}
+SCREENS.gyms = () => {
+  currentScreen='gyms';
+  const open = P.games.battle.wins >= GYM_OPEN_WINS, beat = GYMS.filter(g=>P.gyms.b[g.id]).length;
+  const next = GYMS.find(g=>!P.gyms.b[g.id]);
+  const card = (g,i) => {
+    const won = !!P.gyms.b[g.id], ready = open && (won || g===next);
+    return `<div class="gymcard${won?' won':''}${ready?'':' shut'}${g===next&&open?' nextgym':''}" style="--tc:${TYPES[g.type].c}">
+      <div class="gymhead">${gymBadgeSVG(g, 46, !won)}<div><h3>${esc(g.name)}</h3><p>${typeChip(g.type)} <span class="gymlv">Level ${g.lv}</span></p></div></div>
+      <div class="gymart">${critterSVG(gymFoe(g))}</div>
+      ${won ? `<p class="gymgot">🏅 ${esc(g.badge)}</p>` : `<p class="gymgot dimtx">${esc(g.badge)}</p>`}
+      ${ready ? `<button class="btn ${won?'small':'big grass'}" data-act="gch" data-i="${i}">${won?'Battle again':'Challenge!'}</button>` : `<p class="note">${open ? 'Beat '+esc(GYMS[i-1].name)+' first' : '🔒 Locked'}</p>`}
+    </div>`;
+  };
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="card gymtop">
+      <h2>🏟️ Gym Leaders</h2>
+      <p>${open ? `<b>${beat} of ${GYMS.length}</b> badges. Each leader uses longer words and hits harder than the last. Pick a partner that is <b>Strong!</b> against their type.` : `Win <b>${GYM_OPEN_WINS} Critter Battles</b> to open the gyms. You have won <b>${P.games.battle.wins}</b>.`}</p>
+      <div class="gymcase">${GYMS.map(g=>gymBadgeSVG(g, 40, !P.gyms.b[g.id])).join('')}</div></div>
+    <div class="gymgrid">${GYMS.map(card).join('')}</div></div>`;
+  SCR.gch = b => {
+    const g = GYMS[+b.dataset.i]; if(!g || !open) return;
+    const foeC = gymFoe(g), ft = critterType(foeC), pet = activePet(), st = playerStage(P);
+    const mine = CRITTERS.filter(c=>P.critters[c.id]);
+    const strong = t => typeMult(t, ft) > 1;
+    mine.sort((a,b)=>strong(critterType(b)) - strong(critterType(a)));
+    const H = {back:()=>closeModal(), pet:()=>{ closeModal(); go('gymfight', {g, partner:{kind:'pet', pet}}); }};
+    mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); go('gymfight', {g, partner:{kind:'critter', c}}); }; });
+    const ppTag = t => `${typeChip(t)}${strong(t)?'<span class="rare strongtag">Strong!</span>':''}`;
+    openModal(`<h2>🏟️ ${esc(g.name)}</h2><p>${esc(g.name)} battles with <b>${esc(foeC.name)}</b> ${typeChip(ft)}. ${esc(beatsLine(ft))}</p><p>Pick your partner:</p>
+      <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small>${ppTag(petType(pet))}</button>
+      ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b>${ppTag(critterType(c))}</button>`).join('')}</div>
+      <div class="acts"><button class="btn small" data-m="back">Back</button></div>`, H);
+    say(`${g.name} battles with ${foeC.name}. Pick a partner that is strong against ${TYPES[ft].name}.`);
+  };
+  say(open ? (next ? `Next up: Gym Leader ${next.name}!` : 'You beat every Gym Leader! Battle them again any time.') : `Win ${GYM_OPEN_WINS} Critter Battles to open the gyms.`);
+};
+SCREENS.gymfight = o => {
+  currentScreen='gyms';
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena"></div></div></div>`;
+  playBattle(o.partner, gymFoe(o.g), 0, o.g);
 };
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
