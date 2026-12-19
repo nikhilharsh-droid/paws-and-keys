@@ -191,7 +191,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance}
 
 /* games */
 .game-area{flex:1;min-height:160px;position:relative;overflow:hidden;border-radius:var(--r)}
-.bubbles-bg{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 18%,rgba(16,24,48,0) 60%,rgba(16,24,48,.28) 100%),radial-gradient(ellipse at 50% 44%,rgba(16,24,48,0) 54%,rgba(16,24,48,.2) 100%),url(assets/backdrops/bubbles.jpg) center / cover no-repeat,linear-gradient(#7FD0FF,#2F8FE8);}
+.bubbles-bg{background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 18%,rgba(16,24,48,0) 60%,rgba(16,24,48,.28) 100%),radial-gradient(ellipse at 50% 44%,rgba(16,24,48,0) 54%,rgba(16,24,48,.2) 100%),url(assets/backdrops/bubbles.webp) center / cover no-repeat,linear-gradient(#7FD0FF,#2F8FE8);}
 .bub{position:absolute;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-family:var(--kid);font-weight:700;font-size:44px;color:var(--ink);background:radial-gradient(circle at 32% 30%,#fff 0 12%,rgba(255,255,255,.55) 13% 40%,rgba(255,255,255,.25) 70%);border:4px solid var(--bc,#fff);box-shadow:inset 0 0 18px rgba(255,255,255,.7)}
 .bub.popped{animation:popb .28s forwards}
 @keyframes popb{to{transform:scale(1.7);opacity:0}}
@@ -819,7 +819,7 @@ body::before{background:
 .wandlist{display:flex;flex-direction:column;gap:8px;margin:8px 0;text-align:left}
 .wandrow{display:flex;align-items:center;gap:10px;border:3px solid var(--line);border-radius:16px;padding:6px 10px;background:var(--paper)}
 .wandrow.on{background:#FFF3C4}.wandrow .wtx{flex:1;min-width:0;display:flex;flex-direction:column}.wandrow small{opacity:.8}
-.duelarena{background:linear-gradient(180deg,rgba(8,12,28,.28) 0%,rgba(8,12,28,.06) 22%,rgba(8,12,28,0) 52%,rgba(0,0,0,.45) 100%),radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 46%,rgba(0,0,0,.38) 100%),url(assets/backdrops/castle-night.jpg) center / cover no-repeat,linear-gradient(#3D2C6E,#6A5AAE 58%,#8C7A5A 58%,#6B5A40)}
+.duelarena{background:linear-gradient(180deg,rgba(8,12,28,.28) 0%,rgba(8,12,28,.06) 22%,rgba(8,12,28,0) 52%,rgba(0,0,0,.45) 100%),radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 46%,rgba(0,0,0,.38) 100%),url(assets/backdrops/castle-night.webp) center / cover no-repeat,linear-gradient(#3D2C6E,#6A5AAE 58%,#8C7A5A 58%,#6B5A40)}
 .duelarena .fart svg{width:100%;height:auto;max-height:100%}
 .dstars{font-size:18px;letter-spacing:1px}.dstars .dim{filter:grayscale(1);opacity:.3}
 .dcharge{position:relative;width:min(420px,90%);margin:8px auto 0;height:22px;border:3px solid var(--line);border-radius:999px;background:var(--paper);overflow:hidden;margin-top:8px}
@@ -1005,11 +1005,13 @@ const AURORA_BG = svgBg('<rect width="200" height="200" fill="#14213D"/>'
 // 16:9 photos in assets/backdrops/. Relative URLs work on GitHub Pages and play.nikhilharsh.com.
 // Scrim sits on top, the photo covers the box, and the painted gradient still shows if the file is missing.
 // Bubble Pop uses the same three layers on .bubbles-bg.
+// backdrops with a small WebP copy (about 80 KB, against about 470 KB for the JPEG); a new backdrop can be a JPEG only
+const BACKDROP_WEBP = new Set(['beach-day.jpg','bubbles.jpg','candy-land.jpg','castle-night.jpg','chalkboard.jpg','city-lights.jpg','cloud-peaks.jpg','clover-meadow.jpg','coral-reef.jpg','glimmer-caves.jpg','great-hall.jpg','jungle.jpg','keyboard-city.jpg','meadow.jpg','northern-lights.jpg','ocean-waves.jpg','outer-space.jpg','potions-room.jpg','quidditch-pitch.jpg','quiz-show.jpg','shooting-stars.jpg','snowy-day.jpg','splash-cove.jpg','starry-night.jpg','sticker-wall.jpg','story-library.jpg','sunny-sky.jpg','sunset-dunes.jpg','sunset-glow.jpg','toadstool-hollow.jpg','volcano-island.jpg','whisper-woods.jpg']);
 function photoBg(file, fallback, night){
   const scrim = night
     ? 'linear-gradient(180deg,rgba(8,12,28,.2) 0%,rgba(8,12,28,0) 26%,rgba(8,12,28,0) 62%,rgba(0,0,0,.4) 100%),radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 50%,rgba(0,0,0,.34) 100%)'
     : 'linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,0) 18%,rgba(16,24,48,0) 60%,rgba(16,24,48,.34) 100%),radial-gradient(ellipse at 50% 44%,rgba(16,24,48,0) 54%,rgba(16,24,48,.26) 100%)';
-  return scrim + ',url(assets/backdrops/' + file + ') center / cover no-repeat,' + fallback;
+  return scrim + ',url(assets/backdrops/' + file.replace(/\.jpg$/, BACKDROP_WEBP.has(file) ? '.webp' : '.jpg') + ') center / cover no-repeat,' + fallback;
 }
 // Polish reward (Dec 18): a night sky with shooting stars, drawn here
 const SHOOTSTARS_BG = svgBg('<defs><linearGradient id="ssk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A46"/><stop offset="1" stop-color="#3D2C7A"/></linearGradient><linearGradient id="stl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE066" stop-opacity="0"/><stop offset="1" stop-color="#FFE066"/></linearGradient></defs><rect width="200" height="200" fill="url(#ssk)"/>'
@@ -1905,6 +1907,13 @@ const CR_SHAPE = {
 };
 // Each critter mints its own gradient, clip, and shadow ids (cfur, crc, csh, cau)
 // so Catch, Battle, the book, and a home tile never share a fill.
+/* Painted critters: assets/critters/{id}-{form}.webp (form 0, 1, 2), 320x320 with a see-through background, drawn in the
+   same 120x120 box as the body they replace, so sizes, silhouettes and animations don't change. The shadow, glow and
+   sparkles are still drawn here. A critter without a picture (a new one) keeps its drawing. If the pictures can't load
+   (an older copy of the site that doesn't serve them), every critter keeps its drawing. */
+const CRITTER_ART = new Set(['acornip','blazewing','bowtruckle','breezebat','bubblefin','cactoo','capling','cloudlamb','clovercub','coralcrab','dandefluff','driftseal','dunebug','emberkit','fernfrog','frostfox','fwooper','gemmouse','geodrake','glowbit','glowmoth','grandcap','hippogriff','honeybuzz','humplet','keyvern','kitepup','kneazle','ladybop','lanternfin','mandrake','mapleowl','mirajay','mossbun','mossmole','niffler','nimbuscat','opalowl','ottertot','pearlwhirl','pebblit','pixie','puddlepip','puffshroom','pygmypuff','quartzling','qwertle','rockroo','sandsnip','shardpaw','snailette','snowpuff','sproutle','squiddle','starfawn','sunnyroo','sunscale','thistlehog','tidetoad','twiglet']);
+let critterArtOk = false;
+(() => { const t = new Image(); t.onload = () => { critterArtOk = true; }; t.src = 'assets/critters/mossbun-0.webp'; })();
 function critterSVG(c, cls='cr'){
   const a = c.a, S = CR_SHAPE[a.shape] || CR_SHAPE.round, u = ++_sid;
   const ink = '#22305A', st = `stroke="${ink}" stroke-width="3" stroke-linejoin="round"`;
@@ -1971,7 +1980,7 @@ function critterSVG(c, cls='cr'){
   if(sg>=1) spark = STAR(14,30,5,'#FFD43B','#22305A') + STAR(106,24,4.5,'#FFD43B','#22305A');
   if(sg>=2) spark += STAR(104,96,4,'#FFD43B') + STAR(16,92,3.5,'#FFD43B');
   const grow = sg ? `transform="translate(60 108) scale(${sg>=2?1.08:1.04}) translate(-60 -108)"` : '';
-  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="cfur${u}" gradientUnits="userSpaceOnUse" cx="46" cy="40" r="78"><stop offset="0" stop-color="${shade(col,46)}"/><stop offset=".42" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-36)}"/></radialGradient><filter id="csh${u}" x="-70%" y="-80%" width="240%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter>${auraDef}</defs>${aura}<ellipse cx="60" cy="112" rx="34" ry="5.5" fill="#1B2444" opacity=".22" filter="url(#csh${u})"/><g ${grow}>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</g>${spark}</svg>`;
+  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="cfur${u}" gradientUnits="userSpaceOnUse" cx="46" cy="40" r="78"><stop offset="0" stop-color="${shade(col,46)}"/><stop offset=".42" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-36)}"/></radialGradient><filter id="csh${u}" x="-70%" y="-80%" width="240%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter>${auraDef}</defs>${aura}<ellipse cx="60" cy="112" rx="34" ry="5.5" fill="#1B2444" opacity=".22" filter="url(#csh${u})"/>${critterArtOk && CRITTER_ART.has(c.id) ? `<image href="assets/critters/${c.id}-${c.stage || 0}.webp" x="0" y="0" width="120" height="120"/>` : `<g ${grow}>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</g>`}${spark}</svg>`;
 }
 const critterById = id => CRITTERS.find(c=>c.id===id);
 
