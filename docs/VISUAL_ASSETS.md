@@ -1,6 +1,6 @@
 # Visual assets
 
-Paws & Keys keeps its art in two places: backdrop photos in `assets/backdrops/`, and the kid, gear, pet, and critter drawings inside `index.html`. Paths are relative (`assets/backdrops/<name>.jpg`) so the same files load on GitHub Pages and on play.nikhilharsh.com.
+Paws & Keys keeps its art in a few places: backdrop photos in `assets/backdrops/`, app icons and the social share banner in the repo root and `icons/`, and the kid, gear, pet, and critter drawings inside `index.html`. Paths are relative (`assets/backdrops/<name>.jpg`, `icons/og.png`) so the same files load on GitHub Pages and on play.nikhilharsh.com.
 
 ## Backdrop files
 
@@ -17,7 +17,7 @@ Every file is a 16:9 JPEG (1280×720). Paint a replacement at that ratio, keep t
 | `assets/backdrops/toadstool-hollow.jpg` | Toadstool Hollow habitat |
 | `assets/backdrops/castle-night.jpg` | Castle Night dress-up backdrop (`castle`) and Castle Grounds habitat. Wizard Duel uses the same photo. |
 | `assets/backdrops/sunny-sky.jpg` | Sunny Sky dress-up backdrop (`sky`, the default home background) |
-| `assets/backdrops/meadow.jpg` | Meadow dress-up backdrop (`meadow`) |
+| `assets/backdrops/meadow.jpg` | Meadow dress-up backdrop (`meadow`). Wave 2 refresh of this photo. |
 | `assets/backdrops/sunset-glow.jpg` | Sunset dress-up backdrop (`sunset`) |
 | `assets/backdrops/ocean-waves.jpg` | Ocean dress-up backdrop (`ocean`) |
 | `assets/backdrops/candy-land.jpg` | Candy Land dress-up backdrop (`candy`) |
@@ -30,12 +30,12 @@ Every file is a 16:9 JPEG (1280×720). Paint a replacement at that ratio, keep t
 | `assets/backdrops/beach-day.jpg` | Beach Day dress-up backdrop (`beach`) |
 | `assets/backdrops/snowy-day.jpg` | Snowy Day dress-up backdrop (`snow`) |
 | `assets/backdrops/jungle.jpg` | Jungle dress-up backdrop (`jungle`) |
-| `assets/backdrops/coral-reef.jpg` | Coral Reef dress-up backdrop (`reef`) |
+| `assets/backdrops/coral-reef.jpg` | Coral Reef dress-up backdrop (`reef`). Wave 2 refresh of this photo. |
 | `assets/backdrops/city-lights.jpg` | City Lights dress-up backdrop (`city`, night scrim) |
 | `assets/backdrops/great-hall.jpg` | Great Hall dress-up backdrop (`greathall`, night scrim) |
 | `assets/backdrops/sticker-wall.jpg` | Sticker Wall dress-up backdrop (`stickerwall`) |
 | `assets/backdrops/keyboard-city.jpg` | Keyboard City dress-up backdrop (`keytown`, night scrim) |
-| `assets/backdrops/volcano-island.jpg` | Volcano Island dress-up backdrop (`volcano`) |
+| `assets/backdrops/volcano-island.jpg` | Volcano Island dress-up backdrop (`volcano`). Wave 2 refresh of this photo. |
 | `assets/backdrops/northern-lights.jpg` | Northern Lights dress-up backdrop (`aurora`, night scrim) |
 | `assets/backdrops/shooting-stars.jpg` | Shooting Stars dress-up backdrop (`shootstars`, night scrim) |
 | `assets/backdrops/quiz-show.jpg` | Quiz Show dress-up backdrop (`quizshow`, night scrim) |
@@ -102,6 +102,20 @@ Every call to `avatarSVG`, `petSVG`, or `critterSVG` takes the next number from 
 A duel, a battle, the pet picker, Critter Catch, Critter Battle, and Night Watch can show several drawings at once. Because each call gets new ids, `url(#sk12)` never points at another kid's gradient, and `url(#cfur40)` never points at another critter's fill. Keep calling `avatarSVG()` / `petSVG()` / `critterSVG()` when you need another copy. Pasting the same SVG string twice would reuse ids.
 
 `tilePetArt` peels off the outer `<svg>` tag and keeps the `<defs>`, so home-screen tiles still find their gradients. `tileCritterArt` keeps the whole `critterSVG` drawing, including its `<defs>`.
+
+## App icons and share banner
+
+The browser tab, home-screen icon, and link preview use these files. Keep the same names and pixel sizes when you replace them.
+
+| File | Size | Used by |
+| --- | --- | --- |
+| `favicon.ico` | 16×16, 32×32, and 48×48 | Browser tab (`index.html`) |
+| `apple-touch-icon.png` | 180×180 | iOS home screen (`index.html`) |
+| `icons/icon-192.png` | 192×192 | Web app manifest |
+| `icons/icon-512.png` | 512×512 | Web app manifest, including the maskable icon |
+| `icons/og.png` | 1200×630 | Open Graph and Twitter share preview (`og:image` in `index.html`) |
+
+Wave 2 replaced the flat paw icons and the old share banner with the painted paw icon and the castle meadow banner.
 
 ## Deployment
 
