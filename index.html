@@ -1195,7 +1195,9 @@ const LAST_LESSON = 36;
 const HW_EARLY = [45,46,47];
 const HW_EARLY_KIDS = ['pmwrtx9nos6duq'];
 // Dec 20, on Nikhil's ask: Samir's Speed Builders ask a little less (2 wpm lower, 92% right instead of 95%). Zara unchanged.
-const EASY_SB_KIDS = ['pmwrtx9nos6duq'], EASY_SB_WPM = 2, EASY_SB_ACC = .92;  // Speed Check stays the finale
+const EASY_SB_KIDS = ['pmwrtx9nos6duq'], EASY_SB_WPM = 2, EASY_SB_ACC = .92;
+// Dec 20, on Nikhil's ask: for Samir, a finished try at his next new lesson earns 1 game round even if it doesn't pass (a pass still earns 3).
+const TRY_ROUND_KIDS = ['pmwrtx9nos6duq'], TRY_ROUNDS = 1;  // Speed Check stays the finale
 const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
 const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
 const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7];
@@ -4165,6 +4167,8 @@ SCREENS.lesson = idx => {
     const coins = (firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus) + (improved ? POLISH_BONUS : 0);
     if(improved) P.learn.polish++;   // polish your stars (Dec 18)
     if(firstTime){ grantRounds(); if(P.settings.autoEase!==false) easePass(P, idx, target); }
+    const tryRound = !passed && idx === nextLesson() && TRY_ROUND_KIDS.includes(P.id) && (P.gate.free||0) < 9;   // only reached by typing to the end
+    if(tryRound) P.gate.free = Math.min(9, (P.gate.free||0) + TRY_ROUNDS);
     if(L.keys && idx<=CORE_LAST && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
     if((eyes && passed) || prev.eyes) P.lessons[idx].eyes = 1;
@@ -4193,7 +4197,8 @@ SCREENS.lesson = idx => {
         ${slow ? `<p class="bigtip">You need <b>${target - wpm} more</b> word${target - wpm === 1 ? '' : 's'} a minute. 🥁 Keep a steady beat and don't stop between words!</p>` : `<p class="bigtip">🎯 Slow down a little and get each key right the first time.</p>`}
         ${nxLocked ? `<p class="note">🔒 <b>${esc(LESSONS[nxL].title)}</b> opens when you finish this lesson.</p>` : ''}
         <p class="note">+${coins} coin</p>
-        ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), again:()=>go('lesson', idx) });
+        ${tryRound ? `<p class="saverwon">🎮 <b>Good try! You earned ${TRY_ROUNDS} game round.</b> Pass this lesson to earn ${ROUNDS_PER_LESSON}.</p>` : ''}
+        ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button>${tryRound ? '<button class="btn" data-m="home">Play a game</button>' : ''}<button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), home:()=>go('home'), again:()=>go('lesson', idx) });
       setTimeout(()=>badgeToasts(badges), 900);
       return;
     }
