@@ -1193,7 +1193,9 @@ const LAST_LESSON = 36;
 // Early Hogwarts (Dec 15, Nikhil's ask for Samir): the first 3 Hogwarts lessons open before All the Marks for a kid with settings.hwEarly.
 // The other 5 still wait for All the Marks. Grown-ups can switch it per kid.
 const HW_EARLY = [45,46,47];
-const HW_EARLY_KIDS = ['pmwrtx9nos6duq'];  // Speed Check stays the finale
+const HW_EARLY_KIDS = ['pmwrtx9nos6duq'];
+// Dec 20, on Nikhil's ask: Samir's Speed Builders ask a little less (2 wpm lower, 92% right instead of 95%). Zara unchanged.
+const EASY_SB_KIDS = ['pmwrtx9nos6duq'], EASY_SB_WPM = 2, EASY_SB_ACC = .92;  // Speed Check stays the finale
 const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
 const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
 const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7];
@@ -2869,7 +2871,7 @@ function easeRecount(p){ const e = p.ease, keep = e.lessons, log = e.log; e.less
   e.log = [...log, ...e.log.filter(x => !log.some(y => y.i===x.i && y.d===x.d && y.to===x.to))].slice(-20); }
 function easeBackfill(p){ const done = i => p.lessons[i] && p.lessons[i].stars;   // count close misses already in the speed log, once
   (p.wpmLog||[]).forEach(x => { const i = x[3], L = LESSONS[i]; if(i==null || !L || done(i)) return; const t = lessonTarget(i, p);
-    if(t && x[2] >= Math.round((L.acc||0)*100) && easeClose(x[1], t)) easeMiss(p, i, x[0]); }); }
+    if(t && x[2] >= Math.round(lessonAcc(i, p)*100) && easeClose(x[1], t)) easeMiss(p, i, x[0]); }); }
 function easeCell(p){ const e = p.ease || {lessons:{}, log:[]}, on = p.settings.autoEase!==false, md = d => { const t = new Date(d+'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined,{month:'short',day:'numeric'}); };
   const name = i => esc((LESSONS[i]||{}).title || 'Lesson '+i);
   const now = Object.keys(e.lessons||{}).map(Number).filter(i => lessonTarget(i, p) < lessonBase(i, p)).map(i => `<div>${name(i)}: <b>${lessonBase(i,p)} → ${lessonTarget(i,p)} wpm</b>${e.lessons[i].at ? ' since '+md(e.lessons[i].at) : ''}</div>`);
@@ -2878,7 +2880,9 @@ function easeCell(p){ const e = p.ease || {lessons:{}, log:[]}, on = p.settings.
   const log = (e.log||[]).slice(-3).reverse().map(x => `<div class="note">${md(x.d)}: ${name(x.i)} ${x.pass ? 'passed at '+x.to+' wpm (normal '+x.from+')' : 'eased '+x.from+' → '+x.to+' wpm'}</div>`);
   return `<button class="btn small ${on?'grass':''}" data-act="gease" data-id="${p.id}" aria-pressed="${on}">🌱 Auto ease-off: ${on?'On':'Off'}</button>`
     + (on ? (now.join('') + close.join('') || `<div class="note">${(e.log||[]).length ? 'Nothing eased right now' : 'Not needed so far'}</div>`) : '') + log.join(''); }
-function lessonBase(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal) return p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
+const easySB = (L, p=P) => !!(L && L.stage===8 && p && EASY_SB_KIDS.includes(p.id));
+function lessonAcc(i, p=P){ const L = LESSONS[i]; if(!L || !L.acc) return 0; return easySB(L, p) ? Math.min(L.acc, EASY_SB_ACC) : L.acc; }
+function lessonBase(i, p=P){ const L = LESSONS[i]; if(!L || i===0 || L.kind==='hands') return 0; if(L.goal){ const g = p.settings.speedLevel==='standard' ? L.goal[1] : L.goal[0]; return easySB(L, p) ? g - EASY_SB_WPM : g; } return p.settings.speedLevel==='standard' ? Math.min(20, 8 + Math.floor((i-1)/2)) : Math.min(12, 5 + Math.floor((i-1)/3)); }
 const totalStars = () => Object.values(P.lessons).reduce((s,l)=>s+(l.stars||0),0);
 const nextLesson = () => { for(const i of LESSON_ORDER) if(!lessonDone(i)) return i; return LAST_LESSON; };
 const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) return true;
@@ -4145,7 +4149,7 @@ SCREENS.lesson = idx => {
     const mins = (L.timed && S.timeUp ? L.timed*1000 : Math.max(S.ms, 1500))/60000, wpm = Math.round((S.chars/5)/mins);
     const stars = acc>=.97 ? 3 : acc>=.9 ? 2 : 1;
     const prev = P.lessons[idx] || {stars:0,bestWpm:0,bestAcc:0,plays:0};
-    let target = lessonTarget(idx); const needAcc = L.acc || 0, accOK = acc >= needAcc;
+    let target = lessonTarget(idx); const needAcc = lessonAcc(idx), accOK = acc >= needAcc;
     const eased = !lessonDone(idx) && accOK && P.settings.autoEase!==false && easeClose(wpm, target) ? easeMiss(P, idx, dayStr()) : 0;   // auto ease-off
     if(eased) target = eased;
     const fast = wpm >= target && accOK;
@@ -4229,7 +4233,7 @@ SCREENS.lesson = idx => {
   const keyChips = nk.map(k=>`<span class="kchip big" style="--fc:${FINGER_COL[fingerOf(k)]}" data-k="${esc(k)}">${esc(k)}</span>`).join('');
   const setIntro = (msg, extra='') => { intro.innerHTML = `${nk.length?`<div class="chips">${keyChips}</div>`:''}<p class="istep">${msg}</p>${extra}`; };
   if(!nk.length){
-    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${lastHint}${coachNote}<p class="note">or press the space bar</p>`);
+    setIntro(esc(L.tip), `<div class="acts">${L.goal ? `<span class="speedgoal">⚡ <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(lessonAcc(idx)*100)}%</b> right` : ''}${L.timed ? ` · ⏱️ <b>1 min</b>` : ''}</span>` : ''}${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${lastHint}${coachNote}<p class="note">or press the space bar</p>`);
     say(L.tip + ' Press the space bar to start.');
     waitKey(' ').then(()=>{ if(T0.alive()) begin(); });
     return;
@@ -4263,7 +4267,7 @@ SCREENS.lesson = idx => {
         cheer(rnd(CHEERS)); kbHighlight(null); await T0.wait(350);
       }
       $$('.kchip').forEach(c=>c.classList.remove('on'));
-      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(L.acc*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${lastHint}${coachNote}<p class="note">or press the space bar</p>`);
+      setIntro(home_back_msg(), `<p class="speedgoal">⚡ Speed goal: <b>${lessonTarget(idx)}</b> words a minute${easeTag(idx)}${L.acc ? ` · 🎯 <b>${Math.round(lessonAcc(idx)*100)}%</b> right` : ''}</p><div class="acts">${eyesBtn()}<button class="btn big grass" data-act="lstart">Start</button></div>${lastHint}${coachNote}<p class="note">or press the space bar</p>`);
       say('Now type the lines. Fingers back home after every reach. Press the space bar to start.');
       await waitKey(' ');
       if(T0.alive()) begin();
