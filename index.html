@@ -770,6 +770,38 @@ body::before{background:
 @media (prefers-reduced-motion: reduce){.newtag{animation:none}}
 .avsh *{fill:#1B2444!important;stroke:#1B2444!important}
 .mood-worry .av-basebrows{display:none}
+.elitebox{padding:16px 18px;margin-top:16px;background:linear-gradient(180deg,#FFF6D6,#FFFFFF 60%)}
+.elitebox.shut{opacity:.8}
+.elitebox.champ{background:linear-gradient(180deg,#FFE9A0,#FFF8E0 70%)}
+.elitebox h2{margin:0 0 4px}
+.elitetop{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.elitetop p{margin:0}
+.trophysvg{flex:0 0 auto;filter:drop-shadow(0 3px 0 rgba(34,48,90,.25))}
+.trophysvg.dim{filter:grayscale(1);opacity:.35}
+.elitebox.champ .elitetop .trophysvg{animation:trophyglow 2.4s ease-in-out infinite}
+@keyframes trophyglow{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.08) rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){.elitebox.champ .elitetop .trophysvg{animation:none}}
+.gymcard.champcard{border-width:4px;background:#FFFBEA}
+.gymwin.champwin{background:#FFF1B8}
+.rare.shinytag{background:linear-gradient(90deg,#B197FC,#FF9BD2,#8CE0FF);color:#22305A}
+.booktabs .tab.shinytab{background:linear-gradient(90deg,#E9DFFF,#FFE0F1,#DDF5FF)}
+.booktabs .tab.shinytab.on{background:linear-gradient(90deg,#8A6DE9,#E05CA8);color:#fff}
+.shinyhead{padding:12px 16px;margin-bottom:12px;background:linear-gradient(90deg,#F3EDFF,#FFF0F8)}
+.shinyhead h3,.shinyhead p{margin:0 0 4px}
+.bk.shinyc{background:linear-gradient(160deg,#F3EDFF,#FFF0F8 55%,#E8F8FF)}
+.shinywon{background:linear-gradient(90deg,#F3EDFF,#FFF0F8);border:2px solid #B197FC;border-radius:14px;padding:8px 12px}
+svg.shiny .shinyspark{animation:shinytw 1.6s ease-in-out infinite}
+@keyframes shinytw{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){svg.shiny .shinyspark{animation:none}}
+.newgame{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px;background:linear-gradient(100deg,#FFF3C4,#E8F0FF 70%);border-color:#22305A;position:relative;overflow:hidden}
+.newgame .ngart{flex:0 0 auto;display:grid;place-items:center;animation:ngfly 2.6s ease-in-out infinite}
+.newgame .ngtx{flex:1 1 220px;min-width:0}
+.newgame h3{margin:2px 0;font-size:24px}
+.newgame p{margin:0}
+.newgame .ngtag{display:inline-block;background:#22305A;color:#FFD43B;font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px}
+.newgame .ngacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+@keyframes ngfly{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(6px,-6px) rotate(4deg)}}
+@media (prefers-reduced-motion: reduce){.newgame .ngart{animation:none}}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -1323,7 +1355,11 @@ const BADGES = [
   {id:'hogwarts',e:'🏰',name:'Hogwarts Star',hint:'Finish all Hogwarts lessons'},
   {id:'duel1',e:'🪄',name:'Duel Winner',hint:'Win a Wizard Duel'},
   {id:'gymbadge',e:'🏟️',name:'Gym Challenger',hint:'Beat your first Gym Leader'},
-  {id:'gymchamp',e:'👑',name:'Gym Champion',hint:'Beat all 8 Gym Leaders'}
+  {id:'gymchamp',e:'👑',name:'Gym Champion',hint:'Beat all 8 Gym Leaders'},
+  {id:'elite4',e:'🎖️',name:'Elite Four Winner',hint:'Beat all of the Elite Four'},
+  {id:'champion',e:'🏆',name:'Champion',hint:'Beat the Champion'},
+  {id:'shiny1',e:'✨',name:'Shiny Spotter',hint:'Make friends with a shiny critter'},
+  {id:'shiny5',e:'🌟',name:'Shiny Hunter',hint:'Find 5 shiny critters'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -1984,9 +2020,12 @@ function critterSVG(c, cls='cr'){
   if(sg>=1) spark = STAR(14,30,5,'#FFD43B','#22305A') + STAR(106,24,4.5,'#FFD43B','#22305A');
   if(sg>=2) spark += STAR(104,96,4,'#FFD43B') + STAR(16,92,3.5,'#FFD43B');
   const grow = sg ? `transform="translate(60 108) scale(${sg>=2?1.08:1.04}) translate(-60 -108)"` : '';
-  return `<svg class="${cls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="cfur${u}" gradientUnits="userSpaceOnUse" cx="46" cy="40" r="78"><stop offset="0" stop-color="${shade(col,46)}"/><stop offset=".42" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-36)}"/></radialGradient><filter id="csh${u}" x="-70%" y="-80%" width="240%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter>${auraDef}</defs>${aura}<ellipse cx="60" cy="112" rx="34" ry="5.5" fill="#1B2444" opacity=".22" filter="url(#csh${u})"/>${critterArtOk && CRITTER_ART.has(c.id) ? `<image href="assets/critters/${c.id}-${c.stage || 0}.webp" x="0" y="0" width="120" height="120"/>` : `<g ${grow}>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</g>`}${spark}</svg>`;
+  return `<svg class="${cls}${c.shiny?' shiny':''}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="cfur${u}" gradientUnits="userSpaceOnUse" cx="46" cy="40" r="78"><stop offset="0" stop-color="${shade(col,46)}"/><stop offset=".42" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-36)}"/></radialGradient><filter id="csh${u}" x="-70%" y="-80%" width="240%" height="260%"><feGaussianBlur stdDeviation="1.6"/></filter>${auraDef}${c.shiny ? `<filter id="shy${u}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${shinyHue(c)}"/><feColorMatrix type="saturate" values="1.3"/><feColorMatrix type="matrix" values=".86 0 0 0 .1  0 .84 0 0 .06  0 0 .86 0 .16  0 0 0 1 0"/></filter>` : ''}</defs>${aura}<ellipse cx="60" cy="112" rx="34" ry="5.5" fill="#1B2444" opacity=".22" filter="url(#csh${u})"/>${c.shiny ? `<g filter="url(#shy${u})">` : ''}${critterArtOk && CRITTER_ART.has(c.id) ? `<image href="assets/critters/${c.id}-${c.stage || 0}.webp" x="0" y="0" width="120" height="120"/>` : `<g ${grow}>${back}${top1}${body}${feet}${front}${eyes}${mouth}${cheeks}</g>`}${c.shiny ? '</g>' + SHINY_SPARK : ''}${spark}</svg>`;
 }
 const critterById = id => CRITTERS.find(c=>c.id===id);
+/* Shiny critters (Dec 20): the same critter in new colors with silver sparkles. Each critter always gets the same shiny colors. */
+const shinyHue = c => { let h = 0; for(const ch of (c.id||'')) h = (h*31 + ch.charCodeAt(0)) % 997; return 130 + h % 100; };
+const SHINY_SPARK = `<g class="shinyspark">${STAR(20,20,7,'#FFFFFF','#8A6DE9')}${STAR(102,50,5.5,'#FFFFFF','#8A6DE9')}${STAR(26,96,4.5,'#FFFFFF','#8A6DE9')}${STAR(96,100,3.5,'#FFFFFF')}</g>`;
 
 /* ---- friendship bubble (what you throw to make friends) ---- */
 function friendBubbleSVG(cls=''){ return `<svg class="${cls}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="rgba(255,255,255,.55)" stroke="#22305A" stroke-width="3"/><path d="M20,28 C12,22 12,15 16,14 C18,13.5 19.5,15 20,16.5 C20.5,15 22,13.5 24,14 C28,15 28,22 20,28 Z" fill="#FF5D8F"/><circle cx="13" cy="13" r="3.5" fill="#fff"/></svg>`; }
@@ -2644,7 +2683,11 @@ function fixPlayer(p){
   if(!p.gyms || typeof p.gyms!=='object' || Array.isArray(p.gyms)) p.gyms = {b:{},plays:0};   // Gym Leaders (Dec 19)
   if(!p.gyms.b || typeof p.gyms.b!=='object' || Array.isArray(p.gyms.b)) p.gyms.b = {};
   for(const k of Object.keys(p.gyms.b)) if(typeof p.gyms.b[k]!=='number') delete p.gyms.b[k];
-  if(typeof p.gyms.plays!=='number' || !(p.gyms.plays>=0)) p.gyms.plays = 0;   // Hogwarts rewards already announced (Dec 16)
+  if(typeof p.gyms.plays!=='number' || !(p.gyms.plays>=0)) p.gyms.plays = 0;
+  if(!p.shiny || typeof p.shiny!=='object' || Array.isArray(p.shiny)) p.shiny = {};   // shiny critters found (Dec 20)
+  for(const k of Object.keys(p.shiny)) if(typeof p.shiny[k]!=='number') delete p.shiny[k];
+  if(!p.gyms.e || typeof p.gyms.e!=='object' || Array.isArray(p.gyms.e)) p.gyms.e = {};   // Elite Four and Champion (Dec 20)
+  for(const k of Object.keys(p.gyms.e)) if(typeof p.gyms.e[k]!=='number') delete p.gyms.e[k];   // Hogwarts rewards already announced (Dec 16)
   if(!p.gameKeys || typeof p.gameKeys!=='object' || Array.isArray(p.gameKeys)) p.gameKeys = {};
   if(!Array.isArray(p.wpmLog)){ p.wpmLog = []; Object.keys(p.lessons||{}).map(Number).filter(i=>i>0).sort((a,b)=>a-b).forEach(i=>{ const l=p.lessons[i]; if(l && l.bestWpm>0) p.wpmLog.push(['', l.bestWpm, Math.round((l.bestAcc||0)*100), i]); }); }
   if(!p.settings) p.settings = {};
@@ -2722,7 +2765,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0,shiftDone:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[],v:2},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, gyms:{b:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, shiny:{}, gyms:{b:{},e:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0,qplays:0,qwins:0}};
 }
 
@@ -3226,7 +3269,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3989,6 +4032,12 @@ SCREENS.speed = () => {
   say(`You type ${now} words a minute. Your next goal is ${speedGoal(P)}.`);
 };
 
+/* "New game!" card (Dec 20): points to Quidditch until the kid plays it once or taps Not now. */
+function newGameCard(){
+  if(!P.hw || P.hw.qplays > 0 || P.seen.quidcard) return '';
+  return `<div class="card newgame"><span class="ngart">${qSnitchSVG(92)}</span><div class="ngtx"><span class="ngtag">✨ New game!</span><h3>Quidditch</h3><p>Fly a broom at Hogwarts! Type fast to score goals, then catch the Golden Snitch.</p></div>
+    <div class="ngacts"><button class="btn big grass" data-act="ngplay">${gameAllowed() ? '🧹 Play Quidditch' : '😴 Play after a lesson'}</button><button class="btn small" data-act="ngno">Not now</button></div></div>`;
+}
 SCREENS.home = () => {
   hwRewardToasts(1200);
   currentScreen='home';
@@ -4005,6 +4054,7 @@ SCREENS.home = () => {
     ${goalCard(dc, today)}</div>
     <div class="tiles shelves">
       ${nextStepCard()}
+      ${newGameCard()}
       ${nextUnlocksCard()}
       <section class="shelf learn"><h2 class="shelf-h">📚 Learn</h2><div class="srow">
       <button class="tile lessons" data-act="map"><h3>Typing Lessons</h3><p>Next up: <b>${esc(LESSONS[nl].title)}</b></p><p>${doneCount} of ${LESSONS.length} done${polishList().length ? ` · ✨ ${polishList().length} to polish` : ''}</p>${keysArt()}</button>
@@ -4017,7 +4067,7 @@ SCREENS.home = () => {
       <button class="tile dig${lk}" data-act="dig"><h3>Treasure Dig</h3><p>Type words, dig up stickers</p>${shovelArt()}${lkTag}</button>
       <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
       <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
-      <button class="tile gymlt${lk}" data-act="gyms"><h3>Gym Leaders</h3><p>${P.games.battle.wins>=GYM_OPEN_WINS ? Object.keys(P.gyms.b).length+' of '+GYMS.length+' badges' : 'Win '+GYM_OPEN_WINS+' battles to open'}</p><span class="art gymtileart">${gymBadgeSVG(GYMS.find(g=>!P.gyms.b[g.id])||GYMS[GYMS.length-1], 76)}</span>${lkTag}</button>
+      <button class="tile gymlt${lk}" data-act="gyms"><h3>Gym Leaders</h3><p>${P.games.battle.wins>=GYM_OPEN_WINS ? gymTileLine() : 'Win '+GYM_OPEN_WINS+' battles to open'}</p><span class="art gymtileart">${gymTileArt()}</span>${lkTag}</button>
       </div>${gameKeysHTML()}</section>
       <section class="shelf worlds"><h2 class="shelf-h">🏰 Worlds and collections</h2><div class="srow">
       <button class="tile hogt" data-act="hogwarts"><h3>Hogwarts</h3><p>${P.hw.house ? esc(houseOf(P.hw.house).name)+' house' : 'Get sorted into a house!'}</p><p>Spells, wands and Wizard Duel</p><span class="art">${castleArt()}</span></button>
@@ -4028,6 +4078,7 @@ SCREENS.home = () => {
       </div></section>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
+  SCR.ngplay=()=>go('quidditch'); SCR.ngno=()=>{ P.seen.quidcard = 1; save(); go('home'); };
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.gyms=()=>go('gyms'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
@@ -5100,6 +5151,8 @@ const tilePetArt = pet => `<svg class="art" viewBox="0 0 120 120">${petSVG(pet).
 const tileCritterArt = c => critterSVG(myCritter(c), 'art');
 
 /* ---- Critter Catch ---- */
+let SHINY_ODDS = 1/15;   // about one in 15 critters you meet, if you don't have its shiny yet
+const shinyOf = c => Object.assign({}, myCritter(c), {shiny:true});
 SCREENS.catch = () => {
   currentScreen='catch';
   const N = P.settings.size==='short' ? 2 : 3;
@@ -5107,7 +5160,7 @@ SCREENS.catch = () => {
   const words = practiceWords(60);
   let ci = -1, c = null, need = 0, hearts = 0, tries = 0, wi = 0, typer = null;
   let keys = 0, firstOK = 0, chars = 0, start = Date.now();
-  const caught = [], fresh = [];
+  const caught = [], fresh = [], shinies = [];
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
     <div class="card game-area catch-area" id="area">
       <div class="hud"><span class="chip" id="cHearts"></span><span class="chip" id="cLeft"></span><span class="spacer"></span><span class="chip">Critter <b id="cNum">1</b>&nbsp;of ${N}</span></div>
@@ -5126,14 +5179,16 @@ SCREENS.catch = () => {
   };
   const nextCritter = () => {
     ci++; if(ci>=N) return finish();
-    c = foes[ci]; need = [0,2,3,3,4][c.rare]; hearts = 0; tries = need + 3;
+    c = foes[ci]; if(!P.shiny[c.id] && Math.random() < SHINY_ODDS) c = Object.assign({}, c, {shiny:true});
+    need = [0,2,3,3,4][c.rare]; hearts = 0; tries = need + 3;
     area.style.background = HABITATS[c.hab].bg;
     $('#cNum').textContent = ci+1;
     wild.className = 'wild in'; wild.innerHTML = critterSVG(c);
-    $('#cName').innerHTML = `${esc(c.name)} ${typeChip(critterType(c))} <span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${P.critters[c.id]?'':' <span class="rare newc">New!</span>'}`;
+    $('#cName').innerHTML = `${c.shiny ? '<span class="rare shinytag">✨ Shiny</span> ' : ''}${esc(c.name)} ${typeChip(critterType(c))} <span class="rare" style="background:${RARE_COL[c.rare]}">${RARE_NAME[c.rare]}</span>${P.critters[c.id]?'':' <span class="rare newc">New!</span>'}`;
     hud();
     lbl.textContent = `Type words with no mistakes to throw friend bubbles. ${need} hearts makes a friend!`;
-    say(`You found a ${c.name}! It's a ${TYPES[critterType(c)].name} type. Type the words with no mistakes to make friends.`);
+    if(c.shiny){ sfx('evolve'); say(`Wow! A shiny ${c.name}! It sparkles! Shiny ones are rare, so type carefully to make friends.`); }
+    else say(`You found a ${c.name}! It's a ${TYPES[critterType(c)].name} type. Type the words with no mistakes to make friends.`);
     nextWord();
   };
   const throwBubble = ok => new Promise(res=>{
@@ -5164,8 +5219,9 @@ SCREENS.catch = () => {
           hud();
           if(hearts>=need){
             const st0 = critterStage(c); const isNew = befriend(c); caught.push(c); if(isNew) fresh.push(c); const st1 = critterStage(c);
+            if(c.shiny && !P.shiny[c.id]){ P.shiny[c.id] = Date.now(); shinies.push(c); save(); }
             wild.classList.add('caught'); sfx('catch'); confetti();
-            say(isNew ? `${c.name} is your new friend! It's in your critter book.` : `${c.name} came back to play!`);
+            say(c.shiny ? `You made friends with a shiny ${c.name}! It's on the shiny page of your critter book.` : isNew ? `${c.name} is your new friend! It's in your critter book.` : `${c.name} came back to play!`);
             lbl.innerHTML = isNew ? `<b>${esc(c.name)}</b> is your new friend! Added to your Critter Book.` : `<b>${esc(c.name)}</b> is happy to see you again!`;
             await T0.wait(2200);
             if(st1 > st0){
@@ -5195,13 +5251,14 @@ SCREENS.catch = () => {
     keyHandler = null;
     const acc = chars ? firstOK/chars : 1;
     P.games.catch.plays++; P.games.catch.caught += caught.length; P.stats.keys += keys; P.stats.correct += firstOK;
-    const coins = 3 + caught.length*4 + fresh.length*3;
+    const coins = 3 + caught.length*4 + fresh.length*3 + shinies.length*SHINY_BONUS;
     addCoins(coins); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
     sfx('win');
     const pr = practiceResult(acc);
     openModal(`<h2>${caught.length ? (fresh.length ? 'New friends!' : 'Friends again!') : 'Good try!'}</h2>
-      <div class="caughtrow">${caught.length ? caught.map(x=>`<div class="cc">${critterSVG(myCritter(x))}<b>${esc(myCritter(x).name)}</b>${fresh.includes(x)?'<span class="rare newc">New!</span>':''}</div>`).join('') : '<p>No friends this time. Clean words throw bubbles!</p>'}</div>
+      <div class="caughtrow">${caught.length ? caught.map(x=>`<div class="cc">${critterSVG(myCritter(x))}<b>${esc(myCritter(x).name)}</b>${shinies.includes(x)?'<span class="rare shinytag">✨ Shiny!</span>':fresh.includes(x)?'<span class="rare newc">New!</span>':''}</div>`).join('') : '<p>No friends this time. Clean words throw bubbles!</p>'}</div>
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${caughtCount()}/${CRITTERS.length}</b><span>in your book</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${shinies.length ? `<p class="shinywon">✨ <b>You found a shiny ${esc(shinies.map(x=>myCritter(x).name).join(' and a shiny '))}!</b> +${SHINY_BONUS*shinies.length} coins. See it on the <b>Shiny</b> page of your Critter Book.</p>` : ''}
       ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'catch', 'Find more', '<button class="btn" data-m="book">Critter Book</button>')}`,
       {book:()=>go('book'), again:()=>go('catch'), step:()=>goStep(pr.after)});
     setTimeout(()=>badgeToasts(bd), 900);
@@ -5217,9 +5274,10 @@ function petHeartsAt(el){
 SCREENS.book = (hab=0) => {
   currentScreen='book';
   const render = () => {
+    if(hab==='s') return renderShiny();
     const list = CRITTERS.filter(c=>c.hab===hab);
     app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">${caughtCount()} / ${CRITTERS.length}</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
-      <div class="tabs booktabs">${HABITATS.map((h,i)=>`<button class="tab ${i===hab?'on':''}" data-act="bhab" data-i="${i}" style="--hc:${h.col}">${esc(h.name)}</button>`).join('')}</div>
+      <div class="tabs booktabs">${bookTabs(hab)}</div>
       <div class="book-grid">${list.map(c=>{
         const n = P.critters[c.id], open = critterOpen(c);
         const f = myCritter(c);
@@ -5242,7 +5300,18 @@ SCREENS.book = (hab=0) => {
       say(grew.length===1 ? `Wow! ${grew[0].name} evolved into ${myCritter(grew[0]).name}!` : `Wow! ${grew.length} of your critters evolved!`);
     }, 300);
   }
-  SCR.bhab = b => { hab = +b.dataset.i; sfx('key'); render(); };
+  const renderShiny = () => {
+    const met = CRITTERS.filter(c=>P.critters[c.id]), got = met.filter(c=>P.shiny[c.id]).length;
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">✨ ${got} shiny</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
+      <div class="tabs booktabs">${bookTabs('s')}</div>
+      <div class="card shinyhead"><h3>✨ Shiny critters</h3><p>Now and then a critter shows up in new colors with sparkles. Shiny ones are rare! Make friends with one to add it here. You have found <b>${got} of ${met.length}</b> shinies of your friends.</p></div>
+      <div class="book-grid">${met.map(c=>{
+        if(P.shiny[c.id]){ const f = shinyOf(c); return `<div class="card bk shinyc">${critterSVG(f)}<b>✨ ${esc(f.name)}</b><span class="bkchips">${typeChip(critterType(c))}<span class="rare shinytag">Shiny</span></span><small>Found ${new Date(P.shiny[c.id]).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></div>`; }
+        return `<div class="card bk off">${critterSVG(myCritter(c),'cr sil')}<b>???</b><small>A shiny ${esc(myCritter(c).name)} could show up when you go catching.</small></div>`;
+      }).join('')}</div>
+      <p class="note" style="text-align:center;margin-top:12px">${met.length < CRITTERS.length ? 'Make new friends to find more shinies. ' : ''}Each critter can be shiny once.</p></div>`;
+  };
+  SCR.bhab = b => { hab = b.dataset.i==='s' ? 's' : +b.dataset.i; sfx('key'); render(); };
   SCR.catch = () => go('catch');
   render();
 };
@@ -5275,7 +5344,7 @@ SCREENS.battle = () => {
 function playBattle(partner, foeC, rv=0, gym=null){
   foeC = foeC || pickCritter();
   const myType = partner.kind==='pet' ? petType(partner.pet) : critterType(partner.c), foeType = critterType(foeC);
-  const hitX = typeMult(myType, foeType), backX = typeMult(foeType, myType);
+  const hitX = gym && gym.even ? Math.max(1, typeMult(myType, foeType)) : typeMult(myType, foeType), backX = typeMult(foeType, myType);   // the Champion takes full hits from every type
   const st = playerStage(P);
   const me = partner.kind==='pet'
     ? (bs => ({name:partner.pet.name, art:petSVG(partner.pet), max:50+8*bs, power:1+.15*bs}))(Math.min(st,4)+Math.max(0,st-4)*.5)
@@ -5284,16 +5353,16 @@ function playBattle(partner, foeC, rv=0, gym=null){
   // rival: health worth about 6 to 8 clean hits from this partner, and it hits back harder (below), so stronger pets don't make it easy
   if(rv){ foe.max = Math.round(14 * me.power * (5 + .8*rv)); foe.name = 'Rival ' + foe.name; }
   // Gym Leader: about 5 clean hits at level 1 up to 9 at level 8, scaled to this partner, so a stronger partner doesn't make it easy
-  if(gym){ foe.max = Math.round(14 * me.power * (4.2 + .55*gym.lv)); foe.name = gym.name + "'s " + foe.name; }
+  if(gym){ foe.max = Math.round(14 * me.power * (gym.hits || 4.2 + .55*gym.lv)); foe.name = gym.name + "'s " + foe.name; }
   me.hp = me.max; foe.hp = foe.max;
-  const MAX_TURNS = gym ? 14 : 12, words = practiceWords(MAX_TURNS+2, gym ? Math.min(6, 3 + Math.ceil(gym.lv/2)) : 3);   // gyms: longer words
+  const MAX_TURNS = gym ? (gym.turns || 14) : 12, words = practiceWords(MAX_TURNS+2, gym ? Math.min(6, 3 + Math.ceil(gym.lv/2)) : 3);   // gyms: longer words
   const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
   const fastWpm = Math.max(6, rec*(gym ? 1.25 : 1.15));
   let turn = 0, streak = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), cleanHits = 0;
   const area = $('.arena');
   area.style.background = HABITATS[foeC.hab].bg;
   area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b> ${typeChip(myType)}<div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
-    <div class="bmsg" id="bmsg">${gym ? `Gym Leader ${esc(gym.name)} wants to battle!` : `${esc(foe.name)} wants to battle!`}</div>
+    <div class="bmsg" id="bmsg">${gym ? `${esc(gymWho(gym))} wants to battle!` : `${esc(foe.name)} wants to battle!`}</div>
     <div class="fighter foe${rv ? ' rival' : ''}" id="fFoe"><div class="hpbox"><b>${rv ? '⚡ ' : ''}${esc(foe.name)}</b> ${typeChip(foeType)}<div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${foe.art}</div></div>`;
   const typing = $('.typing');
   typing.insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Turn 1</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}`);
@@ -5305,7 +5374,7 @@ function playBattle(partner, foeC, rv=0, gym=null){
   const anim = (sel, cls) => { const el = $(sel); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const T0 = sleeper();
   bars();
-  say(gym ? `Gym Leader ${gym.name} wants to battle! Long words, so type carefully.` : `${foe.name} wants to battle! Type with no mistakes to hit.`);
+  say(gym ? `${gymWho(gym)} wants to battle! Long words, so type carefully.` : `${foe.name} wants to battle! Type with no mistakes to hit.`);
   const nextTurn = () => {
     $('#wlbl').textContent = `Turn ${turn+1}${streak>=2?` · ${streak} clean in a row!`:''}`;
     let word = words[turn % words.length], move = '';
@@ -5333,7 +5402,7 @@ function playBattle(partner, foeC, rv=0, gym=null){
           }
           await T0.wait(800);
           if(foe.hp<=0) return end('win');
-          const fd = (rv || gym) ? Math.round(me.max * (gym ? .07 + .008*gym.lv : .10 + .01*rv) * (.8 + Math.random()*.4) * backX) : Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
+          const fd = (rv || gym) ? Math.round(me.max * (gym ? (gym.hit || .07 + .008*gym.lv) : .10 + .01*rv) * (.8 + Math.random()*.4) * backX) : Math.round((4 + 2*foe.rare + Math.floor(Math.random()*4)) * backX);
           anim('#fFoe','lunge-r'); await T0.wait(260); anim('#fMe','hurt'); sfx('dig');
           me.hp -= fd; bars(); pop('#fMe','-'+fd);
           const fm = pokeOn() ? rnd(POKE_MOVES[foeType]) : '';
@@ -5351,7 +5420,7 @@ function playBattle(partner, foeC, rv=0, gym=null){
     keyHandler = null; kbHighlight(null);
     const acc = chars ? firstOK/chars : 1;
     if(gym) P.gyms.plays++; else { P.games.battle.plays++; if(result==='win') P.games.battle.wins++; }   // gym battles don't move the rival count
-    const newBadge = !!(gym && result==='win' && !P.gyms.b[gym.id]); if(newBadge) P.gyms.b[gym.id] = Date.now();
+    const gStore = gym ? (gym.elite ? P.gyms.e : P.gyms.b) : null, newBadge = !!(gym && result==='win' && !gStore[gym.id]); if(newBadge) gStore[gym.id] = Date.now();
     if(rv){ P.games.battle.rp = (P.games.battle.rp||0) + 1; if(result==='win') P.games.battle.rw = (P.games.battle.rw||0) + 1; }
     P.stats.keys += keys; P.stats.correct += firstOK;
     let isNew = false;
@@ -5361,7 +5430,7 @@ function playBattle(partner, foeC, rv=0, gym=null){
     sfx(result==='win'?'win':'line');
     const pr = practiceResult(acc);
     say(result==='win' ? (isNew ? `You won! ${foe.name} wants to be your friend!` : 'You won the battle!') : result==='draw' ? `${foe.name} got tired and went home.` : `${me.name} needs a rest. Clean words hit hardest!`);
-    if(newBadge) say(`You beat Gym Leader ${gym.name} and won the ${gym.badge}!`);
+    if(newBadge) say(gym.id==='champ' ? `You beat ${gym.name}! You are the Champion!` : `You beat ${gymWho(gym)} and won the ${gym.badge}!`);
     openModal(`<h2>${result==='win'?'You won!':result==='draw'?'Good battle!':'Nice try!'}</h2>
       <div class="caughtrow"><div class="cc">${foe.art}<b>${esc(foe.name)}</b>${isNew?'<span class="rare newc">New friend!</span>':''}</div></div>
       <p>${result==='win' ? (isNew ? `${esc(foe.name)} liked your typing so much it joined your Critter Book!` : `${esc(foe.name)} had fun battling you.`) : result==='draw' ? `${esc(foe.name)} got tired and went home.` : `${esc(me.name)} needs a rest. Type with no mistakes so every attack hits!`}</p>
@@ -5566,7 +5635,8 @@ const GYMS = [
   {id:'psychic',  type:'psychic',  name:'Coach Luna',   badge:'Moon Badge',      crit:'starfawn',   st:2},
   {id:'dragon',   type:'dragon',   name:'Coach Wyvern', badge:'Scale Badge',     crit:'keyvern',    st:2}
 ].map((g,i)=>Object.assign(g, {lv:i+1}));
-const gymBonus = g => 20 + 5*g.lv;
+const gymBonus = g => g.bonus || 20 + 5*g.lv;
+const gymWho = g => (g.elite ? '' : 'Gym Leader ') + g.name;
 const gymFoe = g => critterForm(critterById(g.crit), g.st);
 function gymBadgeSVG(g, size=48, dim=false){
   const t = TYPES[g.type], dk = shade(t.c, -40), u = ++_sid;
@@ -5578,6 +5648,7 @@ function gymBadgeSVG(g, size=48, dim=false){
     <path d="M17,17 Q24,12 31,11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".7"/></svg>`;
 }
 function gymResultHTML(g, result, newBadge){
+  if(g.elite) return eliteResultHTML(g, result, newBadge);
   if(newBadge) return `<div class="gymwin">${gymBadgeSVG(g, 72)}<p>You beat Gym Leader <b>${esc(g.name)}</b> and won the <b>${esc(g.badge)}</b>! <b>+${gymBonus(g)} bonus coins.</b>${g.lv < GYMS.length ? ` Next up: <b>${esc(GYMS[g.lv].name)}</b>.` : ' You beat every Gym Leader!'}</p></div>`;
   if(result==='win') return `<p class="rivalwin">🏟️ You beat ${esc(g.name)} again!</p>`;
   return `<p class="note">🏟️ Gym Leaders are tough! Pick a partner that is <b>Strong!</b> against ${TYPES[g.type].name}, and type clean words in a row.</p>`;
@@ -5599,9 +5670,9 @@ SCREENS.gyms = () => {
       <h2>🏟️ Gym Leaders</h2>
       <p>${open ? `<b>${beat} of ${GYMS.length}</b> badges. Each leader uses longer words and hits harder than the last. Pick a partner that is <b>Strong!</b> against their type.` : `Win <b>${GYM_OPEN_WINS} Critter Battles</b> to open the gyms. You have won <b>${P.games.battle.wins}</b>.`}</p>
       <div class="gymcase">${GYMS.map(g=>gymBadgeSVG(g, 40, !P.gyms.b[g.id])).join('')}</div></div>
-    <div class="gymgrid">${GYMS.map(card).join('')}</div></div>`;
+    <div class="gymgrid">${GYMS.map(card).join('')}</div>${eliteSection()}</div>`;
   SCR.gch = b => {
-    const g = GYMS[+b.dataset.i]; if(!g || !open) return;
+    const g = (b.dataset.k==='e' ? ELITE : GYMS)[+b.dataset.i]; if(!g || !(g.elite ? eliteReady(g) : open)) return;
     const foeC = gymFoe(g), ft = critterType(foeC), pet = activePet(), st = playerStage(P);
     const mine = CRITTERS.filter(c=>P.critters[c.id]);
     const strong = t => typeMult(t, ft) > 1;
@@ -5609,19 +5680,85 @@ SCREENS.gyms = () => {
     const H = {back:()=>closeModal(), pet:()=>{ closeModal(); go('gymfight', {g, partner:{kind:'pet', pet}}); }};
     mine.forEach(c=>{ H['c_'+c.id] = ()=>{ closeModal(); go('gymfight', {g, partner:{kind:'critter', c}}); }; });
     const ppTag = t => `${typeChip(t)}${strong(t)?'<span class="rare strongtag">Strong!</span>':''}`;
-    openModal(`<h2>🏟️ ${esc(g.name)}</h2><p>${esc(g.name)} battles with <b>${esc(foeC.name)}</b> ${typeChip(ft)}. ${esc(beatsLine(ft))}</p><p>Pick your partner:</p>
+    openModal(`<h2>${g.id==='champ' ? '🏆' : g.elite ? '🎖️' : '🏟️'} ${esc(g.name)}</h2><p>${esc(g.name)} battles with <b>${esc(foeC.name)}</b> ${typeChip(ft)}. ${esc(beatsLine(ft))}</p><p>Pick your partner:</p>
       <div class="pickpartner"><button class="pp" data-m="pet" data-default>${petSVG(pet)}<b>${esc(pet.name)}</b><small>${esc(formName(st))} form</small>${ppTag(petType(pet))}</button>
       ${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b>${ppTag(critterType(c))}</button>`).join('')}</div>
       <div class="acts"><button class="btn small" data-m="back">Back</button></div>`, H);
     say(`${g.name} battles with ${foeC.name}. Pick a partner that is strong against ${TYPES[ft].name}.`);
   };
-  say(open ? (next ? `Next up: Gym Leader ${next.name}!` : 'You beat every Gym Leader! Battle them again any time.') : `Win ${GYM_OPEN_WINS} Critter Battles to open the gyms.`);
+  const en = eliteNext();
+  say(open ? (next ? `Next up: Gym Leader ${next.name}!` : en ? `The Elite Four are waiting! Next up: ${en.name}!` : 'You are the Champion! Battle anyone again any time.') : `Win ${GYM_OPEN_WINS} Critter Battles to open the gyms.`);
 };
 SCREENS.gymfight = o => {
   currentScreen='gyms';
   app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena"></div></div></div>`;
   playBattle(o.partner, gymFoe(o.g), 0, o.g);
 };
+
+/* ---- Elite Four and Champion (Dec 20): open after all 8 gym badges, one at a time, then the Champion and a trophy. Our own trainers. ---- */
+const ELITE = [
+  {id:'e1',    type:'bug',    name:'Elite Basil',     badge:'Leaf Crest',    crit:'glowmoth',  st:2, hits:8,    hit:.12,  turns:16, bonus:60},
+  {id:'e2',    type:'flying', name:'Elite Gale',      badge:'Feather Crest', crit:'hippogriff',st:2, hits:8.6,  hit:.125, turns:16, bonus:70},
+  {id:'e3',    type:'ghost',  name:'Elite Opal',      badge:'Shadow Crest',  crit:'opalowl',   st:2, hits:9.2,  hit:.13,  turns:16, bonus:80},
+  {id:'e4',    type:'fairy',  name:'Elite Dahlia',    badge:'Pixie Crest',   crit:'quartzling',st:2, hits:9.8,  hit:.135, turns:16, bonus:90},
+  {id:'champ', type:'dragon', name:'Champion Aurora', badge:'Champion Cup',  crit:'geodrake',  st:2, hits:11,   hit:.115, turns:20, bonus:150, even:true}
+].map((g,i)=>Object.assign(g, {lv:9+i, elite:true}));
+const eliteOpen = (p=P) => GYMS.every(g=>p.gyms.b[g.id]);
+const eliteNext = (p=P) => eliteOpen(p) ? ELITE.find(g=>!p.gyms.e[g.id]) : null;
+const eliteReady = g => eliteOpen() && (P.gyms.e[g.id] || g===eliteNext());
+const isChampion = (p=P) => !!p.gyms.e.champ;
+function gymTileLine(){
+  const b = GYMS.filter(g=>P.gyms.b[g.id]).length;
+  if(b < GYMS.length) return b+' of '+GYMS.length+' badges';
+  if(isChampion()) return '🏆 You are the Champion!';
+  const e = ELITE.slice(0,4).filter(g=>P.gyms.e[g.id]).length;
+  return e < 4 ? `Elite Four: ${e} of 4 beaten` : 'The Champion is waiting!';
+}
+function gymTileArt(){
+  if(isChampion()) return trophySVG(80);
+  const g = GYMS.find(x=>!P.gyms.b[x.id]) || eliteNext() || GYMS[GYMS.length-1];
+  return gymBadgeSVG(g, 76);
+}
+function trophySVG(size=80, dim=false){
+  const u = ++_sid;
+  return `<svg class="trophysvg${dim?' dim':''}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="tg${u}" x1="0" x2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset=".45" stop-color="#FFC531"/><stop offset="1" stop-color="#D98E04"/></linearGradient></defs>
+    <path d="M22,14 Q6,14 8,28 Q10,40 26,42" fill="none" stroke="#22305A" stroke-width="7" stroke-linecap="round"/><path d="M22,14 Q6,14 8,28 Q10,40 26,42" fill="none" stroke="url(#tg${u})" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M58,14 Q74,14 72,28 Q70,40 54,42" fill="none" stroke="#22305A" stroke-width="7" stroke-linecap="round"/><path d="M58,14 Q74,14 72,28 Q70,40 54,42" fill="none" stroke="url(#tg${u})" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M18,8 L62,8 L60,30 Q58,48 40,50 Q22,48 20,30 Z" fill="url(#tg${u})" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="35" y="50" width="10" height="10" fill="#F2B21B" stroke="#22305A" stroke-width="3"/>
+    <rect x="24" y="60" width="32" height="12" rx="3" fill="#7A4A21" stroke="#22305A" stroke-width="3"/>
+    ${STAR(40,27,9,'#FFF7D1','#22305A')}<path d="M24,13 Q24,30 30,40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`;
+}
+function eliteSection(){
+  if(!eliteOpen()) return `<div class="card elitebox shut"><h2>🎖️ Elite Four</h2><p>Beat all ${GYMS.length} Gym Leaders to face the <b>Elite Four</b>, then the <b>Champion</b>. Win and you get the Champion Cup!</p></div>`;
+  const nx = eliteNext(), champ = isChampion();
+  const card = (g,i) => {
+    const won = !!P.gyms.e[g.id], ready = eliteReady(g);
+    return `<div class="gymcard${won?' won':''}${ready?'':' shut'}${g===nx?' nextgym':''}${g.id==='champ'?' champcard':''}" style="--tc:${TYPES[g.type].c}">
+      <div class="gymhead">${g.id==='champ' ? trophySVG(46, !won) : gymBadgeSVG(g, 46, !won)}<div><h3>${esc(g.name)}</h3><p>${typeChip(g.type)} <span class="gymlv">${g.id==='champ' ? 'Final battle' : 'Elite '+(i+1)}</span></p></div></div>
+      ${g.even ? '<p class="note champnote">Every type hits her fully. A Strong! partner hits even harder.</p>' : ''}
+      <div class="gymart">${critterSVG(gymFoe(g))}</div>
+      ${won ? `<p class="gymgot">${g.id==='champ'?'🏆':'🎖️'} ${esc(g.badge)}</p>` : `<p class="gymgot dimtx">${esc(g.badge)}</p>`}
+      ${ready ? `<button class="btn ${won?'small':'big grass'}" data-act="gch" data-k="e" data-i="${i}">${won?'Battle again':'Challenge!'}</button>` : `<p class="note">Beat ${esc(ELITE[i-1].name)} first</p>`}
+    </div>`;
+  };
+  return `<div class="card elitebox${champ?' champ':''}"><div class="elitetop">${trophySVG(72, !champ)}<div><h2>🎖️ Elite Four and Champion</h2>
+      <p>${champ ? '<b>You are the Champion!</b> The Champion Cup is yours. Battle any of them again any time.' : `Four tough trainers, then the Champion. They hit hard and need lots of clean hits. Pick a partner that is <b>Strong!</b> against them.`}</p></div></div>
+    <div class="gymgrid">${ELITE.map(card).join('')}</div></div>`;
+}
+function eliteResultHTML(g, result, newBadge){
+  const i = ELITE.indexOf(g);
+  if(newBadge && g.id==='champ') return `<div class="gymwin champwin">${trophySVG(84)}<p><b>You beat ${esc(g.name)}! You are the Champion!</b> The <b>Champion Cup</b> is yours. <b>+${gymBonus(g)} bonus coins.</b></p></div>`;
+  if(newBadge) return `<div class="gymwin">${gymBadgeSVG(g, 72)}<p>You beat <b>${esc(g.name)}</b> and won the <b>${esc(g.badge)}</b>! <b>+${gymBonus(g)} bonus coins.</b> Next up: <b>${esc(ELITE[i+1].name)}</b>.</p></div>`;
+  if(result==='win') return `<p class="rivalwin">🎖️ You beat ${esc(g.name)} again!</p>`;
+  if(g.even) return `<p class="note">🏆 ${esc(g.name)} is the toughest of all! Any partner can win: keep your words clean and fast, and a <b>Strong!</b> partner hits even harder.</p>`;
+  return `<p class="note">🎖️ ${esc(g.name)} is very tough! Pick a partner that is <b>Strong!</b> against ${TYPES[g.type].name}, and keep your clean words going in a row for bigger hits.</p>`;
+}
+
+/* ---- Shiny critters (Dec 20) ---- */
+const SHINY_BONUS = 15;
+const bookTabs = hab => HABITATS.map((h,i)=>`<button class="tab ${i===hab?'on':''}" data-act="bhab" data-i="${i}" style="--hc:${h.col}">${esc(h.name)}</button>`).join('')
+  + `<button class="tab shinytab ${hab==='s'?'on':''}" data-act="bhab" data-i="s">✨ Shiny${Object.keys(P.shiny).length ? ' '+Object.keys(P.shiny).length : ''}</button>`;
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
   {id:'G', name:'Gryffindor', e:'🦁', col:'#A6262C', c2:'#F2C14E', what:'brave and bold', oc:'red', scarf:'scarfG'},
