@@ -802,6 +802,29 @@ svg.shiny .shinyspark{animation:shinytw 1.6s ease-in-out infinite}
 .newgame .ngacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 @keyframes ngfly{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(6px,-6px) rotate(4deg)}}
 @media (prefers-reduced-motion: reduce){.newgame .ngart{animation:none}}
+.trisland{flex-wrap:wrap}
+.trisland .trintro{flex:1 1 100%;order:3;margin:8px 0 0;font-size:15px}
+.tile.roomt{background:#FFE8CC}
+.roomtileart svg{width:100%;height:auto;border-radius:10px}
+.roomtop{padding:14px 16px;margin-bottom:12px}
+.roomhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.roomhead h2{margin:0;flex:1 1 auto;min-width:0}
+.roomview{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;max-width:760px;margin:0 auto}
+.roomsvg{display:block;width:100%;height:auto}
+.roomsvg .rspot{cursor:pointer}
+.roomsvg .rspot:hover{filter:brightness(1.06) drop-shadow(0 0 6px rgba(255,212,59,.9))}
+.roomtabs{flex-wrap:wrap;margin-bottom:10px}
+.roomshop,.rpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ritem{background:var(--paper);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:inherit;color:inherit}
+.ritem .rthumb{width:100%;height:84px}
+.ritem b{font-size:15px;text-align:center}
+.ritem.inroom{outline:3px solid #51CF66;outline-offset:2px}
+.rtag{font-size:13px;font-weight:800;background:#D3F9D8;border-radius:999px;padding:2px 8px}
+.rtag.own{background:#E7F5FF}
+.rbuyart .rthumb{width:140px;height:110px}
+.rspots{flex-wrap:wrap}
+.sleepers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:50vh;overflow:auto}
+.sleepers .pp svg{width:64px;height:64px}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -975,6 +998,8 @@ const HAT = [
   ,{id:'starhalo',name:'Star Halo',price:9999,learn:{t:'polish',n:1}}
   // Weekly quiz rewards (Dec 18): earned only by passing the weekly finger quiz
   ,{id:'thinkcap',name:'Thinking Cap',price:9999,learn:{t:'quiz',n:1}}
+  // Trainer Road prize (Dec 21)
+  ,{id:'trainercap',name:'Trainer Cap',price:9999,learn:{t:'trles',n:8}}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -1215,12 +1240,23 @@ const LESSONS = [
   {stage:9,title:'Owl Post',keys:'',set:'owlpost',label:"? '",goal:[12,17],acc:.95,tip:"Letters by owl, full of questions and words like it's and don't."},
   {stage:9,title:'Magical Creatures',keys:'',set:'beasts',fill:1,label:'🐉',goal:[12,17],acc:.95,tip:'Creature names, big and small. Keep a steady beat.'},
   {stage:9,title:'Castle Stories',keys:'',story:'h',label:'🏰',goal:[12,18],acc:.95,tip:'A little story from the castle, one sentence at a time.'},
-  {stage:9,title:'Quidditch Cup',keys:'',set:'quidditch',label:'🧹',goal:[13,18],acc:.95,tip:'Fast like a broom! Cheers, scores and big letters, all mixed up.'}
+  {stage:9,title:'Quidditch Cup',keys:'',set:'quidditch',label:'🧹',goal:[13,18],acc:.95,tip:'Fast like a broom! Cheers, scores and big letters, all mixed up.'},
+  // Trainer Road (added Dec 21): a trainer's journey in 8 story lessons with Pokémon names and moves. Appended so saved lesson
+  // numbers never move; it opens after Quidditch Cup, and finishing it earns the Trainer Cap.
+  {stage:10,title:'Leaving Home',keys:'',set:'trstart',label:'🎒',goal:[12,18],acc:.95,tip:'Your journey starts here! Big letter at the start, period at the end.'},
+  {stage:10,title:'First Partner',keys:'',set:'trpartner',fill:1,label:'⚡',goal:[12,18],acc:.95,tip:'Partner names start with a big letter. Hold Shift with the other hand.'},
+  {stage:10,title:'Wild Grass',keys:'',set:'trgrass',label:'🌿',goal:[12,19],acc:.95,tip:'Something is moving in the grass! Keep a steady beat.'},
+  {stage:10,title:'Move School',keys:'',set:'trmoves',fill:1,label:'💥',goal:[13,19],acc:.95,tip:'Learn the moves. Some have two words, so don\'t forget the space!'},
+  {stage:10,title:'Type Match',keys:'',set:'trtypes',label:'🔥',goal:[13,20],acc:.95,tip:'Which type beats which? Type it and you will remember it.'},
+  {stage:10,title:'Big Evolutions',keys:'',set:'trevolve',fill:1,label:'✨',goal:[13,20],acc:.95,tip:'Your friends grow up! Long names, so look at each letter.'},
+  {stage:10,title:'Trainer Battle',keys:'',set:'trbattle',label:"!?'",goal:[14,21],acc:.95,tip:"Shout to your partner! Lots of !, ? and words like it's and don't."},
+  {stage:10,title:'Champion Road',keys:'',set:'trchamp',label:'🏆',goal:[14,21],acc:.95,tip:'The last stop on Trainer Road. Steady fingers, Champion!'}
 ];
 // the letter lessons end here: games stay letters-only and unlimited games and the Keyboard Champ badge come from finishing these
 const CORE_LAST = 22;
 // the order kids meet lessons in: Speed Builders (37-44) come between Exclamation Mark and All the Marks
-const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33, 45,46,47,48,49,50,51,52, 34,35,36];
+const LESSON_ORDER = [...Array(33).keys(), 37,38,39,40,41,42,43,44, 33, 45,46,47,48,49,50,51,52, 34,35,36, 53,54,55,56,57,58,59,60];
+const TR_FIRST = 53, TR_LAST = 60, TR_AFTER = 52;   // Trainer Road opens after Quidditch Cup, even before the Stories are done
 const LAST_LESSON = 36;
 // Early Hogwarts (Dec 15, Nikhil's ask for Samir): the first 3 Hogwarts lessons open before All the Marks for a kid with settings.hwEarly.
 // The other 5 still wait for All the Marks. Grown-ups can switch it per kid.
@@ -1229,11 +1265,13 @@ const HW_EARLY_KIDS = ['pmwrtx9nos6duq'];
 // Dec 20, on Nikhil's ask: Samir's Speed Builders ask a little less (2 wpm lower, 92% right instead of 95%). Zara unchanged.
 const EASY_SB_KIDS = ['pmwrtx9nos6duq'], EASY_SB_WPM = 2, EASY_SB_ACC = .92;
 // Dec 20, on Nikhil's ask: for Samir, a finished try at his next new lesson earns 1 game round even if it doesn't pass (a pass still earns 3).
-const TRY_ROUND_KIDS = ['pmwrtx9nos6duq'], TRY_ROUNDS = 1;  // Speed Check stays the finale
+const TRY_ROUND_KIDS = ['pmwrtx9nos6duq'], TRY_ROUNDS = 1;
+// Dec 21, on Nikhil's ask: Zara's Speed Check (lesson 36) goal one more step easier than auto ease-off allows (22 -> 21 wpm). Gone once she passes it.
+const EXTRA_EASE = {pmwr20nrjljzr1:{36:1}};  // Speed Check stays the finale
 const prevLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>0 ? LESSON_ORDER[k-1] : -1; };
 const nextLessonOf = i => { const k = LESSON_ORDER.indexOf(i); return k>=0 && k<LESSON_ORDER.length-1 ? LESSON_ORDER[k+1] : -1; };
-const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7];
-const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'},{name:'Speed Builders',col:'#FFCFC4'},{name:'Hogwarts',col:'#E2D6FF'}];
+const STAGE_ORDER = [0,1,2,3,4,5,6,8,9,7,10];
+const STAGES = [{name:'Home Row',col:'#FFE08A'},{name:'Top Row',col:'#B9E3FF'},{name:'Bottom Row',col:'#C8F2D2'},{name:'Words & Sentences',col:'#FFD0E1'},{name:'Big Letters',col:'#FFD6B3'},{name:'Number Row',col:'#DCD2FF'},{name:'Marks',col:'#C6F0EA'},{name:'Stories',col:'#FFE7A6'},{name:'Speed Builders',col:'#FFCFC4'},{name:'Hogwarts',col:'#E2D6FF'},{name:'Trainer Road',col:'#FFE1A8'}];
 function knownKeysFor(idx){
   let s=''; for(let i=0;i<=idx&&i<LESSONS.length;i++) s+=LESSONS[i].keys; return s;
 }
@@ -1275,6 +1313,15 @@ const SETS = {
   owlpost:["Did Hedwig bring a letter?","It's from Hagrid!","Can you come to tea on Friday?","Where's my wand? Oh, here!","Is it a birthday cake?","Ron's owl is very tiny.","Who sent me these sweets?","Don't let the owl eat it!","What's in the package?","I'll write back today."],
   beasts:['owl','toad','cat','rat','dragon','unicorn','phoenix','griffin','hippogriff','niffler','centaur','troll','pixie','goblin','gnome','mermaid','spider','thestral','kneazle','bowtruckle','mandrake','snake','giant','elf'],
   quidditch:['Fly fast, Seeker!','Gryffindor scores 10 points!','Catch the Golden Snitch!','The Bludger is coming! Duck!','Pass the Quaffle to Ginny.','Hufflepuff wins 150 to 90!','Is it raining? We still play.',"Who's the Keeper today?",'The crowd cheers so loud!',"Ravenclaw's team is so fast!",'Slytherin needs 20 more points.'],
+  // Trainer Road (Dec 21)
+  trstart:['I pack my bag for a big trip.','Mom waves from the door.','The road goes past the tall grass.','I have my map and my snacks.','Today I become a Trainer!','I will meet new friends on the road.','My shoes are ready to run.','The sun is up, so let us go!'],
+  trpartner:['Pikachu','Eevee','Bulbasaur','Charmander','Squirtle','Piplup','Togepi','Jigglypuff','Snorlax','Psyduck','Meowth','Vulpix','Pichu','Mudkip','Torchic','Treecko','Chikorita','Totodile','Cyndaquil','Sprigatito','Fuecoco','Quaxly'],
+  trgrass:['A Pidgey hops out of the grass.','I throw my ball and wait.','The Caterpie wiggles away!','Shh, a Rattata is close by.','An Oddish hides under a leaf.','I caught it! Hooray!','A wild Zubat flies at night.','My partner sniffs the grass.'],
+  trmoves:['Thunderbolt','Quick Attack','Ember','Water Gun','Vine Whip','Tackle','Growl','Flamethrower','Surf','Razor Leaf','Bubble','Iron Tail','Hyper Beam','Gust','Bite','Thunder Shock'],
+  trtypes:['Water beats fire.','Fire beats grass.','Grass beats water.','Electric zaps water!','Ice is strong on dragons.','Rock beats flying.','Ghost spooks psychic.','Fairy is strong on dragons.'],
+  trevolve:['Raichu','Charizard','Blastoise','Venusaur','Vaporeon','Jolteon','Flareon','Gyarados','Dragonite','Lucario','Gengar','Pidgeot','Butterfree','Wigglytuff','Arcanine','Garchomp'],
+  trbattle:['Go, Pikachu! Use Thunderbolt!','Your Squirtle is fast, but mine is faster!',"Don't give up, Eevee!","Is that a Snorlax? It's huge!","Charmander used Ember. It's super effective!","What a battle! Let's shake hands.",'My partner is tired. Come back!','I won my first badge!'],
+  trchamp:['The road climbs up to the big stadium.','The crowd cheers as I walk in.','The Champion sends out Dragonite.','I call my best friend, Pikachu.','We dodge, we zap, and we never stop.','Dragonite is tired. We did it!','I am the new Champion of Trainer Road!','My partner and I go home as heroes.'],
   super:['the quick fox jumps over the lazy dog.','my friends and i like to play outside.','we went to the park and saw a big duck.','the little bunny hopped into the garden.','i can type fast with all my fingers.','a happy whale sang a song in the sea.','after lunch we read a book about space.','the dragon flew over the tall green hills.']
 };
 // stories: each is typed one sentence at a time
@@ -1359,13 +1406,15 @@ const BADGES = [
   {id:'elite4',e:'🎖️',name:'Elite Four Winner',hint:'Beat all of the Elite Four'},
   {id:'champion',e:'🏆',name:'Champion',hint:'Beat the Champion'},
   {id:'shiny1',e:'✨',name:'Shiny Spotter',hint:'Make friends with a shiny critter'},
-  {id:'shiny5',e:'🌟',name:'Shiny Hunter',hint:'Find 5 shiny critters'}
+  {id:'shiny5',e:'🌟',name:'Shiny Hunter',hint:'Find 5 shiny critters'},
+  {id:'trainerroad',e:'🎒',name:'Trainer Road Hero',hint:'Finish all 8 Trainer Road lessons'},
+  {id:'room5',e:'🛋️',name:'Room Designer',hint:'Buy 5 things for your Dream Room'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
 const LEARN_WHAT = {days:['lesson day','lesson days','Finish a lesson on {n} different days'], three:['3-star lesson','3-star lessons','Get 3 stars in a lesson {n} times'], pb:['speed record','speed records','Beat your best speed in a lesson {n} times'],
   // Hogwarts rewards (Dec 16): counted from the save as it is, never stored
-  sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch'],
+  sorted:['sorting','sortings','Get sorted into a Hogwarts house'], duel:['duel win','duel wins','Win {n} Wizard Duel{s}'], hwles:['Hogwarts lesson','Hogwarts lessons','Finish {n} Hogwarts lesson{s}'], trles:['Trainer Road lesson','Trainer Road lessons','Finish all {n} Trainer Road lessons'], castle:['castle creature','castle creatures','Meet {n} castle creature{s} in Critter Catch'],
   // play rewards (Dec 16 pack 3): also counted from the save, never stored
   critters:['critter','critters','Meet {n} different critters in Critter Catch'], stickers:['sticker','stickers','Find {n} different stickers'], badges:['badge','badges','Earn {n} badges'], gym:['drill','drills','Finish {n} Finger Gym drills'], keys:['thousand keys','thousand keys','Type {n},000 keys in lessons and games'],
   // Polish rewards (Dec 18): replays that got more stars on a finished lesson (stored in p.learn.polish)
@@ -1464,6 +1513,7 @@ function hatSVG(h){
     case 'viking': return `<path d="M50,66 Q22,46 30,12 Q42,38 60,50 Z" fill="#F8F0E3" ${st}/><path d="M150,66 Q178,46 170,12 Q158,38 140,50 Z" fill="#F8F0E3" ${st}/><path d="M48,84 C48,28 152,28 152,84 Z" fill="#ADB5BD" ${st}/><path d="M100,32 L100,76" stroke="#868E96" stroke-width="9"/><rect x="44" y="74" width="112" height="15" rx="7" fill="#868E96" ${st}/>${[58,79,100,121,142].map(x=>`<circle cx="${x}" cy="81" r="2.6" fill="#DEE2E6"/>`).join('')}`;
     case 'ninjaband': return `<path d="M152,74 Q172,70 184,84 Q170,82 160,86 Z" fill="#343A40" ${st}/><path d="M152,80 Q170,86 178,104 Q164,94 154,92 Z" fill="#343A40" ${st}/><path d="M46,72 Q100,56 154,72 L154,88 Q100,72 46,88 Z" fill="#343A40" ${st}/><rect x="86" y="64" width="28" height="18" rx="4" fill="#CED4DA" ${st}/><circle cx="94" cy="73" r="4" fill="none" stroke="#22305A" stroke-width="2.5"/><path d="M98,73 L109,73 M106,73 L106,77" stroke="#22305A" stroke-width="2.5" stroke-linecap="round"/>`;
     // Polish reward (Dec 18)
+    case 'trainercap': return `<path d="M46,84 C46,34 154,34 154,84 Z" fill="#20A39E" ${st}/><path d="M80,46 Q100,36 120,46 L118,80 L82,80 Z" fill="#FFE066" ${st}/><path d="M104,48 L93,63 L100,63 L95,76 L108,59 L101,59 Z" fill="#FF922B" stroke="#22305A" stroke-width="2" stroke-linejoin="round"/><path d="M104,80 Q164,72 186,88 Q146,94 104,88 Z" fill="#147A76" ${st}/>`;
     case 'starhalo': return `<ellipse cx="100" cy="40" rx="46" ry="11" fill="none" stroke="#22305A" stroke-width="9"/><ellipse cx="100" cy="40" rx="46" ry="11" fill="none" stroke="#FFD43B" stroke-width="5"/><ellipse cx="100" cy="37" rx="40" ry="7" fill="none" stroke="#FFF3BF" stroke-width="2" opacity=".8"/>${STAR(54,42,8,'#FFE066','#22305A')}${STAR(76,30,9,'#FFE066','#22305A')}${STAR(100,25,12,'#FFD43B','#22305A')}${STAR(124,30,9,'#FFE066','#22305A')}${STAR(146,42,8,'#FFE066','#22305A')}`;
     // Weekly quiz reward (Dec 18)
     case 'thinkcap': return `<path d="M46,86 C46,34 154,34 154,86 Z" fill="#20C997" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><rect x="42" y="76" width="116" height="14" rx="7" fill="#12B886" stroke="#22305A" stroke-width="3"/><rect x="92" y="26" width="16" height="12" rx="3" fill="#ADB5BD" stroke="#22305A" stroke-width="3"/><circle cx="100" cy="14" r="14" fill="#FFE066" stroke="#22305A" stroke-width="3"/><path d="M95,20 Q95,12 100,12 Q105,12 105,20" fill="none" stroke="#F08C00" stroke-width="2.5"/><path d="M78,6 L70,0 M122,6 L130,0 M76,20 L66,22 M124,20 L134,22" stroke="#FAB005" stroke-width="3.5" stroke-linecap="round"/><circle cx="70" cy="58" r="6" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M68,58 L72,58 M70,56 L70,60" stroke="#22305A" stroke-width="2"/>`;
@@ -2684,6 +2734,9 @@ function fixPlayer(p){
   if(!p.gyms.b || typeof p.gyms.b!=='object' || Array.isArray(p.gyms.b)) p.gyms.b = {};
   for(const k of Object.keys(p.gyms.b)) if(typeof p.gyms.b[k]!=='number') delete p.gyms.b[k];
   if(typeof p.gyms.plays!=='number' || !(p.gyms.plays>=0)) p.gyms.plays = 0;
+  if(!p.room || typeof p.room!=='object' || Array.isArray(p.room)) p.room = {own:[], set:{}, pets:{}};   // Dream Room (Dec 21)
+  if(!Array.isArray(p.room.own)) p.room.own = []; p.room.own = p.room.own.filter(x=>typeof x==='string');
+  for(const k of ['set','pets']){ if(!p.room[k] || typeof p.room[k]!=='object' || Array.isArray(p.room[k])) p.room[k] = {}; for(const s of Object.keys(p.room[k])) if(typeof p.room[k][s]!=='string') delete p.room[k][s]; }
   if(!p.shiny || typeof p.shiny!=='object' || Array.isArray(p.shiny)) p.shiny = {};   // shiny critters found (Dec 20)
   for(const k of Object.keys(p.shiny)) if(typeof p.shiny[k]!=='number') delete p.shiny[k];
   if(!p.gyms.e || typeof p.gyms.e!=='object' || Array.isArray(p.gyms.e)) p.gyms.e = {};   // Elite Four and Champion (Dec 20)
@@ -2765,7 +2818,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0,shiftDone:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[],v:2},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, shiny:{}, gyms:{b:{},e:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, room:{own:[],set:{},pets:{}}, shiny:{}, gyms:{b:{},e:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0,qplays:0,qwins:0}};
 }
 
@@ -2902,7 +2955,8 @@ const easeRoom = base => Math.max(0, Math.min(EASE_MAX, base - Math.ceil(base*0.
 const easeClose = (wpm, target) => wpm < target && wpm >= target - Math.max(2, Math.round(target*0.3));
 function easeOffFor(i, p=P){ const e = p.ease; if(!e || !p.settings || p.settings.autoEase===false) return 0; if(p.lessons[i] && p.lessons[i].stars) return 0;
   const base = lessonBase(i, p); if(!base) return 0; const r = e.lessons && e.lessons[i]; return Math.min(easeRoom(base), Math.max((r&&r.off)||0, e.carry||0)); }
-function lessonTarget(i, p=P){ return lessonBase(i, p) - easeOffFor(i, p); }
+const extraEase = (i, p=P) => (p.lessons[i] && p.lessons[i].stars) || !p.id ? 0 : ((EXTRA_EASE[p.id] || {})[i] || 0);
+function lessonTarget(i, p=P){ return lessonBase(i, p) - easeOffFor(i, p) - extraEase(i, p); }
 const easeTag = i => lessonTarget(i) < lessonBase(i) ? ` <span class="easetag">🌱 a bit easier</span>` : '';
 function easeMiss(p, i, d){ const e = p.ease, base = lessonBase(i, p), r = e.lessons[i] || (e.lessons[i] = {miss:0, off:0});
   const before = lessonTarget(i, p); r.miss++; const want = r.miss >= EASE_NEED ? 1 + Math.floor((r.miss-EASE_NEED)/EASE_STEP) : 0;
@@ -2933,6 +2987,7 @@ const nextLesson = () => { for(const i of LESSON_ORDER) if(!lessonDone(i)) retur
 const lessonUnlocked = i => { const pv = prevLessonOf(i); if(lessonDone(i)) return true;
   if(LESSONS[i] && LESSONS[i].stage===9 && P.settings.hwEarly && HW_EARLY.includes(i)) return i===HW_EARLY[0] || lessonDone(pv);   // early Hogwarts
   if(LESSONS[i] && LESSONS[i].stage===9 && !lessonDone(33)) return false;   // the rest wait for All the Marks
+  if(i===TR_FIRST) return lessonDone(TR_AFTER);   // Trainer Road (Dec 21) opens after Quidditch Cup
   return i===0 || (pv>=0 && lessonDone(pv) && !(practicing() && P.path.lesson===pv)); };
 const showStreak = () => { if(!P.streak.last) return 0; const g = daysBetween(P.streak.last, dayStr()); return g<=1 || (g===2 && P.streak.savers>0) ? P.streak.count : 0; };
 function owns(cat, id){
@@ -2947,6 +3002,7 @@ const LEARN_CALC = {
   sorted: p => (p.hw && p.hw.house) ? 1 : 0,
   duel: p => (p.hw && p.hw.wins) || 0,
   hwles: p => LESSONS.reduce((n, L, i) => n + (L.stage===9 && p.lessons && p.lessons[i] && p.lessons[i].stars ? 1 : 0), 0),
+  trles: p => LESSONS.reduce((n, L, i) => n + (L.stage===10 && p.lessons && p.lessons[i] && p.lessons[i].stars ? 1 : 0), 0),
   castle: p => CRITTERS.filter(c => c.hab===7 && p.critters && p.critters[c.id]).length,
   // play rewards (Dec 16 pack 3): counts that only ever go up, so an earned item never goes away
   critters: p => CRITTERS.filter(c => p.critters && p.critters[c.id]).length,
@@ -2979,6 +3035,7 @@ function polishCard(){
 // Weekly finger quiz (Dec 18): once a week, 8 or more right counts toward quiz rewards and pays a bonus
 PLAY_GO.quiz = ['quiz', 'Take the quiz']; LEARN_ICON.quiz = '🧠'; LEARN_NAME.quiz = 'Quiz reward'; LEARN_HOW.quiz = "It's earned in the weekly finger quiz!";
 const QUIZ_PASS = 8, QUIZ_BONUS = 10;
+PLAY_GO.trles = ['map', 'Go to Trainer Road']; LEARN_ICON.trles = '🧢'; LEARN_NAME.trles = 'Trainer Road prize'; LEARN_HOW.trles = "It's earned by finishing all 8 Trainer Road lessons!";
 const weekKey = (d=new Date()) => dayStr(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay()+6)%7));   // the Monday of this week
 const quizWeekDone = () => !!(P && P.learn && P.learn.quizWk === weekKey());
 const quizPrize = () => learnItems().filter(([c, it]) => it.learn.t==='quiz' && !owns(c, it.id)).sort((a, b) => a[1].learn.n - b[1].learn.n)[0];
@@ -3269,7 +3326,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3588,7 +3645,8 @@ const SCREENS = {};
 const NEW_TILES = [
   {act:'quid', parent:'hogwarts', ok:()=>true},
   {act:'shiftdrill', parent:'gym', ok:()=>shiftKnown()},
-  {act:'gyms', parent:'', ok:()=>true}
+  {act:'gyms', parent:'', ok:()=>true},
+  {act:'room', parent:'', ok:()=>true}
 ];
 const newUnseen = () => P && P.seen ? NEW_TILES.filter(t => !P.seen[t.act] && t.ok()) : [];
 function markNewTiles(){
@@ -4074,13 +4132,14 @@ SCREENS.home = () => {
       <button class="tile buildt" data-act="build"><h3>Block Builder</h3><p>${blockCount()} blocks to build with</p><span class="art blockart">${blockIcon('g',44)}${blockIcon('w',44)}${blockIcon('l',44)}</span></button>
       <button class="tile bookt" data-act="book"><h3>Critter Book</h3><p>${caughtCount()} of ${CRITTERS.length} friends</p>${tileCritterArt(critterById(Object.keys(P.critters).find(id=>critterById(id))||'sproutle'))}</button>
       <button class="tile stickers" data-act="stickers"><h3>Stickers</h3><p>${Object.keys(P.stickers).length} of ${STICKERS.length} found</p><span class="art" style="font-size:62px;display:grid;place-items:center">🦖</span></button>
+      <button class="tile roomt" data-act="room"><h3>Dream Room</h3><p>${roomCount()} thing${roomCount()===1?'':'s'} in your room</p><span class="art roomtileart">${roomSVG(false)}</span></button>
       <button class="tile badges" data-act="badges"><h3>Badges</h3><p>${BADGES.filter(b=>P.badges[b.id]).length} of ${BADGES.length}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🏅</span></button>
       </div></section>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
   SCR.ngplay=()=>go('quidditch'); SCR.ngno=()=>{ P.seen.quidcard = 1; save(); go('home'); };
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.gyms=()=>go('gyms'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
-  SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
+  SCR.room=()=>go('room'); SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
   SCR.chest = () => openChest();
   SCR.step = () => goStep(nextStep());
@@ -4111,18 +4170,22 @@ function openChest(){
 }
 
 /* ---- lesson map ---- */
+function trIntro(){
+  const n = LEARN_CALC.trles(P), open = lessonDone(TR_AFTER);
+  return `<p class="trintro">${n >= 8 ? '🧢 You finished Trainer Road and won the <b>Trainer Cap</b>!' : open ? `A trainer's journey in 8 lessons with Pokémon names and moves. <b>${n} of 8</b> done. Finish them all to win the <b>Trainer Cap</b>!` : 'A trainer\'s journey in 8 lessons. It opens after <b>Quidditch Cup</b>, the last Hogwarts lesson.'}</p>`;
+}
 SCREENS.map = () => {
   currentScreen='map';
   const nl = nextLesson();
   app.innerHTML = topbar() + `<div class="main wrap"><div class="map">${polishCard()}${STAGE_ORDER.map(si=>[STAGES[si],si]).map(([st,si])=>`
-    <div class="card island" style="background:${st.col}"><h2>${st.name}</h2><div class="nodes">${LESSON_ORDER.map(i=>{ const l = LESSONS[i]; if(l.stage!==si) return '';
+    <div class="card island${si===10?' trisland':''}" style="background:${st.col}"><h2>${st.name}</h2>${si===10 ? trIntro() : ''}<div class="nodes">${LESSON_ORDER.map(i=>{ const l = LESSONS[i]; if(l.stage!==si) return '';
       const un = lessonUnlocked(i), s = (P.lessons[i]&&P.lessons[i].stars)||0;
       return `<button class="node ${!un?'locked':''} ${i===nl&&!lessonDone(i)?'next':''}" data-act="lesson" data-i="${i}" ${un?'':'aria-disabled="true"'}>
         <span class="k">${un? (l.kind==='hands' ? '✋' : esc(l.label || (l.keys? [...l.keys].join(' ') : (l.set? 'Aa' : 'abc')))) : ICON.lock.replace('<svg','<svg width="30" height="30"')}</span><span class="t">${esc(l.title)}</span>
         ${un && !s && l.goal && P.lessons[i] && P.lessons[i].bestWpm && P.lessons[i].bestWpm < lessonTarget(i) ? `<span class="st try">⚡${P.lessons[i].bestWpm} / ${lessonTarget(i)}</span>` : `<span class="st">${[1,2,3].map(n=>n<=s?ICON.star:ICON.starOff).join('')}</span>`}</button>`; }).join('')}</div></div>`).join('')}</div></div>`;
   { const nx = $('.node.next'); if(nx && nl > 6) try{ nx.scrollIntoView({block:'center'}); }catch(e){} }  // show where the next lesson is on a long map
   SCR.lesson = b => { const i=+b.dataset.i; if(!lessonUnlocked(i)){ sfx('miss'); const pv = prevLessonOf(i), pl = P.lessons[pv];
-    const msg = lessonDone(pv) ? 'Master your new keys in a practice game to unlock this one!'
+    const msg = i===TR_FIRST ? 'Finish the Hogwarts lessons, ending with Quidditch Cup, to open Trainer Road!' : lessonDone(pv) ? 'Master your new keys in a practice game to unlock this one!'
       : pl && pl.plays && LESSONS[pv].goal ? `Reach ${lessonTarget(pv)} words a minute in ${LESSONS[pv].title} to unlock this one!` : 'Finish the lesson before it to unlock this one!'; toast(msg); say(msg); return; } go('lesson', i); };
 };
 
@@ -5759,6 +5822,131 @@ function eliteResultHTML(g, result, newBadge){
 const SHINY_BONUS = 15;
 const bookTabs = hab => HABITATS.map((h,i)=>`<button class="tab ${i===hab?'on':''}" data-act="bhab" data-i="${i}" style="--hc:${h.col}">${esc(h.name)}</button>`).join('')
   + `<button class="tab shinytab ${hab==='s'?'on':''}" data-act="bhab" data-i="s">✨ Shiny${Object.keys(P.shiny).length ? ' '+Object.keys(P.shiny).length : ''}</button>`;
+
+/* ---- Dream Room (Dec 21): a room the kid decorates with coins. Our own drawings. ---- */
+const ROOM_GROUPS = [['wall','Walls'],['floor','Floors'],['rug','Rugs'],['bed','Beds'],['poster','Posters'],['lamp','Lamps'],['shelf','Shelves'],['plant','Plants'],['cbed','Critter beds']];
+const ROOM_ITEMS = [
+  {id:'wsky',slot:'wall',name:'Sky Blue Wall',price:0,c:'#CFE8FF'},{id:'wmint',slot:'wall',name:'Mint Wall',price:60,c:'#CFF4E0'},{id:'wpeach',slot:'wall',name:'Peach Wall',price:60,c:'#FFE0CC'},
+  {id:'wstripes',slot:'wall',name:'Candy Stripes',price:120,c:'#FFE3EF',pat:'stripes'},{id:'wstars',slot:'wall',name:'Starry Wall',price:140,c:'#2C3566',pat:'stars'},
+  {id:'fwood',slot:'floor',name:'Wood Floor',price:0,c:'#D9A86C',pat:'wood'},{id:'fcheck',slot:'floor',name:'Checker Floor',price:100,c:'#EDEDED',pat:'check'},{id:'fgrass',slot:'floor',name:'Grass Floor',price:120,c:'#8DD27A',pat:'grass'},
+  {id:'rround',slot:'rug',name:'Round Rug',price:60,c:'#FF8FB1'},{id:'rpaw',slot:'rug',name:'Paw Rug',price:90,c:'#B197FC'},{id:'rrainbow',slot:'rug',name:'Rainbow Rug',price:120},
+  {id:'bcozy',slot:'bed',name:'Cozy Bed',price:150,c:'#4C8DFF'},{id:'bbunk',slot:'bed',name:'Bunk Bed',price:220,c:'#51CF66'},{id:'btent',slot:'bed',name:'Tent Bed',price:260,c:'#FF922B'},
+  {id:'pbolt',slot:'poster',name:'Lightning Poster',price:40,e:'⚡',c:'#4C8DFF'},{id:'pstar',slot:'poster',name:'Gold Star Poster',price:40,e:'⭐',c:'#9775FA'},{id:'pdragon',slot:'poster',name:'Dragon Poster',price:60,e:'🐉',c:'#FFD43B'},
+  {id:'pbadge',slot:'poster',name:'Badge Board',price:70,e:'🏅',c:'#FF8FB1'},{id:'pcastle',slot:'poster',name:'Castle Banner',price:80,e:'🏰',c:'#7048E8'},
+  {id:'lmoon',slot:'lamp',name:'Moon Lamp',price:70},{id:'llava',slot:'lamp',name:'Lava Lamp',price:90},
+  {id:'sbooks',slot:'shelf',name:'Bookshelf',price:120},{id:'sdesk',slot:'shelf',name:'Gaming Desk',price:180},
+  {id:'gplant',slot:'plant',name:'Potted Plant',price:50},{id:'gcactus',slot:'plant',name:'Big Cactus',price:60},
+  {id:'cbasket',slot:'cbed',name:'Basket Bed',price:60},{id:'ccushion',slot:'cbed',name:'Cushion Bed',price:80},{id:'ccloud',slot:'cbed',name:'Cloud Bed',price:120}
+];
+const ROOM_SPOTS = {
+  poster1:{t:'poster',x:212,y:54,name:'left wall'}, poster2:{t:'poster',x:615,y:62,name:'right wall'},
+  shelf:{t:'shelf',x:28,y:146}, bed:{t:'bed',x:566,y:224}, lamp:{t:'lamp',x:492,y:190}, plant:{t:'plant',x:202,y:228},
+  rug:{t:'rug',x:240,y:352}, cbed1:{t:'cbed',x:236,y:372,name:'left'}, cbed2:{t:'cbed',x:345,y:388,name:'middle'}, cbed3:{t:'cbed',x:454,y:372,name:'right'}
+};
+const ROOM_BOX = {poster:[90,110], shelf:[160,170], bed:[220,140], lamp:[60,130], plant:[60,90], rug:[300,80], cbed:[110,70], wall:[120,80], floor:[120,80]};
+const roomItem = id => ROOM_ITEMS.find(x=>x.id===id);
+const roomOwns = it => !!it && (it.price===0 || P.room.own.includes(it.id));
+const roomSpotsFor = t => Object.keys(ROOM_SPOTS).filter(s=>ROOM_SPOTS[s].t===t);
+const roomCount = () => Object.keys(ROOM_SPOTS).filter(s=>roomItem(P.room.set[s])).length;
+const RI = '#22305A', rst = `stroke="${RI}" stroke-width="3" stroke-linejoin="round"`;
+function roomDraw(it){
+  switch(it.id){
+    case 'rround': return `<ellipse cx="150" cy="40" rx="148" ry="38" fill="${it.c}" ${rst}/><ellipse cx="150" cy="40" rx="110" ry="26" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/>`;
+    case 'rpaw': return `<ellipse cx="150" cy="40" rx="148" ry="38" fill="${it.c}" ${rst}/>${[[90,36],[150,46],[210,34]].map(([x,y])=>`<g fill="#fff" opacity=".85"><ellipse cx="${x}" cy="${y+6}" rx="11" ry="8"/><circle cx="${x-12}" cy="${y-6}" r="4.5"/><circle cx="${x-4}" cy="${y-11}" r="4.5"/><circle cx="${x+5}" cy="${y-11}" r="4.5"/><circle cx="${x+13}" cy="${y-6}" r="4.5"/></g>`).join('')}`;
+    case 'rrainbow': return ['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#9775FA'].map((c,i)=>`<ellipse cx="150" cy="40" rx="${148-i*22}" ry="${38-i*6}" fill="${c}" ${i?'':rst}/>`).join('');
+    case 'bcozy': return `<rect x="0" y="20" width="34" height="106" rx="10" fill="#A86B3C" ${rst}/><rect x="190" y="56" width="26" height="70" rx="8" fill="#A86B3C" ${rst}/><rect x="20" y="66" width="184" height="34" rx="10" fill="#FFF8EE" ${rst}/><ellipse cx="58" cy="62" rx="26" ry="14" fill="#fff" ${rst}/><path d="M86,60 L200,60 Q206,60 206,70 L206,100 L86,100 Z" fill="${it.c}" ${rst}/><path d="M100,72 L192,72" stroke="#fff" stroke-width="3" opacity=".5"/><rect x="20" y="100" width="184" height="16" fill="#8A5530" ${rst}/>`;
+    case 'bbunk': return `<rect x="0" y="0" width="16" height="140" rx="5" fill="#A86B3C" ${rst}/><rect x="200" y="0" width="16" height="140" rx="5" fill="#A86B3C" ${rst}/>${[14,82].map(y=>`<rect x="14" y="${y+14}" width="188" height="20" rx="6" fill="#FFF8EE" ${rst}/><path d="M80,${y+8} L196,${y+8} L196,${y+34} L80,${y+34} Z" fill="${it.c}" ${rst}/><ellipse cx="46" cy="${y+12}" rx="20" ry="10" fill="#fff" ${rst}/><rect x="14" y="${y+34}" width="188" height="10" fill="#8A5530" ${rst}/>`).join('')}<path d="M170,58 L170,96 M186,58 L186,96 M170,70 L186,70 M170,84 L186,84" stroke="${RI}" stroke-width="3"/>`;
+    case 'btent': return `<rect x="10" y="100" width="200" height="26" rx="8" fill="#FFF8EE" ${rst}/><path d="M4,116 L110,6 L216,116 Z" fill="${it.c}" ${rst}/><path d="M110,6 L80,116 L140,116 Z" fill="#FFE066" ${rst}/><path d="M110,6 L110,-14 L132,-6 L110,2" fill="#FF5D8F" ${rst}/><ellipse cx="110" cy="104" rx="16" ry="9" fill="#fff" ${rst}/>`;
+    case 'lmoon': return `<rect x="16" y="118" width="28" height="10" rx="4" fill="#5C6B8A" ${rst}/><path d="M30,118 L30,72" stroke="${RI}" stroke-width="4"/><path d="M36,14 A28,28 0 1 0 58,58 A22,22 0 1 1 36,14 Z" fill="#FFE066" ${rst}/>`;
+    case 'llava': return `<path d="M16,128 L44,128 L40,112 L20,112 Z" fill="#5C6B8A" ${rst}/><path d="M20,112 L14,40 Q30,22 46,40 L40,112 Z" fill="#B197FC" ${rst}/><ellipse cx="30" cy="62" rx="8" ry="10" fill="#FF5D8F"/><ellipse cx="25" cy="90" rx="6" ry="8" fill="#FF5D8F"/><circle cx="35" cy="44" r="5" fill="#FF5D8F"/><path d="M14,40 L46,40 L42,26 L18,26 Z" fill="#5C6B8A" ${rst}/>`;
+    case 'sbooks': return `<rect x="0" y="0" width="160" height="170" rx="6" fill="#A86B3C" ${rst}/>${[0,1,2].map(r=>`<rect x="10" y="${10+r*54}" width="140" height="46" fill="#7A4A21"/>${[0,1,2,3,4,5,6].map(k=>`<rect x="${14+k*19}" y="${14+r*54+(k%3)*4}" width="15" height="${42-(k%3)*4}" rx="2" fill="${['#FF6B6B','#4DABF7','#FFD43B','#69DB7C','#9775FA','#FFA94D','#F783AC'][(k+r*2)%7]}" stroke="${RI}" stroke-width="2"/>`).join('')}`).join('')}`;
+    case 'sdesk': return `<rect x="0" y="90" width="160" height="14" rx="4" fill="#A86B3C" ${rst}/><rect x="10" y="104" width="12" height="66" fill="#8A5530" ${rst}/><rect x="138" y="104" width="12" height="66" fill="#8A5530" ${rst}/><path d="M40,90 L50,40 L118,40 L128,90 Z" fill="#2C3566" ${rst}/><rect x="56" y="48" width="56" height="34" rx="3" fill="#74C0FC"/><text x="84" y="72" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="sans-serif">abc</text><rect x="30" y="86" width="108" height="6" rx="3" fill="#5C6B8A"/><circle cx="148" cy="78" r="9" fill="#FF5D8F" ${rst}/>`;
+    case 'gplant': return `<path d="M12,58 L48,58 L42,90 L18,90 Z" fill="#E8590C" ${rst}/><ellipse cx="30" cy="30" rx="10" ry="26" fill="#51CF66" ${rst}/><ellipse cx="14" cy="40" rx="8" ry="20" transform="rotate(-30 14 40)" fill="#40C057" ${rst}/><ellipse cx="46" cy="40" rx="8" ry="20" transform="rotate(30 46 40)" fill="#40C057" ${rst}/>`;
+    case 'gcactus': return `<path d="M12,62 L48,62 L42,90 L18,90 Z" fill="#F783AC" ${rst}/><rect x="20" y="6" width="20" height="58" rx="10" fill="#37B24D" ${rst}/><path d="M20,40 L8,40 Q4,40 4,34 L4,22" fill="none" stroke="${RI}" stroke-width="11" stroke-linecap="round"/><path d="M20,40 L8,40 Q4,40 4,34 L4,22" fill="none" stroke="#37B24D" stroke-width="6" stroke-linecap="round"/><path d="M40,30 L52,30 Q56,30 56,24 L56,14" fill="none" stroke="${RI}" stroke-width="11" stroke-linecap="round"/><path d="M40,30 L52,30 Q56,30 56,24 L56,14" fill="none" stroke="#37B24D" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="4" r="5" fill="#FF8FB1" ${rst}/>`;
+    case 'cbasket': return `<path d="M4,30 Q55,22 106,30 L96,66 Q55,74 14,66 Z" fill="#D9A86C" ${rst}/><path d="M14,42 Q55,36 96,42 M16,54 Q55,50 94,54" fill="none" stroke="#8A5530" stroke-width="3"/>`;
+    case 'ccushion': return `<rect x="2" y="30" width="106" height="38" rx="18" fill="#FF8FB1" ${rst}/><ellipse cx="55" cy="40" rx="40" ry="8" fill="#FFC9DA"/>`;
+    case 'ccloud': return `<path d="M14,66 Q-4,52 14,40 Q16,24 36,30 Q48,14 66,26 Q86,16 94,36 Q114,44 98,66 Z" fill="#fff" ${rst}/><path d="M20,58 Q55,64 92,58" fill="none" stroke="#A5D8FF" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  if(it.slot==='poster') return `<rect x="0" y="0" width="90" height="110" rx="6" fill="${it.c}" ${rst}/><rect x="8" y="8" width="74" height="94" rx="3" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><text x="45" y="74" text-anchor="middle" font-size="50">${it.e}</text><circle cx="45" cy="5" r="5" fill="#FF5D8F" ${rst}/>`;
+  if(it.slot==='wall' || it.slot==='floor') return `<rect x="0" y="0" width="120" height="80" rx="8" fill="${it.c}" ${rst}/>${it.pat==='stars' ? STAR(30,26,8,'#FFE066')+STAR(80,50,7,'#FFE066')+STAR(96,20,5,'#fff') : it.pat==='stripes' ? [20,50,80,110].map(x=>`<rect x="${x-8}" y="2" width="14" height="76" fill="#FFB3CE"/>`).join('') : it.pat==='check' ? [0,1,2,3,4,5].map(c=>[0,1,2,3].map(r=>(c+r)%2?`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="#7A869A"/>`:'').join('')).join('') : it.pat==='grass' ? [16,46,76,104].map(x=>`<path d="M${x},60 l4,-14 l4,14 l4,-10 l3,10" fill="none" stroke="#2F9E44" stroke-width="3"/>`).join('') : it.pat==='wood' ? [20,40,60].map(y=>`<path d="M0,${y} L120,${y}" stroke="#A86B3C" stroke-width="3"/>`).join('') : ''}`;
+  return '';
+}
+function roomSVG(edit){
+  const set = P.room.set, wall = roomItem(set.wall) || roomItem('wsky'), floor = roomItem(set.floor) || roomItem('fwood');
+  let s = `<rect x="0" y="0" width="800" height="300" fill="${wall.c}"/>`;
+  if(wall.pat==='stars') s += [[60,40],[240,30],[560,44],[740,30],[180,120],[700,150],[40,220],[300,230],[520,240],[760,250]].map(([x,y],i)=>STAR(x,y,5+i%3*2,'#FFE066')).join('');
+  if(wall.pat==='stripes') for(let x=20;x<800;x+=60) s += `<rect x="${x}" y="0" width="24" height="300" fill="#FFB3CE" opacity=".8"/>`;
+  s += `<rect x="0" y="300" width="800" height="160" fill="${floor.c}"/>`;
+  if(floor.pat==='wood') for(let y=320;y<460;y+=28) s += `<path d="M0,${y} L800,${y}" stroke="#A86B3C" stroke-width="3"/>`;
+  if(floor.pat==='check') for(let x=0;x<800;x+=40) for(let y=300;y<460;y+=40) if((x/40 + (y-300)/40) % 2) s += `<rect x="${x}" y="${y}" width="40" height="40" fill="#7A869A" opacity=".75"/>`;
+  if(floor.pat==='grass') for(let x=10;x<800;x+=36) s += `<path d="M${x},${340+(x*7)%100} l5,-16 l5,16 l5,-11 l4,11" fill="none" stroke="#2F9E44" stroke-width="3"/>`;
+  s += `<rect x="0" y="292" width="800" height="12" fill="#FFF8EE" stroke="${RI}" stroke-width="3"/>`;
+  s += `<g><rect x="320" y="42" width="160" height="130" rx="8" fill="#9BD3FF" stroke="${RI}" stroke-width="5"/><circle cx="440" cy="78" r="16" fill="#FFE066"/><path d="M340,140 q12,-18 30,-8 q10,-18 30,-4 q20,0 16,12 Z" fill="#fff"/><path d="M400,42 L400,172 M320,107 L480,107" stroke="${RI}" stroke-width="5"/><rect x="310" y="168" width="180" height="12" rx="4" fill="#FFF8EE" stroke="${RI}" stroke-width="3"/></g>`;
+  const order = ['poster1','poster2','shelf','plant','rug','bed','lamp','cbed1','cbed2','cbed3'];
+  for(const k of order){
+    const sp = ROOM_SPOTS[k], it = roomItem(set[k]), [w,h] = ROOM_BOX[sp.t];
+    if(it && it.slot===sp.t){
+      let extra = '';
+      if(sp.t==='cbed'){ const c = critterById(P.room.pets[k]); if(c && P.critters[c.id]) extra = critterSVG(myCritter(c)).replace(/^<svg /, `<svg x="18" y="-34" width="74" height="74" `) + `<text x="96" y="-14" font-size="18" font-weight="800" fill="${RI}" font-family="sans-serif">z</text><text x="106" y="-28" font-size="14" font-weight="800" fill="${RI}" font-family="sans-serif">z</text>`; }
+      s += `<g transform="translate(${sp.x} ${sp.y})"${edit?` class="rspot" data-act="rspot" data-s="${k}"`:''}>${roomDraw(it)}${extra}</g>`;
+    } else if(edit){
+      s += `<g transform="translate(${sp.x} ${sp.y})" class="rspot empty" data-act="rspot" data-s="${k}"><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#fff" fill-opacity=".35" stroke="${RI}" stroke-width="3" stroke-dasharray="8 7"/><text x="${w/2}" y="${h/2+10}" text-anchor="middle" font-size="30" font-weight="800" fill="${RI}" font-family="sans-serif">+</text></g>`;
+    }
+  }
+  return `<svg class="roomsvg" viewBox="0 0 800 460" role="img" aria-label="${esc(P.name)}'s Dream Room" style="--roomwall:${wall.c}">${s}</svg>`;
+}
+const roomThumb = it => { const [w,h] = ROOM_BOX[it.slot]; return `<svg class="rthumb" viewBox="-6 -20 ${w+12} ${h+26}" aria-hidden="true">${roomDraw(it)}</svg>`; };
+SCREENS.room = (tab='wall') => {
+  currentScreen = 'room';
+  const render = () => {
+    const list = ROOM_ITEMS.filter(x=>x.slot===tab);
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card roomtop"><div class="roomhead"><h2>🛋️ ${esc(P.name)}'s Dream Room</h2><span class="chip">${ICON.coin.replace('<svg','<svg width="22" height="22"')} ${P.coins}</span></div>
+      <div class="roomview">${roomSVG(true)}</div><p class="note">Tap a spot in your room to change it. Buy new things below with your coins.</p></div>
+      <div class="tabs roomtabs">${ROOM_GROUPS.map(([k,n])=>`<button class="tab ${k===tab?'on':''}" data-act="rtab" data-k="${k}">${n}</button>`).join('')}</div>
+      <div class="roomshop">${list.map(it=>{ const own = roomOwns(it), inRoom = Object.values(P.room.set).includes(it.id);
+        return `<button class="ritem${own?' own':''}${inRoom?' inroom':''}" data-act="ritem" data-id="${it.id}">${roomThumb(it)}<b>${esc(it.name)}</b>${inRoom ? '<span class="rtag">In your room</span>' : own ? '<span class="rtag own">Yours</span>' : `<span class="price${P.coins>=it.price?' ok':''}">${ICON.coin.replace('<svg','<svg width="18" height="18"')} ${it.price}</span>`}</button>`; }).join('')}</div></div>`;
+  };
+  const putIn = (it, spot) => {
+    P.room.set[spot] = it.id; save(); sfx('pop');
+    if(it.slot==='cbed' && !critterById(P.room.pets[spot])) return pickSleeper(spot);
+    closeModal(); render();
+  };
+  const place = it => {
+    const spots = roomSpotsFor(it.slot === 'wall' || it.slot === 'floor' ? '' : it.slot);
+    if(it.slot==='wall' || it.slot==='floor'){ P.room.set[it.slot] = it.id; save(); sfx('pop'); closeModal(); render(); return; }
+    if(spots.length===1) return putIn(it, spots[0]);
+    const H = {no: closeModal}; spots.forEach(s=>{ H['s_'+s] = () => putIn(it, s); });
+    openModal(`<h2>Where should the ${esc(it.name)} go?</h2><div class="acts rspots">${spots.map(s=>{ const cur = roomItem(P.room.set[s]); return `<button class="btn" data-m="s_${s}">${esc(ROOM_SPOTS[s].name || s)}${cur ? `<small> (now: ${esc(cur.name)})</small>` : ''}</button>`; }).join('')}</div><div class="acts"><button class="btn small" data-m="no">Not now</button></div>`, H);
+  };
+  const pickSleeper = spot => {
+    const mine = CRITTERS.filter(c=>P.critters[c.id]);
+    if(!mine.length){ closeModal(); render(); toast('Make critter friends in Critter Catch, and they can sleep here!'); return; }
+    const H = {no: ()=>{ closeModal(); render(); }, none: ()=>{ delete P.room.pets[spot]; save(); closeModal(); render(); }};
+    mine.forEach(c=>{ H['c_'+c.id] = () => { P.room.pets[spot] = c.id; save(); sfx('pet'); closeModal(); render(); say(`${myCritter(c).name} is having a nap in your room!`); }; });
+    openModal(`<h2>Who sleeps here?</h2><div class="sleepers">${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b></button>`).join('')}</div><div class="acts"><button class="btn small" data-m="none">Nobody</button><button class="btn" data-m="no" data-default>Done</button></div>`, H);
+  };
+  const buyRoom = it => {
+    if(P.coins < it.price){ sfx('miss'); say(`You need ${it.price-P.coins} more coins`); openModal(`<h2>Almost!</h2><p>The ${esc(it.name)} costs ${it.price} coins. You need <b>${it.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn big" data-m="ok" data-default>Okay</button></div>`, {ok: closeModal}); return; }
+    openModal(`<div class="rbuyart">${roomThumb(it)}</div><h2>Buy the ${esc(it.name)}?</h2><p style="display:flex;align-items:center;gap:6px;justify-content:center;font-family:var(--display);font-weight:800;font-size:30px"><span style="width:36px">${ICON.coin}</span>${it.price}</p><p>You have ${P.coins} coins.</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Buy it!</button></div>`, {
+      no: closeModal,
+      yes: () => { P.coins -= it.price; P.room.own.push(it.id); save(); sfx('badge'); confetti(); const bd = checkBadges(); setTimeout(()=>badgeToasts(bd), 900); say(`You got the ${it.name}!`); place(it); }
+    });
+  };
+  SCR.rtab = b => { tab = b.dataset.k; sfx('key'); render(); };
+  SCR.ritem = b => { const it = roomItem(b.dataset.id); if(!it) return; if(roomOwns(it)) place(it); else buyRoom(it); };
+  SCR.rspot = b => {
+    const spot = b.dataset.s, sp = ROOM_SPOTS[spot]; if(!sp) return;
+    const mine = ROOM_ITEMS.filter(x=>x.slot===sp.t && roomOwns(x)), cur = roomItem(P.room.set[spot]);
+    const H = {no: closeModal, shop: ()=>{ closeModal(); tab = sp.t; render(); setTimeout(()=>{ const r = $('.roomtabs'); r && r.scrollIntoView({block:'start', behavior:'smooth'}); }, 60); },
+      out: ()=>{ delete P.room.set[spot]; save(); closeModal(); render(); }, sleep: ()=>pickSleeper(spot)};
+    mine.forEach(it=>{ H['i_'+it.id] = () => putIn(it, spot); });
+    openModal(`<h2>${cur ? esc(cur.name) : 'An empty spot'}</h2>${mine.length ? `<p>Pick one of your things for this spot:</p><div class="rpick">${mine.map(it=>`<button class="ritem${cur && cur.id===it.id ? ' inroom' : ''}" data-m="i_${it.id}">${roomThumb(it)}<b>${esc(it.name)}</b></button>`).join('')}</div>` : `<p>You don't have one yet. Buy one in the shop!</p>`}
+      <div class="acts">${sp.t==='cbed' && cur ? '<button class="btn" data-m="sleep">Who sleeps here?</button>' : ''}${cur ? '<button class="btn" data-m="out">Take it out</button>' : ''}<button class="btn" data-m="shop">Shop</button><button class="btn big grass" data-m="no" data-default>Done</button></div>`, H);
+  };
+  render();
+  if(!P.room.own.length) say('Welcome to your Dream Room! Buy things with your coins and make it yours.');
+};
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
   {id:'G', name:'Gryffindor', e:'🦁', col:'#A6262C', c2:'#F2C14E', what:'brave and bold', oc:'red', scarf:'scarfG'},
