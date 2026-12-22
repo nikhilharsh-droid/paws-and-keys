@@ -825,6 +825,64 @@ svg.shiny .shinyspark{animation:shinytw 1.6s ease-in-out infinite}
 .rspots{flex-wrap:wrap}
 .sleepers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:50vh;overflow:auto}
 .sleepers .pp svg{width:64px;height:64px}
+.wbcard{display:flex;align-items:center;gap:14px;flex:0 0 auto;padding:12px 16px;margin-bottom:12px;background:linear-gradient(100deg,#E7F5FF,#FFF0F6);border:3px solid var(--line);text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;box-sizing:border-box}
+.wbcard.soon{cursor:default}
+.wbcard.ready{background:linear-gradient(100deg,#FFF3BF,#FFE3EF)}
+.wbcard .wbart{font-size:44px;line-height:1}
+.wbcard .wbtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wbcard .wbh,.wbcard h3{font-size:20px;margin:0}
+.wbcard p{margin:0}
+.wbtop{padding:14px 18px;margin-bottom:14px;background:linear-gradient(100deg,#E7F5FF,#FFF0F6)}
+.wbtop h2{margin:0 0 4px}
+.wbtop p{margin:0}
+.wbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:640px;margin:0 auto;width:100%}
+@media (min-width:1100px){.wbgrid{grid-template-columns:repeat(9,1fr);max-width:none}}
+.wbdoor{background:var(--paper);border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:170px;font:inherit;color:inherit}
+.wbdoor small{font-weight:800;font-size:15px}
+.wbdoor .wbbow{font-size:54px;line-height:1.1}
+.wbdoor.ready{background:#FFF3BF;cursor:pointer;animation:wbglow 1.6s ease-in-out infinite}
+.wbdoor.wait{background:#F1F3F5}
+.wbdoor.shut{opacity:.6}
+.wbdoor.open{background:#EBFBEE}
+.wbdoor .wbgift svg,.wbdoor .wbgift .ul-bg{width:84px;height:84px;display:block;border-radius:12px}
+.wbcoin{display:inline-block;width:60px;height:60px}
+.wbcoin.big{width:96px;height:96px}
+.wbreveal{display:grid;place-items:center}
+.wbreveal svg,.wbreveal .ul-bg{width:140px;height:140px;display:block;border-radius:16px}
+@keyframes wbglow{0%,100%{box-shadow:0 5px 0 var(--line),0 0 0 0 rgba(255,212,59,.0)}50%{box-shadow:0 5px 0 var(--line),0 0 0 8px rgba(255,212,59,.5)}}
+@media (prefers-reduced-motion: reduce){.wbdoor.ready{animation:none}}
+/* Mine Run (Dec 22) */
+.tile.minet{background:#D8E2F2}
+.tile .minetileart{position:absolute;right:8px;bottom:8px;display:flex;align-items:flex-end;gap:2px}
+.tile .minetileart .pickart{width:62px;height:62px}
+.mine-wrap{flex:1;min-height:0;display:flex;gap:14px;align-items:stretch;justify-content:center}
+.mshaft{height:100%;max-height:440px;aspect-ratio:3/4;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#3B3350;min-width:0}
+.mcell{position:relative;display:grid;place-items:center;min-height:0;min-width:0}
+.mcell>svg{width:100%;height:100%}
+.mcell.sky{background:linear-gradient(#9ED8FF,#CDEBFF)}
+.mcell.dug{background:radial-gradient(circle at 50% 60%,#5A4E78,#2E2740)}
+.mcell .more{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.mcell.ore>svg{opacity:.45}
+.mcell.ore{background:radial-gradient(circle,#FFF6B0 0 30%,transparent 62%)}
+.mcell .more svg{width:68%;height:68%;filter:drop-shadow(0 0 5px #FFF6B0) drop-shadow(0 0 2px #fff);animation:orebob 1.6s ease-in-out infinite}
+.mcell.next{outline:4px dashed var(--berry);outline-offset:-6px;z-index:1}
+.mcell .mcrack{position:absolute;inset:0;width:100%;height:100%}
+.mcell .mpet{position:absolute;inset:6%;display:grid;place-items:center}
+.mcell .mpet svg{width:100%;height:100%}
+@keyframes orebob{50%{transform:translateY(-3px) scale(1.06)}}
+@media (prefers-reduced-motion: reduce){.mcell .more svg{animation:none}}
+.mside{flex:0 1 230px;min-width:150px;display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+.mside h3{margin:0;font-size:22px}
+.mdep{font-size:18px}
+.mmeter{height:14px;border:3px solid var(--line);border-radius:999px;background:#EEF2FA;overflow:hidden}
+.mmeter i{display:block;height:100%;background:#7A5BDF;transition:width .3s}
+.mbagh{font-weight:800;margin-top:4px}
+.mbag{display:flex;flex-wrap:wrap;gap:3px;min-height:34px}
+.mmsg{margin:auto 0 0;font-weight:700;font-size:16px}
+.mfound{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0}
+.mfound .mf{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mfound small{font-size:13px}
+@media (max-width:640px){.mine-wrap{gap:8px}.mside{min-width:120px;padding:8px}.mside h3{font-size:18px}}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -1000,6 +1058,8 @@ const HAT = [
   ,{id:'thinkcap',name:'Thinking Cap',price:9999,learn:{t:'quiz',n:1}}
   // Trainer Road prize (Dec 21)
   ,{id:'trainercap',name:'Trainer Cap',price:9999,learn:{t:'trles',n:8}}
+  // Winter break gifts (Dec 22): only from the winter calendar doors, Dec 24 to Jan 1
+  ,{id:'snowbeanie',name:'Snowflake Beanie',price:9999,gift:'winter'},{id:'nyhat',name:'Midnight Party Hat',price:9999,gift:'winter'},{id:'icecrown',name:'Ice Crown',price:9999,gift:'winter'}
 ];
 const EXTRA = [
   {id:'none',name:'Nothing',price:0},{id:'freckles',name:'Freckles',price:0},{id:'glasses',name:'Glasses',price:80},{id:'clips',name:'Star Clips',price:80},
@@ -1016,7 +1076,9 @@ const EXTRA = [
   ,{id:'cheekstars',name:'Sticker Cheeks',price:9999,learn:{t:'stickers',n:10}},{id:'sweatband',name:'Gym Sweatband',price:9999,learn:{t:'gym',n:5}},{id:'whiskers',name:'Cat Whiskers',price:60},{id:'monocle',name:'Fancy Monocle',price:100}
   ,{id:'eaglegoggles',name:'Eagle Eye Goggles',price:9999,learn:{t:'eyesup',n:1}}
   // Weekly quiz rewards (Dec 18)
-  ,{id:'earpencil',name:'Pencil Behind Ear',price:9999,learn:{t:'quiz',n:2}}
+  ,{id:'earpencil',name:'Pencil Behind Ear',price:9999,learn:{t:'quiz',n:2}},
+  // Winter break gift (Dec 22)
+  {id:'snowsparkle',name:'Snowflake Sparkles',price:9999,gift:'winter'}
 ];
 // a castle on a hill under the stars, drawn here (Dec 14)
 const CASTLE_BG = "url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2C160%20Q60%2C120%20120%2C150%20T200%2C140%20L200%2C200%20L0%2C200%20Z%27%20fill%3D%27%23254A3A%27%2F%3E%3Cg%20fill%3D%27%233B3555%27%3E%3Crect%20x%3D%2770%27%20y%3D%2792%27%20width%3D%2760%27%20height%3D%2760%27%2F%3E%3Crect%20x%3D%2756%27%20y%3D%2770%27%20width%3D%2716%27%20height%3D%2782%27%2F%3E%3Crect%20x%3D%27128%27%20y%3D%2762%27%20width%3D%2716%27%20height%3D%2790%27%2F%3E%3Crect%20x%3D%2792%27%20y%3D%2756%27%20width%3D%2716%27%20height%3D%2740%27%2F%3E%3Cpath%20d%3D%27M54%2C72%20L64%2C48%20L74%2C72%20Z%20M126%2C64%20L136%2C38%20L146%2C64%20Z%20M90%2C58%20L100%2C30%20L110%2C58%20Z%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%23FFD95A%27%3E%3Crect%20x%3D%2780%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%27114%27%20y%3D%27104%27%20width%3D%276%27%20height%3D%279%27%20rx%3D%273%27%2F%3E%3Crect%20x%3D%2761%27%20y%3D%2786%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%27133%27%20y%3D%2780%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3Crect%20x%3D%2797%27%20y%3D%2770%27%20width%3D%275%27%20height%3D%278%27%20rx%3D%272.5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E) bottom/100% 70% no-repeat,radial-gradient(circle at 18% 20%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 42% 12%,#fff 0 .7%,transparent 1.2%),radial-gradient(circle at 66% 24%,#fff 0 .8%,transparent 1.3%),radial-gradient(circle at 85% 14%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#1B2150,#3D2C6E)";
@@ -1109,7 +1171,9 @@ const BG = [
   // Polish rewards (Dec 18)
   ,{id:'shootstars',name:'Shooting Stars',price:9999,learn:{t:'polish',n:6},css:photoBg('shooting-stars.jpg', SHOOTSTARS_BG, true)}
   // Weekly quiz rewards (Dec 18)
-  ,{id:'quizshow',name:'Quiz Show',price:9999,learn:{t:'quiz',n:4},css:photoBg('quiz-show.jpg', QUIZSHOW_BG, true)}
+  ,{id:'quizshow',name:'Quiz Show',price:9999,learn:{t:'quiz',n:4},css:photoBg('quiz-show.jpg', QUIZSHOW_BG, true)},
+  // Winter break gift (Dec 22)
+  {id:'winterland',name:'Winter Wonderland',price:9999,gift:'winter',css:'radial-gradient(circle at 12% 18%,#fff 0 1.3%,transparent 1.8%),radial-gradient(circle at 34% 8%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 58% 22%,#fff 0 1.4%,transparent 1.9%),radial-gradient(circle at 82% 12%,#fff 0 1.1%,transparent 1.6%),radial-gradient(circle at 24% 46%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 72% 40%,#fff 0 1.3%,transparent 1.8%),radial-gradient(circle at 90% 56%,#fff 0 1%,transparent 1.5%),radial-gradient(circle at 80% 18%,#FFF6C8 0 6%,transparent 6.5%),radial-gradient(ellipse at 50% 108%,#FFFFFF 0 34%,transparent 34.5%),linear-gradient(#1E2A5C,#4D5FB8 70%,#9AB6F0)'}
 ];
 const PETS = [
   {id:'kitten',name:'Kitten',price:160,c:'#F5A65B'},{id:'puppy',name:'Puppy',price:160,c:'#C68B59'},{id:'bunny',name:'Bunny',price:160,c:'#EDE7F2'},
@@ -1142,7 +1206,9 @@ const PETACC = [
   ,{id:'petpack',name:'Pet Backpack',price:9999,learn:{t:'critters',n:10}},{id:'petmedal',name:'Gym Medal',price:9999,learn:{t:'gym',n:20}},{id:'bowtie',name:'Bow Tie',price:80},{id:'petphones',name:'Pet Headphones',price:100}
   ,{id:'ninjascarf',name:'Pet Ninja Scarf',price:9999,learn:{t:'eyesup',n:5}}
   // Polish rewards (Dec 18)
-  ,{id:'starcollar',name:'Star Collar',price:9999,learn:{t:'polish',n:3}}
+  ,{id:'starcollar',name:'Star Collar',price:9999,learn:{t:'polish',n:3}},
+  // Winter break gift (Dec 22)
+  {id:'petbeanie',name:'Tiny Snow Beanie',price:9999,gift:'winter'}
 ];
 const CATS = {hair:HAIR,hairColor:HAIRCOL,skin:SKIN,eyes:EYES,mouth:MOUTH,outfit:OUTFIT,outfitColor:OUTCOL,hat:HAT,extra:EXTRA,bg:BG,pet:PETS,petColor:PETCOL,petAcc:PETACC};
 
@@ -1408,7 +1474,8 @@ const BADGES = [
   {id:'shiny1',e:'✨',name:'Shiny Spotter',hint:'Make friends with a shiny critter'},
   {id:'shiny5',e:'🌟',name:'Shiny Hunter',hint:'Find 5 shiny critters'},
   {id:'trainerroad',e:'🎒',name:'Trainer Road Hero',hint:'Finish all 8 Trainer Road lessons'},
-  {id:'room5',e:'🛋️',name:'Room Designer',hint:'Buy 5 things for your Dream Room'}
+  {id:'room5',e:'🛋️',name:'Room Designer',hint:'Buy 5 things for your Dream Room'},
+  {id:'winter9',e:'❄️',name:'Winter Champ',hint:'Open all 9 winter calendar doors'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -1496,6 +1563,9 @@ function outfitSVG(type, oc, uid){
     default: return `<path d="${base}" fill="${cloth}" ${st}/><path d="M82,164 Q100,178 118,164" fill="none" ${st}/>`;
   }
 }
+// a snowflake (Dec 22, winter gifts)
+const SNOWFLAKE = (cx, cy, r, c='#fff') => { const arms = [0,60,120].map(a=>{ const x = Math.cos(a*Math.PI/180)*r, y = Math.sin(a*Math.PI/180)*r; return `M${(cx-x).toFixed(1)},${(cy-y).toFixed(1)} L${(cx+x).toFixed(1)},${(cy+y).toFixed(1)}`; }).join(' ');
+  return `<path d="${arms}" stroke="#22305A" stroke-width="${Math.max(4, r*.45).toFixed(1)}" stroke-linecap="round"/><path d="${arms}" stroke="${c}" stroke-width="${Math.max(2, r*.22).toFixed(1)}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${(r*.28).toFixed(1)}" fill="${c}" stroke="#22305A" stroke-width="1.5"/>`; };
 function hatSVG(h){
   const st='stroke="#22305A" stroke-width="3" stroke-linejoin="round"';
   switch(h){
@@ -1503,6 +1573,9 @@ function hatSVG(h){
     case 'beanie': return `<path d="M44,88 C44,26 156,26 156,88 Z" fill="#FF5D8F" ${st}/><rect x="40" y="76" width="120" height="18" rx="9" fill="#D93C6E" ${st}/><circle cx="100" cy="26" r="12" fill="#fff" ${st}/>`;
     case 'bow': return `<path d="M136,62 L112,44 L114,80 Z M136,62 L160,44 L158,80 Z" fill="#FF5D8F" ${st}/><circle cx="136" cy="62" r="8" fill="#D93C6E" ${st}/>`;
     case 'flowers': return [[56,74,'#FF8FB1'],[74,60,'#FFD43B'],[100,54,'#B197FC'],[126,60,'#FF8FB1'],[144,74,'#FFD43B']].map(([x,y,c])=>`<g>${[0,72,144,216,288].map(a=>`<circle cx="${(x+Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="6" fill="${c}" stroke="#22305A" stroke-width="2"/>`).join('')}<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#22305A" stroke-width="2"/></g>`).join('');
+    case 'snowbeanie': return `<path d="M44,88 C44,26 156,26 156,88 Z" fill="#74C0FC" ${st}/><rect x="40" y="76" width="120" height="18" rx="9" fill="#fff" ${st}/><circle cx="100" cy="26" r="12" fill="#fff" ${st}/>${SNOWFLAKE(100,54,13)}`;
+    case 'nyhat': return `<path d="M76,64 L100,0 L124,64 Z" fill="#2C3566" ${st}/>${STAR(100,40,6,'#FFD43B')}${STAR(90,56,4,'#FFD43B')}${STAR(110,24,4,'#FFD43B')}<circle cx="100" cy="2" r="9" fill="#FFD43B" ${st}/>`;
+    case 'icecrown': return `<path d="M60,70 L58,30 L80,50 L100,22 L120,50 L142,30 L140,70 Z" fill="#C5F0FF" ${st}/><path d="M66,64 L134,64" stroke="#74C0FC" stroke-width="5"/><circle cx="100" cy="54" r="7" fill="#4DABF7" ${st}/>${SNOWFLAKE(100,30,6)}`;
     case 'crown': return `<path d="M60,70 L58,30 L80,50 L100,22 L120,50 L142,30 L140,70 Z" fill="#FFD43B" ${st}/><circle cx="100" cy="56" r="6" fill="#FF5D8F" ${st}/><circle cx="76" cy="60" r="4" fill="#4DABF7" ${st}/><circle cx="124" cy="60" r="4" fill="#51CF66" ${st}/>`;
     case 'wizard': return `<path d="M54,74 L106,0 L146,74 Z" fill="#7048E8" ${st}/><ellipse cx="100" cy="74" rx="62" ry="12" fill="#5F3DC4" ${st}/>${STAR(104,40,9,'#FFE066')}${STAR(84,60,5,'#FFE066')}${STAR(124,58,5,'#FFE066')}`;
     // Dec 16 pack 3
@@ -1580,6 +1653,7 @@ function extraSVG(x, front){
   if(x==='clips') return STAR(64,84,9,'#FFD43B','#22305A')+STAR(80,76,7,'#FF8FB1','#22305A');
   if(x==='mustache') return `<path d="M100,128 C92,120 78,120 72,130 C78,128 82,134 90,134 C96,134 100,130 100,128 C100,130 104,134 110,134 C118,134 122,128 128,130 C122,120 108,120 100,128 Z" fill="#5C3B21" stroke="#22305A" stroke-width="2.5" stroke-linejoin="round"/>`;
   if(x==='eyepatch') return `<path d="M52,96 L150,128" stroke="#22305A" stroke-width="3"/><ellipse cx="120" cy="112" rx="14" ry="12" fill="#22305A"/>`;
+  if(x==='snowsparkle') return SNOWFLAKE(40,70,13)+SNOWFLAKE(166,84,11)+SNOWFLAKE(172,146,9)+SNOWFLAKE(30,150,9)+SNOWFLAKE(160,40,7);
   if(x==='sparkles') return STAR(40,70,13,'#FFE066','#22305A')+STAR(166,84,11,'#B197FC','#22305A')+STAR(172,146,9,'#FF8FB1','#22305A')+STAR(30,150,9,'#4DABF7','#22305A')+STAR(160,40,7,'#FFE066','#22305A');
   if(x==='starmask') return `<path d="M58,104 Q64,96 80,100 Q100,106 120,100 Q136,96 142,104 Q144,122 128,124 Q114,124 104,116 L96,116 Q86,124 72,124 Q56,122 58,104 Z" fill="#9775FA" stroke="#22305A" stroke-width="3" stroke-linejoin="round"/><ellipse cx="80" cy="112" rx="8" ry="6" fill="#fff"/><ellipse cx="120" cy="112" rx="8" ry="6" fill="#fff"/><circle cx="80" cy="112" r="4" fill="#22305A"/><circle cx="120" cy="112" r="4" fill="#22305A"/>`;
   return '';
@@ -1767,6 +1841,7 @@ function petAccSVG(a){
     case 'ninjascarf': return `<path d="M40,68 Q60,78 80,68 L80,76 Q60,86 40,76 Z" fill="#343A40" ${st}/><path d="M74,72 L90,90 L82,92 L72,78 Z" fill="#343A40" ${st}/><path d="M70,74 L80,96 L72,96 L66,80 Z" fill="#495057" ${st}/>`;
     case 'petphones': return `<path d="M37,48 C34,6 86,6 83,48" fill="none" stroke="#22305A" stroke-width="5" stroke-linecap="round"/><rect x="30" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/><rect x="77" y="40" width="13" height="19" rx="5" fill="#4C8DFF" ${st}/>`;
     case 'bell': return `<path d="M40,70 Q60,80 80,70" fill="none" stroke="#E03131" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="80" r="7" fill="#FFD43B" ${st}/><path d="M55,82 L65,82" stroke="#22305A" stroke-width="2"/><circle cx="60" cy="85" r="1.6" fill="#22305A"/>`;
+    case 'petbeanie': return `<path d="M46,24 C46,4 74,4 74,24 Z" fill="#74C0FC" ${st}/><rect x="44" y="20" width="32" height="7" rx="3.5" fill="#fff" ${st}/><circle cx="60" cy="4" r="5" fill="#fff" ${st}/>`;
     case 'partyhat': return `<path d="M64,26 L76,0 L88,26 Z" fill="#9775FA" ${st}/><path d="M68,18 L84,18 M71,10 L81,10" stroke="#FFD43B" stroke-width="3"/><circle cx="76" cy="1" r="4" fill="#FF5D8F" ${st}/>`;
     case 'petscarf': return `<path d="M36,68 Q60,80 84,68 L84,76 Q60,88 36,76 Z" fill="#4C8DFF" ${st}/><path d="M66,78 L72,96 L62,96 L60,80 Z" fill="#4C8DFF" ${st}/><path d="M42,72 L42,78 M54,76 L54,82 M66,76 L66,82 M78,72 L78,78" stroke="#fff" stroke-width="3"/>`;
     case 'sunnies': return `<rect x="38" y="42" width="20" height="14" rx="6" fill="#22305A" opacity=".92" ${st}/><rect x="62" y="42" width="20" height="14" rx="6" fill="#22305A" opacity=".92" ${st}/><path d="M58,47 L62,47" ${st}/><path d="M42,46 L48,44 M66,46 L72,44" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
@@ -1801,6 +1876,7 @@ const ICON = {
   chest:`<svg viewBox="0 0 64 56" aria-hidden="true"><rect x="6" y="22" width="52" height="30" rx="5" fill="#C67A3A" stroke="#22305A" stroke-width="3"/><path d="M6,24 Q6,6 32,6 Q58,6 58,24 Z" fill="#E09550" stroke="#22305A" stroke-width="3"/><rect x="28" y="20" width="8" height="12" rx="2" fill="#FFD43B" stroke="#22305A" stroke-width="2.5"/><path d="M6,34 H58" stroke="#22305A" stroke-width="3"/></svg>`
 };
 function bubbleArt(){return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><circle cx="58" cy="56" r="30" fill="rgba(255,255,255,.6)" stroke="#22305A" stroke-width="3"/><circle cx="24" cy="30" r="14" fill="rgba(255,255,255,.6)" stroke="#22305A" stroke-width="3"/><text x="58" y="68" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="34" fill="#22305A">f</text><circle cx="48" cy="44" r="5" fill="#fff"/></svg>`;}
+function pickArt(size){ return `<svg class="pickart" viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true"><g transform="rotate(-38 50 50)"><rect x="45.5" y="24" width="9" height="70" rx="4.5" fill="#C67A3A" stroke="#22305A" stroke-width="3"/><path d="M8,36 Q50,2 92,36 Q50,18 8,36 Z" fill="#C9D1E0" stroke="#22305A" stroke-width="3.5" stroke-linejoin="round"/><rect x="42" y="16" width="16" height="13" rx="3" fill="#8C5E33" stroke="#22305A" stroke-width="3"/></g></svg>`; }
 function shovelArt(){return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect x="58" y="6" width="9" height="56" rx="4" transform="rotate(30 62 34)" fill="#C67A3A" stroke="#22305A" stroke-width="3"/><path d="M30,60 Q20,80 34,92 Q52,92 56,74 Z" fill="#B8C4DE" stroke="#22305A" stroke-width="3"/><text x="70" y="92" font-size="30">💎</text></svg>`;}
 function keysArt(){return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="40" width="40" height="40" rx="9" fill="#fff" stroke="#22305A" stroke-width="3"/><rect x="52" y="40" width="40" height="40" rx="9" fill="#fff" stroke="#22305A" stroke-width="3"/><text x="28" y="70" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="26" fill="#22305A">f</text><text x="72" y="70" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="26" fill="#22305A">j</text><path d="M20,74 h16 M64,74 h16" stroke="#8794B8" stroke-width="3" stroke-linecap="round"/></svg>`;}
 
@@ -2734,6 +2810,9 @@ function fixPlayer(p){
   if(!p.gyms.b || typeof p.gyms.b!=='object' || Array.isArray(p.gyms.b)) p.gyms.b = {};
   for(const k of Object.keys(p.gyms.b)) if(typeof p.gyms.b[k]!=='number') delete p.gyms.b[k];
   if(typeof p.gyms.plays!=='number' || !(p.gyms.plays>=0)) p.gyms.plays = 0;
+  if(!p.winter || typeof p.winter!=='object' || Array.isArray(p.winter)) p.winter = {open:{}};   // winter calendar doors (Dec 22)
+  if(!p.winter.open || typeof p.winter.open!=='object' || Array.isArray(p.winter.open)) p.winter.open = {};
+  for(const k of Object.keys(p.winter.open)) if(typeof p.winter.open[k]!=='number') delete p.winter.open[k];
   if(!p.room || typeof p.room!=='object' || Array.isArray(p.room)) p.room = {own:[], set:{}, pets:{}};   // Dream Room (Dec 21)
   if(!Array.isArray(p.room.own)) p.room.own = []; p.room.own = p.room.own.filter(x=>typeof x==='string');
   for(const k of ['set','pets']){ if(!p.room[k] || typeof p.room[k]!=='object' || Array.isArray(p.room[k])) p.room[k] = {}; for(const s of Object.keys(p.room[k])) if(typeof p.room[k][s]!=='string') delete p.room[k][s]; }
@@ -2794,6 +2873,8 @@ function fixPlayer(p){
   for(const k of ['plays','wins','qplays','qwins']) if(typeof p.hw[k]!=='number' || !(p.hw[k]>=0)) p.hw[k] = 0;   // qplays/qwins: Quidditch (Dec 18)
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   for(const k of ['plays','wins','rw','rp']) if(typeof p.games.battle[k]!=='number' || !(p.games.battle[k]>=0)) p.games.battle[k] = 0;
+  if(!obj(p.games.minerun)) p.games.minerun = {plays:0,ores:0};   // Mine Run (Dec 22)
+  for(const k of ['plays','ores']) if(typeof p.games.minerun[k]!=='number' || !(p.games.minerun[k]>=0)) p.games.minerun[k] = 0;
   if(!Array.isArray(p.pets)) p.pets = [];
   p.pets = p.pets.filter(obj);
   if(!p.pets.length) { const pet={uid:uid(),kind:'kitten',name:'Kitty',color:'natural',acc:'none'}; p.pets.push(pet); p.activePet=pet.uid; }
@@ -2810,7 +2891,7 @@ function blankPlayer(name){
   return {id:'p'+uid(), v:2, name, created:Date.now(), updated:Date.now(), coins:40, saveGoal:null,
     avatar:{hair:'short',hairColor:'brown',skin:'s3',eyes:'dots',mouth:'smile',outfit:'tee',outfitColor:'blue',hat:'none',extra:'none',bg:'sky'},
     owned:[], pets:[], activePet:null, lessons:{}, stickers:{}, badges:{},
-    games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0,rw:0,rp:0}},
+    games:{bubble:{plays:0,best:0},dash:{plays:0,wins:0},dig:{plays:0},catch:{plays:0,caught:0},battle:{plays:0,wins:0,rw:0,rp:0},minerun:{plays:0,ores:0}},
     stats:{keys:0,correct:0,ms:0,lessonsDone:0,bestWpm:0,recentWpm:[]},
     daily:{day:'',count:0,claimed:false,gift:'',opened:''}, streak:{count:0,last:'',savers:0},
     path:{lesson:-1,m:0,plays:0},
@@ -2818,7 +2899,7 @@ function blankPlayer(name){
     tech:{quizBest:0,quizPlays:0,gymDone:0,eyesUpLessons:0,handsHome:0,shiftDone:0},
     settings:{sound:true,voice:true,size:'short',eyesUp:false,speedLevel:'gentle',autoEase:true}, ease:{lessons:{},carry:0,log:[],v:2},
     critters:{}, critEvo:{}, blocks:{}, world:{g:'',c:[],gift:0,placed:0}, gear:{own:{},eq:{}}, evoSeen:0,
-    gate:{free:0}, pay:{day:'',n:0}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, room:{own:[],set:{},pets:{}}, shiny:{}, gyms:{b:{},e:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
+    gate:{free:0}, pay:{day:'',n:0}, winter:{open:{}}, wpmLog:[], learn:{days:0,last:'',three:0,pb:0,polish:0,quiz:0,quizWk:''}, hwSeen:[], seen:{}, room:{own:[],set:{},pets:{}}, shiny:{}, gyms:{b:{},e:{},plays:0}, limit:{mins:0,lessonsFree:false,pin:'',lessonFreeMins:0}, play:{day:'',ms:0,extra:0,lms:0},
     hw:{house:'',wands:[],wand:'',plays:0,wins:0,qplays:0,qwins:0}};
 }
 
@@ -3110,7 +3191,7 @@ function gameKeysHTML(){ const L = [...new Set(gameLetters())]; let t = L.length
   return `<p class="gk">Your keys: <b>${esc(t)}</b></p>`; }
 
 /* ---------- learning path: lesson, then practice games until mastered, then the next lesson ---------- */
-const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', gyms:'Gym Leaders', duel:'Wizard Duel', quidditch:'Quidditch'};
+const GAME_NAME = {bubble:'Bubble Pop', dash:'Pet Dash', dig:'Treasure Dig', catch:'Critter Catch', battle:'Critter Battle', gyms:'Gym Leaders', duel:'Wizard Duel', quidditch:'Quidditch', minerun:'Mine Run'};
 const GAME_ORDER = ['bubble','catch','dash','battle','dig'];
 function practicing(){ const p = P.path; if(!p || p.lesson<0 || p.m>=100) return false; const L = LESSONS[p.lesson]; return !!(L && L.keys && L.kind!=='hands' && nextLesson()===nextLessonOf(p.lesson) && !lessonDone(p.lesson+1)); }
 function focusKeys(){ return practicing() ? [...LESSONS[P.path.lesson].keys.replace(/[^a-z]/g,'')] : []; }
@@ -3170,7 +3251,7 @@ function nextUnlocks(){
   { const pf = earned.findIndex(e => e.it.learn.t==='polish'); if(pf > 0 && polishList().length && !learnItems().some(([c, it]) => it.learn.t==='polish' && owns(c, it.id))) earned.unshift(earned.splice(pf, 1)[0]); }
   const rows = earned.map(e => ({cat:e.c, it:e.it, name:e.it.name, have:e.have, n:e.n, text:learnText(e.it), tag:learnIcon(e.it)+' Earn it', to: isPlayLearn(e.it) ? [PLAY_GO[e.it.learn.t][0]] : hw(e.it) ? ['hogwarts'] : ['step']}));
   // the next thing to buy with coins
-  const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !owns(c, it.id)).map(it => ({c, it})));
+  const pool = ['outfit','hat','extra','bg','petAcc','pet'].flatMap(c => CATS[c].filter(it => it.price>0 && !it.learn && !it.gift && !owns(c, it.id)).map(it => ({c, it})));
   // a pet they can buy first, then any bigger item they can buy, else the cheapest new pet to save up for
   const byPrice = (a, b) => b.it.price - a.it.price;
   const can = pool.filter(x => x.c==='pet' && x.it.price <= P.coins).sort(byPrice)[0] || pool.filter(x => x.it.price >= 100 && x.it.price <= P.coins).sort(byPrice)[0];
@@ -3326,7 +3407,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, winter9: Object.keys(P.winter.open).filter(d=>WB_DAYS.includes(d)).length>=WB_DAYS.length, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3646,7 +3727,8 @@ const NEW_TILES = [
   {act:'quid', parent:'hogwarts', ok:()=>true},
   {act:'shiftdrill', parent:'gym', ok:()=>shiftKnown()},
   {act:'gyms', parent:'', ok:()=>true},
-  {act:'room', parent:'', ok:()=>true}
+  {act:'room', parent:'', ok:()=>true},
+  {act:'minerun', parent:'', ok:()=>true}
 ];
 const newUnseen = () => P && P.seen ? NEW_TILES.filter(t => !P.seen[t.act] && t.ok()) : [];
 function markNewTiles(){
@@ -3832,7 +3914,7 @@ const fingerAcc = f => { const x = P.fingers[f]; return x && x.ok+x.miss>=15 ? x
 function trickyFinger(){ let best=null, low=1; for(const f of FINGER_ORDER){ const a=fingerAcc(f); if(a!=null && a<low && a<.95){ low=a; best=f; } } return best; }
 function trickyKeys(n=3){ return Object.entries(P.keyMiss).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>=2).slice(0,n).map(e=>e[0]); }
 /* ---- Game Coach: what each kid finds hard in games feeds a warm-up line in their lessons ---- */
-const COACH_SCREENS = ['bubble','dash','dig','catch','battle','gyms','build','duel','quidditch'];
+const COACH_SCREENS = ['bubble','dash','dig','catch','battle','gyms','build','duel','quidditch','minerun'];
 // per key: [right first try, missed, ms total, timed presses]; capitals count as '⇧'. Older results fade.
 function recGame(ch, ok, ms){
   if(!P || !P.gameKeys || !COACH_SCREENS.includes(currentScreen) || ch==null || ch===' ') return;
@@ -4092,9 +4174,15 @@ SCREENS.speed = () => {
 
 /* "New game!" card (Dec 20): points to Quidditch until the kid plays it once or taps Not now. */
 function newGameCard(){
-  if(!P.hw || P.hw.qplays > 0 || P.seen.quidcard) return '';
+  if(!P.hw || P.hw.qplays > 0 || P.seen.quidcard) return mineGameCard();
   return `<div class="card newgame"><span class="ngart">${qSnitchSVG(92)}</span><div class="ngtx"><span class="ngtag">✨ New game!</span><h3>Quidditch</h3><p>Fly a broom at Hogwarts! Type fast to score goals, then catch the Golden Snitch.</p></div>
     <div class="ngacts"><button class="btn big grass" data-act="ngplay">${gameAllowed() ? '🧹 Play Quidditch' : '😴 Play after a lesson'}</button><button class="btn small" data-act="ngno">Not now</button></div></div>`;
+}
+// Dec 22: after the Quidditch card is done, the same card points to Mine Run until the kid plays it once or taps Not now
+function mineGameCard(){
+  if(!P.games.minerun || P.games.minerun.plays > 0 || P.seen.minecard) return '';
+  return `<div class="card newgame minecard"><span class="ngart">${pickArt(84)}</span><div class="ngtx"><span class="ngtag">✨ New game!</span><h3>Mine Run</h3><p>Type words to dig down a deep shaft. Find shiny ores and use them at the crafting bench!</p></div>
+    <div class="ngacts"><button class="btn big grass" data-act="mgplay">${gameAllowed() ? '⛏️ Play Mine Run' : '😴 Play after a lesson'}</button><button class="btn small" data-act="mgno">Not now</button></div></div>`;
 }
 SCREENS.home = () => {
   hwRewardToasts(1200);
@@ -4112,6 +4200,7 @@ SCREENS.home = () => {
     ${goalCard(dc, today)}</div>
     <div class="tiles shelves">
       ${nextStepCard()}
+      ${winterCard()}
       ${newGameCard()}
       ${nextUnlocksCard()}
       <section class="shelf learn"><h2 class="shelf-h">📚 Learn</h2><div class="srow">
@@ -4126,6 +4215,7 @@ SCREENS.home = () => {
       <button class="tile catcht${lk}" data-act="catch"><h3>Critter Catch</h3><p>Clean words throw friend bubbles</p>${tileCritterArt(critterById('mossbun'))}${lkTag}</button>
       <button class="tile battlet${lk}" data-act="battle"><h3>Critter Battle</h3><p>No mistakes and every attack hits</p>${tileCritterArt(critterById('honeybuzz'))}${lkTag}</button>
       <button class="tile gymlt${lk}" data-act="gyms"><h3>Gym Leaders</h3><p>${P.games.battle.wins>=GYM_OPEN_WINS ? gymTileLine() : 'Win '+GYM_OPEN_WINS+' battles to open'}</p><span class="art gymtileart">${gymTileArt()}</span>${lkTag}</button>
+      <button class="tile minet${lk}" data-act="minerun"><h3>Mine Run</h3><p>Dig deep, find ores for crafting</p><span class="art minetileart">${pickArt()}${blockIcon('y',34)}</span>${lkTag}</button>
       </div>${gameKeysHTML()}</section>
       <section class="shelf worlds"><h2 class="shelf-h">🏰 Worlds and collections</h2><div class="srow">
       <button class="tile hogt" data-act="hogwarts"><h3>Hogwarts</h3><p>${P.hw.house ? esc(houseOf(P.hw.house).name)+' house' : 'Get sorted into a house!'}</p><p>Spells, wands and Wizard Duel</p><span class="art">${castleArt()}</span></button>
@@ -4137,7 +4227,8 @@ SCREENS.home = () => {
       </div></section>
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
-  SCR.ngplay=()=>go('quidditch'); SCR.ngno=()=>{ P.seen.quidcard = 1; save(); go('home'); };
+  SCR.winter=()=>go('winter'); SCR.ngplay=()=>go('quidditch'); SCR.ngno=()=>{ P.seen.quidcard = 1; save(); go('home'); };
+  SCR.minerun=()=>go('minerun'); SCR.mgplay=()=>go('minerun'); SCR.mgno=()=>{ P.seen.minecard = 1; save(); go('home'); };
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.gyms=()=>go('gyms'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.room=()=>go('room'); SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
@@ -4868,7 +4959,7 @@ const STUDIO_TABS = [['hair','Hair'],['hairColor','Hair color'],['skin','Skin'],
 SCREENS.studio = (tab='hair') => {
   currentScreen='studio';
   const render = () => {
-    const list = CATS[tab];
+    const list = CATS[tab].filter(it => !it.gift || owns(tab, it.id));
     const thumb = it => {
       if(tab==='hairColor'||tab==='outfitColor'||tab==='skin') return `<span class="sw" style="background:${it.c==='rainbow'?'linear-gradient(135deg,#FF6B6B,#FFD43B,#51CF66,#4DABF7,#B197FC)':it.c}"></span>`;
       if(tab==='extra' && it.chest) return avatarSVG({...P.avatar, extra:it.id}).replace('viewBox="0 0 200 244"','viewBox="40 140 120 104"');
@@ -4901,7 +4992,7 @@ SCREENS.pets = (tab='mine') => {
     if(tab==='mine') opts = P.pets.map(p=>`<button class="opt ${p.uid===P.activePet?'on':''}" data-act="pchoose" data-id="${p.uid}"><span class="th">${petSVG(p)}</span><span class="nm">${esc(p.name)}</span></button>`).join('');
     if(tab==='adopt') opts = PETS.map(k=>{ const own=owns('pet',k.id); return `<button class="opt ${own?'on':'locked'}" data-act="padopt" data-id="${k.id}"><span class="th">${petSVG({kind:k.id})}</span><span class="nm">${esc(k.name)}${own?' (yours)':''}</span>${own?'':priceTag(k)}</button>`; }).join('');
     if(tab==='color') opts = PETCOL.map(c=>{ const own=owns('petColor',c.id); return `<button class="opt ${pet.color===c.id?'on':''} ${own?'':'locked'}" data-act="pcol" data-id="${c.id}"><span class="th">${petSVG({...pet,color:c.id,acc:'none'})}</span><span class="nm">${esc(c.name)}</span>${own?'':priceTag(c)}</button>`; }).join('');
-    if(tab==='acc') opts = PETACC.map(a=>{ const own=owns('petAcc',a.id); return `<button class="opt ${pet.acc===a.id?'on':''} ${own?'':'locked'}" data-act="pacc" data-id="${a.id}"><span class="th">${petSVG({...pet,acc:a.id})}</span><span class="nm">${esc(a.name)}</span>${own?'':priceTag(a)}</button>`; }).join('');
+    if(tab==='acc') opts = PETACC.filter(a => !a.gift || owns('petAcc', a.id)).map(a=>{ const own=owns('petAcc',a.id); return `<button class="opt ${pet.acc===a.id?'on':''} ${own?'':'locked'}" data-act="pacc" data-id="${a.id}"><span class="th">${petSVG({...pet,acc:a.id})}</span><span class="nm">${esc(a.name)}</span>${own?'':priceTag(a)}</button>`; }).join('');
     app.innerHTML = topbar() + `<div class="main wrap fit"><div class="studio">
       <div class="card preview"><div class="stage" style="background:${find(BG,P.avatar.bg).css};display:grid;place-items:center"><span data-act="petme" style="width:70%;max-width:220px;display:block">${petSVG(pet).replace('class="pt"','class="ptbig" style="width:100%"')}</span></div>
         <div style="padding:10px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><b style="font-family:var(--display);font-size:28px">${esc(pet.name)}</b><span class="note">Tap ${esc(pet.name)} to give a cuddle</span><button class="btn small" data-act="prename">Rename</button>
@@ -5085,7 +5176,7 @@ function checkEvolution(){
 }
 
 /* ---------- play rounds: games are earned by doing lessons ---------- */
-const GATED_GAMES = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch'];
+const GATED_GAMES = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch','minerun'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 // after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
 const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
@@ -5144,6 +5235,83 @@ function rewardBlocks(n){
   return `<p class="blockline">+${n} blocks for your world ${got.map(id=>blockIcon(id,26)).join('')}</p>`;
 }
 const blockCount = () => Object.values(P.blocks).reduce((s,n)=>s+(n||0),0);
+
+/* ---------- Mine Run (Dec 22): type words to dig down a shaft. Ores drop into the block bag for the crafting bench. ----------
+   A clean word (no slips) breaks a block in one go. A word with a slip only cracks it, and the next word breaks it. */
+const MINE_BANDS = [['s','a','k'], ['k','t','i','a'], ['x','y','z','t']];
+const mineBand = (r, N) => r <= N*.4 ? 0 : r <= N*.75 ? 1 : 2;   // N 8: rows 1-3, 4-6, 7-8. N 6: rows 1-2, 3-4, 5-6
+const mineLayer = (r, N) => r===0 ? 'g' : ['d','s','m'][mineBand(r, N)];
+function mineOre(r, N=8){
+  const b = mineBand(r, N), t = blockTier(), band = MINE_BANDS[b];
+  let pool = band.filter(id => blockById(id).tier <= t);
+  if(b===2 && Math.random() < .12){ const up = band.filter(id => blockById(id).tier === t+1); if(up.length) pool = up; }
+  if(!pool.length) pool = ['s','a'];
+  return rnd(pool);
+}
+SCREENS.minerun = () => {
+  currentScreen='minerun';
+  const N = P.settings.size==='short' ? 6 : 8;
+  const ore = Array.from({length:N+1}, (_, r) => r===0 ? '' : (r===N || Math.random() < .45) ? mineOre(r, N) : '');
+  const words = practiceWords(2*N+4);
+  let depth = 0, cracked = false, wi = 0, typer = null, keys = 0, firstOK = 0, start = Date.now();
+  const got = [];
+  const cell = (r, c) => {
+    const lay = mineLayer(r, N), dim = `style="filter:brightness(${(1 - Math.min(r,N)*0.045).toFixed(2)})"`;
+    if(c===1 && r<=depth && r>0) return `<div class="mcell dug">${r===depth ? `<span class="mpet">${petSVG(activePet())}</span>` : ''}</div>`;
+    if(c===1 && r===0) return `<div class="mcell sky">${depth===0 ? `<span class="mpet">${petSVG(activePet())}</span>` : ''}</div>`;
+    const tgt = c===1 && r===depth+1;
+    return `<div class="mcell${tgt?' next':''}${tgt && cracked?' cracked':''}${c===1 && ore[r]?' ore':''}" ${dim}>${blockIcon(lay, 60)}${c===1 && ore[r] ? `<span class="more">${blockIcon(ore[r], 30)}</span>` : ''}${tgt && cracked ? '<svg class="mcrack" viewBox="0 0 60 60" aria-hidden="true"><path d="M8,10 L24,26 L18,34 L34,46 M24,26 L40,18 L52,30" fill="none" stroke="#22305A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</div>`;
+  };
+  const draw = () => {
+    const top = Math.max(0, Math.min(depth - 1, N - 3));
+    let h = '';
+    for(let r = top; r < top + 4; r++) for(let c = 0; c < 3; c++) h += cell(r, c);
+    $('#shaft').innerHTML = h;
+    $('#mdepth').textContent = `${depth} of ${N}`;
+    $('#mbar').style.width = Math.round(depth/N*100)+'%';
+    $('#mbag').innerHTML = got.length ? got.map(id=>blockIcon(id, 30)).join('') : '<span class="note">Nothing yet</span>';
+  };
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="mine-wrap"><div class="mshaft" id="shaft"></div>
+      <div class="card mside"><h3>⛏️ Mine Run</h3><div class="mdep">Depth <b id="mdepth"></b></div><div class="mmeter"><i id="mbar"></i></div>
+        <div class="mbagh">Ores found</div><div class="mbag" id="mbag"></div><p class="mmsg" id="mmsg">A clean word breaks a block in one go!</p></div></div>
+    <div class="card wordbox"><div class="lbl" id="wcount">Type the word to dig!</div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  const msg = t => { $('#mmsg').textContent = t; };
+  const nextWord = () => {
+    const w = words[wi % words.length]; say(w);
+    typer = makeTyper($('#line'), w, { onDone: T => {
+      keys += T.keys; firstOK += T.firstOK; wi++;
+      const clean = T.errAt.size === 0;
+      if(clean || cracked){
+        depth++; cracked = false; sfx('dig');
+        if(ore[depth]){ const id = ore[depth]; P.blocks[id] = (P.blocks[id]||0) + 1; got.push(id); sfx('coin'); msg(`You found ${blockById(id).name}!`); setTimeout(()=>say('You found '+blockById(id).name), 250); }
+        else msg(clean ? 'Clean word! One big dig.' : 'Crunch! The block broke.');
+        save();
+      } else { cracked = true; sfx('dig'); msg('Crack! One more word breaks it.'); }
+      draw();
+      if(depth >= N) return setTimeout(finish, 600);
+      keyHandler = null; setTimeout(()=>{ if(currentScreen==='minerun'){ nextWord(); keyHandler = (k,r)=>typer.key(k,r); } }, 300);
+    }});
+  };
+  const finish = () => {
+    keyHandler = null; P.games.minerun.plays++; P.games.minerun.ores += got.length; P.stats.keys += keys; P.stats.correct += firstOK;
+    const coins = N + got.length*2;
+    addCoins(coins + 3); const goal = recordActivity(Date.now()-start); const bd = checkBadges();
+    sfx('win'); confetti();
+    const pr = practiceResult(keys ? firstOK/keys : 1);
+    const counts = {}; got.forEach(id => counts[id] = (counts[id]||0) + 1);
+    openModal(`<h2>You reached the bottom!</h2>
+      <div class="mfound">${Object.keys(counts).map(id=>`<span class="mf">${blockIcon(id, 48)}<b>${counts[id]>1?'×'+counts[id]:''}</b><small>${esc(blockById(id).name)}</small></span>`).join('')}</div>
+      <p>Your ores are in your block bag. Use them at the crafting bench!</p>
+      <div class="stats"><div class="stat"><b>${got.length}</b><span>ores</span></div><div class="stat"><b>+${coins+3}</b><span>coins</span></div></div>
+      ${pr.note}${goal?`<p><b>${goal}</b></p>`:''}${savedNote()}${gameActs(pr, 'minerun', 'Dig again', '<button class="btn" data-m="craft">⚒️ Go craft</button>')}`,
+      {craft:()=>{ go('build'); setTimeout(()=>{ const t = document.querySelector('.tab[data-k="craft"]'); t && t.click(); }, 60); }, again:()=>go('minerun'), step:()=>goStep(pr.after)});
+    setTimeout(()=>badgeToasts(bd), 900);
+  };
+  draw(); nextWord(); keyHandler = (k,r)=>typer.key(k,r);
+};
 
 /* ---------- recipe unlocks ---------- */
 const UNLOCK_WHAT = {
@@ -5946,6 +6114,59 @@ SCREENS.room = (tab='wall') => {
   };
   render();
   if(!P.room.own.length) say('Welcome to your Dream Room! Buy things with your coins and make it yours.');
+};
+
+/* ---- Winter break calendar (Dec 22): one gift door a day, Dec 24 to Jan 1 (Eastern dates). A lesson that day opens
+   today's door and any missed ones. Snow items come only from these doors. ---- */
+const WB_DAYS = ['2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01'];
+const WB_GIFTS = [{cat:'hat',id:'snowbeanie',e:'❄️'}, {cat:'bg',id:'winterland',coins:25,e:'🌌'}, {coins:30,e:'🪙'}, {cat:'petAcc',id:'petbeanie',e:'🐾'}, {coins:30,e:'🪙'},
+  {cat:'extra',id:'snowsparkle',e:'✨'}, {coins:30,e:'🪙'}, {cat:'hat',id:'nyhat',e:'🎉'}, {cat:'hat',id:'icecrown',coins:50,e:'👑'}];
+let WB_DAY_OVERRIDE = '';   // previews only
+const wbToday = () => { if(WB_DAY_OVERRIDE) return WB_DAY_OVERRIDE; try{ return new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York'}).format(new Date()); }catch(e){ return dayStr(); } };
+const wbOn = () => { const t = wbToday(); return t >= WB_DAYS[0] && t <= WB_DAYS[WB_DAYS.length-1]; };
+const wbSoon = () => { const t = wbToday(); return t >= '2026-12-20' && t < WB_DAYS[0]; };
+const wbLabel = d => new Date(d+'T12:00:00').toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const wbItem = g => g.cat ? find(CATS[g.cat], g.id) : null;
+const wbGiftName = g => { const it = wbItem(g); return it ? it.name + (g.coins ? ` + ${g.coins} coins` : '') : `${g.coins} coins`; };
+const wbOpenable = () => wbOn() && lessonToday() ? WB_DAYS.filter(d => d <= wbToday() && !P.winter.open[d]) : [];
+function winterCard(){
+  if(!P.winter) return '';
+  if(wbSoon()) return `<div class="card wbcard soon"><span class="wbart">🎁</span><div class="wbtx"><h3>Winter break calendar</h3><p>Starts on <b>Dec 24</b>! A gift door every day until Jan 1. Do a lesson to open each door.</p></div></div>`;
+  if(!wbOn()) return '';
+  const ready = wbOpenable().length, n = Object.keys(P.winter.open).filter(d => WB_DAYS.includes(d)).length, todayOpen = !!P.winter.open[wbToday()];
+  return `<button class="card wbcard${ready ? ' ready' : ''}" data-act="winter"><span class="wbart">🎁</span><span class="wbtx"><b class="wbh">Winter break calendar</b><span>${ready ? `<b>${ready} door${ready>1?'s':''} ready to open!</b>` : todayOpen ? "You opened today's door. Come back tomorrow!" : "Do a lesson today to open today's door."} ${n} of ${WB_DAYS.length} opened.</span></span><span class="btn ${ready ? 'big grass' : ''}">${ready ? 'Open' : 'See doors'}</span></button>`;
+}
+SCREENS.winter = () => {
+  currentScreen = 'winter';
+  const render = () => {
+    const t = wbToday(), lt = lessonToday(), on = wbOn();
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card wbtop"><h2>🎁 Winter break calendar</h2>
+      <p>${on ? (lt ? 'You did a lesson today, so you can open today\'s door and any you missed!' : 'Do one lesson today to open today\'s door. Missed a day? A lesson opens those doors too, until Jan 1.') : 'The doors open from Dec 24 to Jan 1.'} Snow gifts only come from these doors.</p></div>
+      <div class="wbgrid">${WB_DAYS.map((d, i) => { const g = WB_GIFTS[i], it = wbItem(g), opened = P.winter.open[d], past = d <= t, can = on && lt && past && !opened;
+        if(opened) return `<div class="wbdoor open"><small>${wbLabel(d)}</small><span class="wbgift">${it ? unlockThumb(g.cat, it) : `<span class="wbcoin">${ICON.coin}</span>`}</span><b>${esc(wbGiftName(g))}</b></div>`;
+        if(can) return `<button class="wbdoor ready" data-act="wbopen" data-d="${d}"><small>${wbLabel(d)}</small><span class="wbbow">🎁</span><b>Open me!</b></button>`;
+        if(past && on) return `<div class="wbdoor wait"><small>${wbLabel(d)}</small><span class="wbbow">🎁</span><b>Do a lesson to open</b></div>`;
+        return `<div class="wbdoor shut"><small>${wbLabel(d)}</small><span class="wbbow">❄️</span><b>${past ? 'Missed' : wbLabel(d)}</b></div>`; }).join('')}</div>
+      ${on && !lt ? `<div class="acts" style="justify-content:center;margin-top:14px"><button class="btn big grass" data-act="wbles">Do today's lesson</button></div>` : ''}</div>`;
+  };
+  SCR.wbles = () => goStep({kind:'lesson', idx:nextLesson()});
+  SCR.wbopen = b => {
+    const d = b.dataset.d, i = WB_DAYS.indexOf(d); if(i < 0 || !wbOpenable().includes(d)) return;
+    const g = WB_GIFTS[i], it = wbItem(g);
+    P.winter.open[d] = Date.now();
+    if(it && !P.owned.includes(g.cat+':'+g.id)) P.owned.push(g.cat+':'+g.id);
+    save(); if(g.coins) addCoins(g.coins);
+    sfx('badge'); confetti();
+    const bd = checkBadges();
+    say(`You opened the ${wbLabel(d)} door! ${it ? `You got the ${it.name}!` : `You got ${g.coins} coins!`}`);
+    openModal(`<h2>🎁 ${esc(wbLabel(d))} door!</h2><div class="wbreveal">${it ? unlockThumb(g.cat, it) : `<span class="wbcoin big">${ICON.coin}</span>`}</div><p class="big"><b>${esc(wbGiftName(g))}</b></p>
+      ${it ? `<p class="note">A snow gift you can only get this week. Find it in ${g.cat==='petAcc' ? 'Pets' : 'Dress Up'}.</p>` : ''}
+      <div class="acts">${it ? `<button class="btn" data-m="wear">${g.cat==='petAcc' ? 'Go to Pets' : 'Go to Dress Up'}</button>` : ''}<button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`,
+      {ok: () => { closeModal(); render(); }, wear: () => { closeModal(); go(g.cat==='petAcc' ? 'pets' : 'studio', g.cat==='petAcc' ? 'acc' : g.cat); }});
+    setTimeout(() => badgeToasts(bd), 1200);
+  };
+  render();
+  if(wbOpenable().length) say(`You have ${wbOpenable().length === 1 ? 'a door' : wbOpenable().length + ' doors'} to open!`);
 };
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
