@@ -27,11 +27,11 @@ def reset(kind):
     wd=bpy.data.worlds.new('w'); s.world=wd; wd.use_nodes=True
     b=wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground')
     b.inputs[0].default_value=(.80,.88,1,1); b.inputs[1].default_value=.55
-    W,H,px,cx,cz,t=dict(av=(200,244,50,0,(242-122)/50,(0,0,2)),pet=(120,120,35,0,(116-60)/35,(0,0,1.4)),gear=(48,48,14,0,0,(0,0,0)))[kind]
-    q=dict(av=2.3,pet=3.2,gear=4)[kind]*SCALE; s.render.resolution_x=round(W*q); s.render.resolution_y=round(H*q)
+    W,H,px,cx,cz,t=dict(av=(200,244,50,0,(242-122)/50,(0,0,2)),pet=(120,120,35,0,(116-60)/35,(0,0,1.4)),gear=(48,48,14,0,0,(0,0,0)),broom=(220,46,50,0,0,(0,0,0)),snitch=(80,44,22,0,0,(0,0,0)))[kind]
+    q=dict(av=2.3,pet=3.2,gear=4,broom=3,snitch=4)[kind]*SCALE; s.render.resolution_x=round(W*q); s.render.resolution_y=round(H*q)
     d=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',d); bpy.context.collection.objects.link(o); d.type='ORTHO'; d.sensor_fit='VERTICAL'; d.ortho_scale=H/px
     e=math.radians(5); o.location=(cx,-30*math.cos(e),cz+30*math.sin(e)); o.rotation_euler=(math.pi/2-e,0,0); s.camera=o
-    k=1 if kind!='gear' else .9
+    k=1 if kind in('av','pet') else .9
     light((t[0]-3.5,-5.5,t[2]+4.4),6,430*k,(1,.95,.88),t); light((5,-4,t[2]+.9),6,170*k,(.88,.92,1),t); light((1,5,t[2]+4.4),5,200*k,(1,.95,.9),t)
 def mat(col,rough=.95,bump=.3,blobs=(),stripes=None,gloss=False,emit=0,sheen=.25,noise=60):
     m=bpy.data.materials.new('m'); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links

@@ -96,6 +96,21 @@ loads only the ones it shows). They sit in `assets/critters/` because the play.n
   Needs `pip install bpy numpy pillow`.
 - To go back to the drawings only: revert the commit that changed `index.html`. The pictures can stay.
 
+## Soft clay critters, bench icons and broom (December 2026)
+
+All 67 critters in all three forms are clay pictures too: `assets/critters/clay-cr_{id}-{form}.webp` (201 files, about 3.5 MB),
+plus `clay-q_broom.webp` and `clay-q_snitch.webp`. The second clay block in `index.html` replaces `critterSVG` and `gearSVG`:
+the ground shadow, evolution glow, sparkles and shiny colors are still added in code, so shiny critters need no pictures of
+their own. Bench icons reuse the gear pictures; a helmet's icon is the worn helmet, cropped.
+
+- The order of what shows is: clay picture, then the painted picture (above), then the drawing. The start-up test file is
+  `clay-cr_mossbun-0.webp`. A new critter with no clay picture just uses the next one down.
+- `tools/clay/critters.py` builds every critter from the same attributes the game uses (`critters.json` is a dump of
+  `CRITTERS` with each form's changes) plus `KIND`, which says what animal or plant parts it gets. Hippogriff, Humplet, Niffler and
+  Qwertle have builders of their own (`quad`, `digger`, `keyturtle`). `quid.py` makes the broom and ball. After
+  `export.py`, `merge.py` adds the new pictures and places to `CLAY`.
+- To go back to the painted critters: revert the commit that added this block to `index.html`.
+
 ## Character, pet, and critter shading
 
 `avatarSVG(av, cls)` draws the kid. `gearAvatarSVG(av, eq, cls)` calls it (and hides the hat when a helmet is equipped), then adds the held item and shield. `faceSVG(av)` is the same drawing with a tighter view box for the round face in the top bar. `petSVG(pet, cls, stage)` draws every pet. `critterSVG(c, cls)` draws every critter in Critter Catch, Critter Battle, the Critter Book, and the home tiles.

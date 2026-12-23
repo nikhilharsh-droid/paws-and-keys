@@ -18,7 +18,7 @@ def tints(n):
 def one(n):
     z=np.load(f'{RAW}/{n}.npz'); a=z['a'].astype(np.float32); t=tints(n) if z['B'].shape[0]>1 and np.abs(z['B'].astype(np.float32)[a>.5]).max()>.02 else None
     ys,xs=np.where(a>.02); h,w=a.shape; x0,x1,y0,y1=max(0,xs.min()-1),min(w,xs.max()+2),max(0,ys.min()-1),min(h,ys.max()+2)
-    H=48 if n[:2]=='g_' else 120 if n[:3] in('pa_','fm_') or n[:4]=='pet_' else 244; q=H/h; size=0
+    H=48 if n[:2]=='g_' else 46 if n=='q_broom' else 44 if n=='q_snitch' else 120 if n[:3] in('pa_','fm_','cr_') or n[:4]=='pet_' else 244; q=H/h; size=0
     for c,v in (t or {'':None}).items():
         im=make(n,v).crop((x0,y0,x1,y1)); f=f'{DST}/{n.lower()}{"-"+c if c else ""}.webp'; im.save(f,quality=84,alpha_quality=88,method=5); size+=os.path.getsize(f)
     return n,[round(float(v)*q,2) for v in(x0,y0,x1-x0,y1-y0)]+([1] if t else []),len(t or [1]),size
