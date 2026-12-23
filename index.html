@@ -1040,6 +1040,12 @@ svg.blink .av-eyes{transform:scaleY(.1)}
 /* weekly quiz (Dec 18) */
 .quizwk{background:#E6FCF5;border:3px solid #20C997;border-radius:14px;padding:8px 12px}
 .tile .qwk{margin-top:6px;font-weight:700}
+/* Dec 23: soft clay characters are full figures, so they stand inside the picture instead of being cut at the chest */
+.stage .av.clay{left:1%;bottom:2%;width:74%;max-width:300px;max-height:97%}
+.stage-card .stage .pt.clay{right:0;bottom:2%;width:44%;max-width:170px}
+.pcard .pic .av.clay{left:-4px;bottom:2px;width:114px}
+.buddy .av.clay{width:138px}
+svg.clay image{image-rendering:auto}
 </style>
 </head><body>
 <div id="app"></div>
@@ -2694,6 +2700,77 @@ function blockIcon(id, size=28){ return `<svg viewBox="-3 -3 31 31" width="${siz
 
 // gradients and patterns the blocks use, put in the page once
 (function(){ if(typeof document==='undefined' || document.getElementById('blockdefs')) return; const d = document.createElement('div'); d.innerHTML = `<svg id="blockdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false">${BLOCK_DEFS}</svg>`; document.body.appendChild(d.firstChild); })();
+/* where each clay picture sits: x, y, width, height, and 1 when it comes in several colours. Made by look3d-work/render/export.py */
+const CLAY = {"arms":[49.15,140.05,101.78,71.76,1],"br_base":[71.33,90.47,57.41,5.65,1],"br_worry":[71.33,85.68,57.85,12.61,1],"ex_cheekstars":[61.76,116.56,77.42,17.83],"ex_clips":[53.93,63.5,28.71,23.49],"ex_eaglegoggles":[45.23,92.21,109.6,39.58],"ex_earpencil":[143.53,60.02,21.75,72.63],"ex_eyepatch":[58.28,71.33,97.86,53.5],"ex_freckles":[66.11,120.04,67.85,10.0],"ex_glasses":[46.1,94.82,107.86,34.36],"ex_goldstar":[107.43,168.32,17.83,26.97],"ex_lightning":[109.6,75.24,10.87,17.83],"ex_medal":[83.94,157.01,32.19,46.1],"ex_monocle":[101.34,95.25,37.4,74.37],"ex_mustache":[75.68,123.52,48.71,10.0],"ex_owlpal":[129.18,131.35,34.8,44.8],"ex_paint":[60.89,116.56,77.42,17.83],"ex_roundglasses":[46.97,96.99,106.56,30.01],"ex_scarf":[71.33,148.75,57.85,58.72],"ex_scarfG":[71.33,148.75,57.85,58.72],"ex_scarfH":[71.33,148.75,57.85,58.72],"ex_scarfR":[71.33,148.75,57.85,58.72],"ex_scarfS":[71.33,148.75,57.85,58.72],"ex_shades":[46.1,98.3,107.86,31.32],"ex_snitch":[137.44,56.11,61.33,23.49],"ex_snowsparkle":[18.7,30.01,164.84,127.0],"ex_sparkles":[18.7,30.88,164.84,124.83],"ex_starmask":[47.41,97.43,105.25,26.53],"ex_sweatband":[40.01,66.11,120.04,24.79],"ex_whiskers":[44.8,118.74,110.47,16.09],"eye_dots":[72.2,98.73,55.67,25.23],"eye_happy":[69.59,104.82,60.89,11.74],"eye_sparkly":[66.98,91.34,66.11,34.36],"eye_starry":[70.46,99.17,59.15,23.05],"fm_fstar":[53.44,26.56,13.12,12.5],"fm_halo":[38.44,7.19,43.12,8.44],"fm_heart":[53.44,93.44,13.12,12.19],"fm_wbig":[14.69,35.62,90.62,57.81],"fm_wrain":[14.69,35.62,90.62,57.81],"fm_wsmall":[21.25,51.25,77.5,35.94],"g_brickshield":[6.5,3.5,35.0,42.0],"g_crystalsword":[7.0,8.5,32.75,32.5],"g_goldshield":[6.5,3.5,35.0,42.0],"g_goldsword":[7.0,8.5,32.75,32.5],"g_iceshield":[6.5,3.5,35.0,42.0],"g_lavahammer":[9.75,1.5,35.0,41.25],"g_rainbowshield":[6.5,3.5,35.0,42.0],"g_starwand":[10.75,4.75,29.5,40.0],"g_stonesword":[7.0,8.5,32.75,32.5],"g_woodshield":[6.5,3.5,35.0,42.0],"g_woodsword":[7.0,8.5,32.75,32.5],"hat_beanie":[33.93,20.88,132.22,75.68],"hat_beret":[37.84,32.62,134.4,57.41],"hat_bow":[108.73,40.88,56.54,35.66],"hat_bunnyears":[40.01,3.04,120.04,100.47],"hat_cap":[38.71,36.1,125.26,60.46],"hat_catears":[40.01,20.01,120.04,83.51],"hat_chef":[41.75,0.0,120.04,90.47],"hat_cowboy":[8.26,28.71,183.54,64.81],"hat_crown":[52.19,23.05,95.25,47.41],"hat_flowers":[44.8,56.98,110.91,24.36],"hat_g_crystalcrown":[52.19,23.05,95.25,47.41],"hat_g_goldhelm":[34.8,15.22,130.48,80.03],"hat_g_hayhat":[15.22,37.84,170.06,63.07],"hat_g_pumpkinhelm":[37.4,22.18,125.26,78.72],"hat_gradcap":[22.18,26.1,155.71,61.33],"hat_headphones":[28.27,40.01,143.53,90.9],"hat_icecrown":[52.19,23.05,95.25,47.41],"hat_keycrown":[49.58,30.01,100.91,40.88],"hat_laurel":[41.75,61.33,116.56,25.66],"hat_ninjaband":[40.45,65.24,148.75,35.66],"hat_nyhat":[71.33,2.61,57.41,58.28],"hat_party":[71.33,2.61,57.41,58.28],"hat_pirate":[22.18,27.84,155.71,65.68],"hat_propeller":[37.84,21.75,124.39,70.89],"hat_safari":[16.96,36.1,166.15,61.33],"hat_santa":[32.62,18.7,156.14,79.59],"hat_snowbeanie":[33.93,20.88,132.22,75.68],"hat_sortinghat":[15.66,0.87,167.02,91.77],"hat_starhalo":[47.41,26.53,105.25,18.7],"hat_startip":[11.31,6.09,177.45,85.25],"hat_thinkcap":[35.23,2.61,129.61,92.64],"hat_tiara":[44.8,40.01,110.47,36.1],"hat_trainercap":[41.75,36.1,122.22,60.46],"hat_viking":[17.83,19.57,164.41,73.94],"hat_wizard":[11.31,0.0,177.45,91.34],"hb_bob":[37.4,59.15,125.26,103.52,1],"hb_buns":[39.14,33.06,121.78,43.93,1],"hb_curly":[22.62,26.1,154.84,134.4,1],"hb_long":[27.84,76.98,144.4,127.0,1],"hb_pigtails":[7.83,92.21,184.41,80.03,1],"hb_ponytail":[127.87,51.76,66.11,115.26,1],"hb_puff":[62.2,6.09,75.68,69.59,1],"head":[39.58,56.98,120.91,99.6,1],"hf_bob":[35.66,47.41,128.74,101.78,1],"hf_braids":[36.1,47.41,127.87,175.71,1],"hf_buns":[43.06,47.41,113.52,83.07,1],"hf_curly":[41.75,42.19,117.87,88.29,1],"hf_long":[36.1,47.41,127.87,117.43,1],"hf_pigtails":[36.97,47.41,125.7,83.07,1],"hf_ponytail":[43.06,47.41,113.52,83.07,1],"hf_puff":[43.06,47.41,113.52,83.07,1],"hf_short":[43.06,47.41,113.52,83.07,1],"hf_spiky":[30.01,25.66,140.05,104.82,1],"hs_bob":[40.01,56.98,120.04,90.9],"hs_braids":[40.45,56.98,118.74,99.17],"hs_buns":[40.45,56.98,118.74,67.85],"hs_curly":[40.45,56.98,118.74,67.85],"hs_long":[39.58,56.98,120.48,89.6],"hs_pigtails":[40.45,56.98,119.17,67.85],"hs_ponytail":[40.45,56.98,118.74,67.85],"hs_puff":[40.45,56.98,118.74,67.85],"hs_short":[40.45,56.98,118.74,67.85],"hs_spiky":[40.45,56.98,119.17,67.85],"hts_beanie":[40.01,47.84,119.61,73.5],"hts_beret":[43.06,47.84,116.56,63.5],"hts_bow":[92.21,48.28,60.02,38.71],"hts_bunnyears":[41.75,47.84,116.13,59.15],"hts_cap":[41.32,47.84,118.3,85.25],"hts_catears":[41.32,47.84,117.0,60.89],"hts_chef":[45.67,47.84,108.3,58.28],"hts_cowboy":[40.01,47.84,120.04,91.77],"hts_crown":[53.5,47.84,93.08,28.27],"hts_flowers":[45.23,54.37,108.73,41.32],"hts_g_crystalcrown":[53.93,47.84,92.64,27.4],"hts_g_goldhelm":[40.01,47.84,119.61,69.16],"hts_g_hayhat":[40.01,47.84,120.04,92.64],"hts_g_pumpkinhelm":[43.93,47.84,113.95,62.63],"hts_gradcap":[43.49,47.84,112.21,56.98],"hts_headphones":[39.58,47.84,120.48,84.38],"hts_icecrown":[54.8,47.84,90.9,26.97],"hts_keycrown":[50.02,47.84,100.47,33.49],"hts_laurel":[45.23,59.15,110.04,50.45],"hts_ninjaband":[43.06,54.37,117.0,60.89],"hts_nyhat":[70.02,47.84,63.07,13.48],"hts_party":[70.02,47.84,63.07,13.48],"hts_pirate":[40.01,47.84,119.61,77.85],"hts_propeller":[40.88,47.84,117.87,65.68],"hts_safari":[40.01,47.84,120.04,90.47],"hts_santa":[40.01,47.84,120.04,69.59],"hts_snowbeanie":[40.01,47.84,118.74,69.16],"hts_sortinghat":[40.01,47.84,120.04,89.16],"hts_starhalo":[61.33,47.84,83.07,22.62],"hts_startip":[40.01,47.84,120.04,108.3],"hts_thinkcap":[40.01,47.84,119.61,68.72],"hts_tiara":[47.41,50.89,102.65,36.97],"hts_trainercap":[43.49,47.84,116.13,85.25],"hts_viking":[40.01,47.84,119.17,68.72],"hts_wizard":[40.01,47.84,120.04,108.3],"mo_grin":[88.29,128.31,23.49,12.61],"mo_happy":[86.12,127.87,27.84,14.79],"mo_ooh":[93.51,126.13,13.05,16.09],"mo_smile":[89.6,129.61,20.88,7.39],"mo_tongue":[89.6,129.61,20.88,15.66],"mo_worry":[90.47,131.79,19.14,5.65],"of_astro":[46.1,152.66,107.86,91.34,1],"of_champjacket":[46.97,151.36,106.12,92.64,1],"of_cloak":[40.88,151.79,118.3,92.21,1],"of_dress":[51.76,153.1,96.56,90.9,1],"of_explorer":[54.37,152.23,91.34,91.77,1],"of_hero":[37.4,153.1,124.83,90.9,1],"of_hoodie":[46.97,146.57,106.12,97.43,1],"of_jersey":[52.19,153.1,95.69,90.9,1],"of_karate":[40.88,153.1,118.3,90.9,1],"of_overalls":[54.37,152.23,91.34,91.77,1],"of_pajamas":[46.97,153.1,106.12,90.9,1],"of_quidkit":[44.8,153.1,110.47,90.9,1],"of_raincoat":[40.88,145.27,118.3,98.73,1],"of_robe":[40.01,153.1,120.04,90.9,1],"of_star":[46.97,153.1,106.12,90.9,1],"of_stripes":[54.37,153.1,91.34,90.9,1],"of_suit":[46.97,153.1,106.12,90.9,1],"of_sweater":[46.97,152.23,106.12,91.77,1],"of_tee":[54.37,153.1,91.34,90.9,1],"of_wizsweater":[46.97,152.23,106.12,91.77,1],"pa_bandana":[35.62,64.69,48.75,27.5],"pa_bell":[35.94,65.0,48.12,20.0],"pa_bow":[66.56,16.56,29.69,18.44],"pa_bowtie":[37.19,65.94,45.62,14.38],"pa_cape":[12.19,65.94,95.62,46.56],"pa_capef":[35.94,65.0,48.12,12.5],"pa_crown":[42.81,8.12,34.38,22.81],"pa_flower":[70.31,18.75,20.31,19.69],"pa_gradcap":[33.75,11.25,52.5,24.06],"pa_housescarfG":[34.06,63.44,51.88,30.0],"pa_housescarfH":[34.06,63.44,51.88,30.0],"pa_housescarfR":[34.06,63.44,51.88,30.0],"pa_housescarfS":[34.06,63.44,51.88,30.0],"pa_ninjascarf":[34.38,63.75,70.0,38.75],"pa_partyhat":[51.25,3.12,27.5,28.12],"pa_petbeanie":[37.5,5.62,45.0,29.06],"pa_petmedal":[44.06,66.56,31.88,30.31],"pa_petpack":[41.88,62.5,60.62,33.75],"pa_petphones":[19.69,15.0,80.62,45.0],"pa_petscarf":[34.06,63.44,51.88,30.0],"pa_petwizhat":[33.44,2.19,53.12,30.0],"pa_specs":[28.75,37.81,62.5,22.81],"pa_starcollar":[35.94,65.0,48.12,19.38],"pa_sunnies":[28.12,40.31,63.75,17.81],"pa_tophat":[37.5,0.62,45.31,30.62],"pet_axolotl":[7.5,17.19,106.56,101.56,1],"pet_bunny":[28.12,3.12,70.94,115.94,1],"pet_dragon":[4.06,9.06,111.88,110.0,1],"pet_fox":[28.12,5.94,91.88,113.12,1],"pet_hamster":[25.94,17.19,68.12,101.56,1],"pet_hedgehog":[16.56,9.69,86.56,109.06,1],"pet_kitten":[23.44,12.81,88.75,106.25,1],"pet_koala":[13.12,19.38,93.44,99.38,1],"pet_lamb":[16.25,12.5,87.5,106.25,1],"pet_monkey":[16.25,14.38,93.12,104.38,1],"pet_owl":[26.25,11.56,67.5,106.88,1],"pet_panda":[27.19,17.5,65.62,101.25,1],"pet_penguin":[22.81,22.81,74.38,95.94,1],"pet_phoenix":[6.88,7.81,110.62,110.62,1],"pet_puppy":[16.88,22.81,86.25,96.25,1],"pet_redpanda":[28.75,16.25,88.75,102.5,1],"pet_seal":[19.38,22.81,99.06,95.31,1],"pet_toad":[20.94,22.19,77.81,96.56,1],"pet_turtle":[19.06,22.81,81.88,96.25,1],"pet_unicorn":[23.44,8.12,94.06,110.94,1]};
+/* ---- Soft clay characters (Dec 23) ----
+   Players, their hair, clothes, hats and extras, and all pets as still pictures made once in Blender (look3d-work/render).
+   A character is a stack of small pictures, assets/critters/clay-*.webp, in the same 200 x 244 box (pets 120 x 120) as the drawings
+   they replace, so sizes, crops, moods and saves stay as they were. CLAY (clay-list.js) says where each picture sits.
+   If the pictures can't load, every character goes back to its drawing. */
+let clayOk = typeof CLAY === 'object';
+(() => { if(!clayOk || typeof Image==='undefined') return; const t = new Image(); t.onerror = () => { clayOk = false; if(typeof currentScreen!=='undefined' && typeof go==='function' && ['profiles','home'].includes(currentScreen)) go(currentScreen); }; t.src = 'assets/critters/clay-head-s3.webp'; })();
+const CLAY_COVER = new Set(['cap','beanie','snowbeanie','wizard','startip','safari','viking','trainercap','thinkcap','beret','sortinghat','santa','chef','cowboy','propeller','pirate','gradcap','g_hayhat','g_pumpkinhelm','g_goldhelm']);
+const CLAY_CHEST = new Set(['goldstar','medal','owlpal','scarf','scarfG','scarfH','scarfR','scarfS']);
+const CLAY_FACE = new Set(['freckles','paint','cheekstars','whiskers']);
+// one picture; `col` picks the colour when it comes in several
+function clayImg(name, col){
+  const b = CLAY[name]; if(!b) return '';
+  return `<image href="assets/critters/clay-${name.toLowerCase()}${b[4] ? '-' + col : ''}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/>`;
+}
+const drawnAvatarSVG = avatarSVG, drawnPetSVG = petSVG;
+avatarSVG = function(av, cls='av'){
+  if(!clayOk) return drawnAvatarSVG(av, cls);
+  const u = ++_sid, alive = /\balive\b/.test(cls);
+  const hair = find(HAIR, av.hair).id, hc = find(HAIRCOL, av.hairColor).id, skin = find(SKIN, av.skin).id;
+  const eyes = find(EYES, av.eyes).id, mouth = find(MOUTH, av.mouth).id, fit = find(OUTFIT, av.outfit).id, oc = find(OUTCOL, av.outfitColor).id;
+  const hat = av.hat || 'none', x = av.extra || 'none', cover = CLAY_COVER.has(hat);
+  const under = s => cover && s ? `<g clip-path="url(#ch${u})">${s}</g>` : s;   // hair stays inside a hat that covers the head
+  const back = clayImg('hb_'+hair, hc);
+  return `<svg class="${cls} clay" viewBox="0 0 200 244" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${cover ? `<clipPath id="ch${u}"><rect x="-20" y="80" width="240" height="170"/></clipPath>` : ''}<radialGradient id="cs${u}"><stop offset="0" stop-color="#1B2444" stop-opacity=".42"/><stop offset="1" stop-color="#1B2444" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="100" cy="237" rx="50" ry="8" fill="url(#cs${u})"/>
+  ${['buns','puff','curly'].includes(hair) ? under(back) : back}
+  ${clayImg('arms', skin)}${clayImg('of_'+fit, oc)}${CLAY_CHEST.has(x) ? clayImg('ex_'+x) : ''}
+  ${clayImg('head', skin)}${CLAY_FACE.has(x) ? clayImg('ex_'+x) : ''}
+  <g class="av-basebrows">${clayImg('br_base', hc)}</g>
+  <g class="av-eyes">${clayImg('eye_'+eyes)}</g>${alive ? `<g class="av-cheereyes">${clayImg('eye_happy')}</g><g class="av-brows">${clayImg('br_worry', hc)}</g>` : ''}
+  <g class="av-mouth">${clayImg('mo_'+mouth)}</g>${alive ? `<g class="av-happy">${clayImg('mo_happy')}</g><g class="av-worry">${clayImg('mo_worry')}</g>` : ''}
+  ${under(clayImg('hs_'+hair) + clayImg('hf_'+hair, hc))}
+  ${x!=='none' && !CLAY_CHEST.has(x) && !CLAY_FACE.has(x) ? clayImg('ex_'+x) : ''}
+  ${hat!=='none' ? `<g opacity=".5">${clayImg('hts_'+hat)}</g>` + clayImg('hat_'+hat) : ''}
+  </svg>`;
+};
+function clayForm(stage, u){   // the same growth steps as formOverlay: wings, heart, star, halo, glow, sparkles
+  let back = '', front = '';
+  const ac = stage>=6 ? '#B9A3FF' : '#FFF3B0';
+  if(stage>=4) back += `<defs><radialGradient id="aura${u}"><stop offset="0" stop-color="${ac}" stop-opacity=".9"/><stop offset="1" stop-color="${ac}" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="66" r="58" fill="url(#aura${u})"/>`;
+  if(stage>=5) back += clayImg('fm_halo');
+  if(stage>=2) back += clayImg(stage>=7 ? 'fm_wrain' : stage>=3 ? 'fm_wbig' : 'fm_wsmall');
+  if(stage>=1) front += clayImg('fm_heart');
+  if(stage>=3) front += clayImg('fm_fstar');
+  if(stage>=4) front += STAR(12,20,5,'#FFD43B')+STAR(108,16,4,'#FFD43B')+STAR(106,102,4,'#FFD43B')+STAR(13,98,3.5,'#FFD43B');
+  if(stage>=6) front += `<g fill="#fff">${[[20,40],[102,44],[16,72],[106,74],[40,8],[84,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g>`;
+  if(stage>=8) front += `<ellipse cx="60" cy="103" rx="54" ry="12" fill="none" stroke="#FFD43B" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/>` + STAR(6,60,4,'#FF9FCB') + STAR(114,60,4,'#9FE3FF');
+  return {back, front};
+}
+petSVG = function(pet, cls='pt', stage){
+  if(!clayOk) return drawnPetSVG(pet, cls, stage);
+  const u = ++_sid, kind = find(PETS, pet.kind).id, col = find(PETCOL, pet.color||'natural').id;
+  const stg = typeof stage==='number' ? stage : (typeof petStage==='function' ? petStage(pet) : 0);
+  const fo = stg>0 ? clayForm(stg, u) : {back:'', front:''}, sc = [0.86,0.92,0.97,1,1][Math.max(0,Math.min(4,stg))];
+  let acc = pet.acc || 'none';
+  if(acc==='housescarf') acc += (typeof P!=='undefined' && P && P.hw && ['G','H','R','S'].includes(P.hw.house)) ? P.hw.house : 'G';
+  return `<svg class="${cls} clay" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="cs${u}"><stop offset="0" stop-color="#1B2444" stop-opacity=".42"/><stop offset="1" stop-color="#1B2444" stop-opacity="0"/></radialGradient></defs>${fo.back}<g transform="translate(${(60*(1-sc)).toFixed(1)} ${(118*(1-sc)).toFixed(1)}) scale(${sc})"><ellipse cx="60" cy="114" rx="36" ry="6" fill="url(#cs${u})"/>${acc==='cape' ? clayImg('pa_cape') : ''}${clayImg('pet_'+kind, col)}${acc==='none' ? '' : clayImg('pa_'+(acc==='cape' ? 'capef' : acc))}</g>${fo.front}</svg>`;
+};
+// the crafted gear on a clay player: helmet on the head, shield and held item at the hands
+const drawnGearAvatarSVG = gearAvatarSVG;
+gearAvatarSVG = function(av, eq, cls='av'){
+  if(!clayOk) return drawnGearAvatarSVG(av, eq, cls);
+  eq = eq || {};
+  const h = gearById(eq.h), s = gearById(eq.s), w = gearById(eq.w);
+  const over = (s ? `<g transform="translate(-22 142) scale(1.75)">${clayImg('g_'+s.id)}</g>` : '') + (w ? `<g transform="translate(126 116) scale(1.95)">${clayImg('g_'+w.id)}</g>` : '');
+  return avatarSVG(h ? Object.assign({}, av, {hat:'g_'+h.id}) : av, cls).replace('viewBox="0 0 200 244"', 'viewBox="-38 0 276 244"').replace(/<\/svg>\s*$/, over + '</svg>');
+};
+const hatPicture = h => clayOk ? clayImg('hat_'+h) : hatSVG(h);
 /* ===== Paws & Keys: app ===== */
 const STORE_KEY = 'pawsandkeys.v1';
 let DB = {players:{}, order:[], last:null};
@@ -6585,7 +6662,7 @@ SCREENS.hogwarts = () => {
 function sortingHat(){
   const H = {no: closeModal, hat: ()=>pickHouse(rnd(HOUSES).id, true)};
   HOUSES.forEach(h=>{ H['h_'+h.id] = ()=>pickHouse(h.id, false); });
-  openModal(`<div style="width:110px;margin:0 auto"><svg viewBox="40 -6 120 100" width="110" height="92" aria-hidden="true">${hatSVG('wizard')}</svg></div>
+  openModal(`<div style="width:110px;margin:0 auto"><svg viewBox="40 -6 120 100" width="110" height="92" aria-hidden="true">${hatPicture('wizard')}</svg></div>
     <h2>Which house is yours?</h2><p>Pick one, or let the hat choose for you.</p>
     <div class="housepick">${HOUSES.map(h=>`<button class="hp-b" data-m="h_${h.id}" style="--hc:${h.col};--hc2:${h.c2}"><span class="hp-e">${h.e}</span><b>${esc(h.name)}</b><small>${esc(h.what)}</small></button>`).join('')}</div>
     <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grape" data-m="hat" data-default>🎩 Let the hat choose</button></div>`, H);
