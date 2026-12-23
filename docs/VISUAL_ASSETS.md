@@ -76,6 +76,26 @@ the spot its drawing used. The OpenRouter key is read from the server's private 
 every call's cost is logged. All art is original: prompts ask the model to keep the game's own designs and not
 resemble any existing creature.
 
+## Soft clay kids, pets and gear (December 2026)
+
+The kid, all dress-up items, the 20 pets and the gear on the player are small stacks of 3D clay pictures, made once in
+Blender (free, no paid image service) and saved as `assets/critters/clay-*.webp` (804 files, about 5 MB in all; a page
+loads only the ones it shows). They sit in `assets/critters/` because the play.nikhilharsh.com Worker already serves
+`.webp` from there. File names must be lower case, or that Worker refuses them.
+
+- `CLAY` in `index.html` lists every picture: its place in the drawing's box and its layer. `clayImg(name, color)` turns
+  one entry into an `<image>`; the file is `clay-{name}.webp`, or `clay-{name}-{color}.webp` when it comes in colors.
+- The clay code replaces `avatarSVG`, `petSVG` and `gearAvatarSVG` with versions that stack those pictures in the same
+  boxes (kid 200x244, pet 120x120, gear 48x48), so every size, animation and screen works as before. Ids in the catalogs
+  and in saves did not change.
+- The old drawings are still there. When the page starts it loads `clay-head-s3.webp` once; if that fails, everything
+  goes back to the drawings described below. An item with no clay picture also needs its drawing, so keep both.
+- To add an item: model it in `tools/clay/` (`avatar.py`, `pets.py` or `gear.py`; `eng.py` holds the camera, light and
+  clay material), run it with `CLAYOUT=dir SAMPLES=40 python3 avatar.py name`, then
+  `CLAYOUT=dir python3 export.py OUT/clay`, which writes the pictures and a new `clay-list.js` for `CLAY`.
+  Needs `pip install bpy numpy pillow`.
+- To go back to the drawings only: revert the commit that changed `index.html`. The pictures can stay.
+
 ## Character, pet, and critter shading
 
 `avatarSVG(av, cls)` draws the kid. `gearAvatarSVG(av, eq, cls)` calls it (and hides the hat when a helmet is equipped), then adds the held item and shield. `faceSVG(av)` is the same drawing with a tighter view box for the round face in the top bar. `petSVG(pet, cls, stage)` draws every pet. `critterSVG(c, cls)` draws every critter in Critter Catch, Critter Battle, the Critter Book, and the home tiles.
