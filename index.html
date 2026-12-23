@@ -883,6 +883,40 @@ svg.shiny .shinyspark{animation:shinytw 1.6s ease-in-out infinite}
 .mfound .mf{display:flex;flex-direction:column;align-items:center;gap:2px}
 .mfound small{font-size:13px}
 @media (max-width:640px){.mine-wrap{gap:8px}.mside{min-width:120px;padding:8px}.mside h3{font-size:18px}}
+/* Critter trading (Dec 23) */
+.trtop{padding:12px 16px;margin-bottom:12px}.trtop h2{margin:0 0 4px}.trtop p{margin:0}
+.trwho{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.trfriend{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;cursor:pointer;font:inherit;color:inherit;border:3px solid var(--line);min-width:140px}
+.trfriend .trface svg{width:90px;height:90px}
+.trcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.trcol{padding:10px 12px;min-width:0}.trcol h3{margin:0 0 8px}
+.trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:360px;overflow-y:auto;padding:4px}
+.trc{position:relative;background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
+.trc svg{width:72px;height:72px}.trc b{font-size:14px;text-align:center}.trc small{font-size:12px}
+.trc.on{outline:4px solid #51CF66;outline-offset:1px;background:#EBFBEE}
+.trnew{display:inline-block;background:#FFD43B;color:#22305A;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
+.trsum{padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.trsw{display:flex;align-items:center;gap:10px}.trsw svg{width:80px;height:80px}.trarrow{font-size:34px;font-weight:800}
+.trsum p{margin:0}
+.trdone{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.trgot{display:flex;flex-direction:column;align-items:center;max-width:220px}.trgot svg{width:96px;height:96px}.trgot p{margin:4px 0;text-align:center}
+@media (max-width:640px){.trcols{grid-template-columns:1fr}}
+/* Wizard Tower (Dec 23) */
+.tile.towert{background:#D9D3F5}
+.tile .towertileart{position:absolute;right:8px;bottom:8px;width:120px;border-radius:8px;overflow:hidden;border:2px solid var(--line)}
+.tile .towertileart svg{display:block;width:100%;height:auto}
+.towertop{background:linear-gradient(180deg,#F1EDFF,#fff)}
+.roomhead .btn.small{margin-left:auto}
+/* Elite Four sign (Dec 23) */
+.elitesign{flex:0 0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px;background:linear-gradient(100deg,#FFF3BF,#E5DBFF 75%);border:3px solid #22305A;position:relative;overflow:hidden;box-sizing:border-box;width:100%}
+.elitesign .esart{flex:0 0 auto;display:grid;place-items:center;animation:ngfly 2.6s ease-in-out infinite}
+.elitesign .estx{flex:1 1 240px;min-width:0}
+.elitesign h3{margin:2px 0;font-size:26px}
+.elitesign p{margin:0}
+.elitesign .estag{display:inline-block;background:#22305A;color:#FFD43B;font-weight:800;border-radius:999px;padding:2px 10px;font-size:14px}
+.elitesign .esbadges{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.elitesign .esacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+@media (prefers-reduced-motion: reduce){.elitesign .esart{animation:none}}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -1475,7 +1509,9 @@ const BADGES = [
   {id:'shiny5',e:'🌟',name:'Shiny Hunter',hint:'Find 5 shiny critters'},
   {id:'trainerroad',e:'🎒',name:'Trainer Road Hero',hint:'Finish all 8 Trainer Road lessons'},
   {id:'room5',e:'🛋️',name:'Room Designer',hint:'Buy 5 things for your Dream Room'},
-  {id:'winter9',e:'❄️',name:'Winter Champ',hint:'Open all 9 winter calendar doors'}
+  {id:'winter9',e:'❄️',name:'Winter Champ',hint:'Open all 9 winter calendar doors'},
+  {id:'trade1',e:'🔄',name:'Trading Friends',hint:'Trade a critter with a friend'},
+  {id:'tower5',e:'🧙',name:'Tower Wizard',hint:'Get 5 things for your Wizard Tower'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -2804,6 +2840,7 @@ function fixPlayer(p){
   if(typeof p.learn.quizWk!=='string') p.learn.quizWk = '';
   if(typeof p.learn.polish!=='number' || !(p.learn.polish>=0)) p.learn.polish = 0;   // polish rewards (Dec 18)
   if(!Array.isArray(p.hwSeen)) p.hwSeen = [];
+  if(typeof p.eliteSnooze!=='string') p.eliteSnooze = '';   // Elite Four sign, Not now (Dec 23)
   if(!p.seen || typeof p.seen!=='object' || Array.isArray(p.seen)) p.seen = {};   // "New!" tiles opened (Dec 19)
   for(const k of Object.keys(p.seen)) if(p.seen[k]!==1) delete p.seen[k];
   if(!p.gyms || typeof p.gyms!=='object' || Array.isArray(p.gyms)) p.gyms = {b:{},plays:0};   // Gym Leaders (Dec 19)
@@ -2813,6 +2850,9 @@ function fixPlayer(p){
   if(!p.winter || typeof p.winter!=='object' || Array.isArray(p.winter)) p.winter = {open:{}};   // winter calendar doors (Dec 22)
   if(!p.winter.open || typeof p.winter.open!=='object' || Array.isArray(p.winter.open)) p.winter.open = {};
   for(const k of Object.keys(p.winter.open)) if(typeof p.winter.open[k]!=='number') delete p.winter.open[k];
+  if(!p.tower || typeof p.tower!=='object' || Array.isArray(p.tower)) p.tower = {own:[], set:{}, pets:{}};   // Wizard Tower (Dec 23)
+  if(!Array.isArray(p.tower.own)) p.tower.own = []; p.tower.own = p.tower.own.filter(x=>typeof x==='string');
+  for(const k of ['set','pets']){ if(!p.tower[k] || typeof p.tower[k]!=='object' || Array.isArray(p.tower[k])) p.tower[k] = {}; for(const s of Object.keys(p.tower[k])) if(typeof p.tower[k][s]!=='string') delete p.tower[k][s]; }
   if(!p.room || typeof p.room!=='object' || Array.isArray(p.room)) p.room = {own:[], set:{}, pets:{}};   // Dream Room (Dec 21)
   if(!Array.isArray(p.room.own)) p.room.own = []; p.room.own = p.room.own.filter(x=>typeof x==='string');
   for(const k of ['set','pets']){ if(!p.room[k] || typeof p.room[k]!=='object' || Array.isArray(p.room[k])) p.room[k] = {}; for(const s of Object.keys(p.room[k])) if(typeof p.room[k][s]!=='string') delete p.room[k][s]; }
@@ -2874,6 +2914,7 @@ function fixPlayer(p){
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   for(const k of ['plays','wins','rw','rp']) if(typeof p.games.battle[k]!=='number' || !(p.games.battle[k]>=0)) p.games.battle[k] = 0;
   if(!obj(p.games.minerun)) p.games.minerun = {plays:0,ores:0};   // Mine Run (Dec 22)
+  if(!obj(p.trade)) p.trade = {n:0}; if(typeof p.trade.n!=='number' || !(p.trade.n>=0)) p.trade.n = 0;   // critter trades (Dec 23)
   for(const k of ['plays','ores']) if(typeof p.games.minerun[k]!=='number' || !(p.games.minerun[k]>=0)) p.games.minerun[k] = 0;
   if(!Array.isArray(p.pets)) p.pets = [];
   p.pets = p.pets.filter(obj);
@@ -3407,7 +3448,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, winter9: Object.keys(P.winter.open).filter(d=>WB_DAYS.includes(d)).length>=WB_DAYS.length, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, tower5: towerGot()>=5, winter9: Object.keys(P.winter.open).filter(d=>WB_DAYS.includes(d)).length>=WB_DAYS.length, trade1: (P.trade && P.trade.n)>=1, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3728,7 +3769,9 @@ const NEW_TILES = [
   {act:'shiftdrill', parent:'gym', ok:()=>shiftKnown()},
   {act:'gyms', parent:'', ok:()=>true},
   {act:'room', parent:'', ok:()=>true},
-  {act:'minerun', parent:'', ok:()=>true}
+  {act:'tower', parent:'hogwarts', ok:()=>true},
+  {act:'minerun', parent:'', ok:()=>true},
+  {act:'trade', parent:'book', ok:()=>DB.order.length > 1}
 ];
 const newUnseen = () => P && P.seen ? NEW_TILES.filter(t => !P.seen[t.act] && t.ok()) : [];
 function markNewTiles(){
@@ -4201,6 +4244,7 @@ SCREENS.home = () => {
     <div class="tiles shelves">
       ${nextStepCard()}
       ${winterCard()}
+      ${eliteSignCard()}
       ${newGameCard()}
       ${nextUnlocksCard()}
       <section class="shelf learn"><h2 class="shelf-h">📚 Learn</h2><div class="srow">
@@ -4228,7 +4272,7 @@ SCREENS.home = () => {
     </div></div></div>`;
   SCR.gym=()=>go('gym'); SCR.speed=()=>go('speed'); SCR.map=()=>go('map'); SCR.bubble=()=>go('bubble'); SCR.dash=()=>go('dash'); SCR.dig=()=>go('dig');
   SCR.winter=()=>go('winter'); SCR.ngplay=()=>go('quidditch'); SCR.ngno=()=>{ P.seen.quidcard = 1; save(); go('home'); };
-  SCR.minerun=()=>go('minerun'); SCR.mgplay=()=>go('minerun'); SCR.mgno=()=>{ P.seen.minecard = 1; save(); go('home'); };
+  SCR.esgo=()=>goElite(); SCR.esno=()=>{ P.eliteSnooze = dayStr(); save(); go('home'); }; SCR.minerun=()=>go('minerun'); SCR.mgplay=()=>go('minerun'); SCR.mgno=()=>{ P.seen.minecard = 1; save(); go('home'); };
   SCR.catch=()=>go('catch'); SCR.battle=()=>go('battle'); SCR.gyms=()=>go('gyms'); SCR.hogwarts=()=>go('hogwarts'); SCR.build=()=>go('build'); SCR.book=()=>go('book');
   SCR.room=()=>go('room'); SCR.studio=()=>go('studio'); SCR.pets=()=>go('pets'); SCR.badges=()=>go('badges'); SCR.stickers=()=>go('stickers');
   SCR.petme = b => { petHearts(b); };
@@ -5504,10 +5548,11 @@ function petHeartsAt(el){
 /* ---- Critter Book ---- */
 SCREENS.book = (hab=0) => {
   currentScreen='book';
+  SCR.trade = () => go('trade');
   const render = () => {
     if(hab==='s') return renderShiny();
     const list = CRITTERS.filter(c=>c.hab===hab);
-    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">${caughtCount()} / ${CRITTERS.length}</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">${caughtCount()} / ${CRITTERS.length}</span><span class="spacer"></span><button class="btn grape" data-act="trade">🔄 Trade</button><button class="btn sun" data-act="catch">Find critters</button></div>
       <div class="tabs booktabs">${bookTabs(hab)}</div>
       <div class="book-grid">${list.map(c=>{
         const n = P.critters[c.id], open = critterOpen(c);
@@ -5533,7 +5578,7 @@ SCREENS.book = (hab=0) => {
   }
   const renderShiny = () => {
     const met = CRITTERS.filter(c=>P.critters[c.id]), got = met.filter(c=>P.shiny[c.id]).length;
-    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">✨ ${got} shiny</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">✨ ${got} shiny</span><span class="spacer"></span><button class="btn grape" data-act="trade">🔄 Trade</button><button class="btn sun" data-act="catch">Find critters</button></div>
       <div class="tabs booktabs">${bookTabs('s')}</div>
       <div class="card shinyhead"><h3>✨ Shiny critters</h3><p>Now and then a critter shows up in new colors with sparkles. Shiny ones are rare! Make friends with one to add it here. You have found <b>${got} of ${met.length}</b> shinies of your friends.</p></div>
       <div class="book-grid">${met.map(c=>{
@@ -6068,7 +6113,7 @@ SCREENS.room = (tab='wall') => {
   currentScreen = 'room';
   const render = () => {
     const list = ROOM_ITEMS.filter(x=>x.slot===tab);
-    app.innerHTML = topbar() + `<div class="main wrap"><div class="card roomtop"><div class="roomhead"><h2>🛋️ ${esc(P.name)}'s Dream Room</h2><span class="chip">${ICON.coin.replace('<svg','<svg width="22" height="22"')} ${P.coins}</span></div>
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card roomtop"><div class="roomhead"><h2>🛋️ ${esc(P.name)}'s Dream Room</h2><button class="btn small grape" data-act="gotower">🧙 Wizard Tower</button><span class="chip">${ICON.coin.replace('<svg','<svg width="22" height="22"')} ${P.coins}</span></div>
       <div class="roomview">${roomSVG(true)}</div><p class="note">Tap a spot in your room to change it. Buy new things below with your coins.</p></div>
       <div class="tabs roomtabs">${ROOM_GROUPS.map(([k,n])=>`<button class="tab ${k===tab?'on':''}" data-act="rtab" data-k="${k}">${n}</button>`).join('')}</div>
       <div class="roomshop">${list.map(it=>{ const own = roomOwns(it), inRoom = Object.values(P.room.set).includes(it.id);
@@ -6102,6 +6147,7 @@ SCREENS.room = (tab='wall') => {
     });
   };
   SCR.rtab = b => { tab = b.dataset.k; sfx('key'); render(); };
+  SCR.gotower = () => go('tower');
   SCR.ritem = b => { const it = roomItem(b.dataset.id); if(!it) return; if(roomOwns(it)) place(it); else buyRoom(it); };
   SCR.rspot = b => {
     const spot = b.dataset.s, sp = ROOM_SPOTS[spot]; if(!sp) return;
@@ -6168,6 +6214,238 @@ SCREENS.winter = () => {
   render();
   if(wbOpenable().length) say(`You have ${wbOpenable().length === 1 ? 'a door' : wbOpenable().length + ' doors'} to open!`);
 };
+
+/* ---------- Critter trading (Dec 23): two kids on one computer each give a spare critter. Both type a short word to agree.
+   Only spares can go: the giver keeps at least one, and giving one never makes that critter go back a form. ---------- */
+const withPlayer = (p, fn) => { const o = P; P = p; try{ return fn(); } finally { P = o; } };
+const tradeSpares = p => CRITTERS.filter(c => { const n = (p.critters||{})[c.id]||0; return n >= 2 && critterStageFor(c, n-1) === critterStageFor(c, n); });
+const tradeFriends = () => DB.order.map(id=>DB.players[id]).filter(p => p && P && p.id !== P.id);
+const TRADE_WORDS = ['swap','trade','deal','yes','pals','buddy','friend'];
+function tradeWord(p){ return withPlayer(p, () => { const L = gameLetters(); const ok = TRADE_WORDS.filter(w=>[...w].every(c=>L.includes(c))); return ok.length ? rnd(ok) : rnd(gameWords()); }); }
+const tradeArt = (p, c) => withPlayer(p, () => critterSVG(myCritter(c)));
+const tradeName = (p, c) => withPlayer(p, () => myCritter(c).name);
+SCREENS.trade = () => {
+  currentScreen = 'trade';
+  const A = P; let B = null, ga = null, gb = null;
+  const col = (p, other, pick, k) => {
+    const sp = tradeSpares(p);
+    return `<div class="card trcol"><h3>${esc(p.name)} gives</h3>${sp.length ? `<div class="trgrid">${sp.map(c=>{ const n = p.critters[c.id], isNew = !(other.critters||{})[c.id];
+      return `<button class="trc${pick && pick.id===c.id ? ' on' : ''}" data-act="trpick" data-k="${k}" data-id="${c.id}">${tradeArt(p, c)}<b>${esc(tradeName(p, c))}</b><small>${n-1} spare${n-1===1?'':'s'}</small>${isNew ? `<span class="trnew">New for ${esc(other.name)}!</span>` : ''}</button>`; }).join('')}</div>`
+      : `<p class="note">No spare critters yet. Make friends with the same critter again in Critter Catch to get spares!</p>`}</div>`;
+  };
+  const render = () => {
+    if(!B){
+      const fr = tradeFriends();
+      app.innerHTML = topbar() + `<div class="main wrap"><div class="card trtop"><h2>🔄 Trade critters</h2><p>Trade with someone on this computer. You each give one spare critter, and you both type a word to agree.</p></div>
+        ${fr.length ? `<div class="trwho">${fr.map(p=>`<button class="card trfriend" data-act="trwho" data-id="${p.id}"><span class="trface">${faceSVG(p.avatar)}</span><b>${esc(p.name)}</b><small>${tradeSpares(p).length} spare critter${tradeSpares(p).length===1?'':'s'}</small></button>`).join('')}</div>`
+          : `<div class="card"><p>Trading needs a friend on this computer. When a friend has played here once, their name shows up here.</p></div>`}
+        <div class="acts"><button class="btn" data-act="trback">Critter Book</button></div></div>`;
+      return;
+    }
+    const ready = ga && gb;
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card trtop"><h2>🔄 ${esc(A.name)} and ${esc(B.name)}</h2><p>Each of you picks one spare critter to give.</p></div>
+      <div class="trcols">${col(A, B, ga, 'a')}${col(B, A, gb, 'b')}</div>
+      <div class="card trsum">${ready ? `<span class="trsw">${tradeArt(A, ga)}<span class="trarrow">⇄</span>${tradeArt(B, gb)}</span><p><b>${esc(A.name)}</b> gives ${esc(tradeName(A, ga))}. <b>${esc(B.name)}</b> gives ${esc(tradeName(B, gb))}.</p>` : `<p class="note">${ga ? `Now ${esc(B.name)} picks one.` : gb ? `Now ${esc(A.name)} picks one.` : 'Pick one critter on each side.'}</p>`}
+        <div class="acts"><button class="btn" data-act="trother">Pick someone else</button><button class="btn big grass" data-act="trgo"${ready ? ' data-default' : ' disabled'}>Make the trade!</button></div></div></div>`;
+  };
+  const agree = (who, word, then) => {
+    app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card trtop"><h2>🔄 ${esc(who.name)}, do you agree?</h2><p>Type the word to say yes to the trade.</p></div>
+      <div class="card wordbox"><div class="lbl">${esc(who.name)}, type this:</div><div class="line" id="line"></div></div>
+      ${withPlayer(who, () => keyboardHTML(gameKeysStr(), false))}<div class="acts"><button class="btn" data-act="trcancel">Stop the trade</button></div></div></div>`;
+    say(`${who.name}, type ${word} to agree.`);
+    const typer = withPlayer(who, () => makeTyper($('#line'), word, { onDone: () => { keyHandler = null; sfx('pop'); setTimeout(then, 350); } }));
+    keyHandler = (k, r) => withPlayer(who, () => typer.key(k, r));
+  };
+  const doTrade = () => {
+    keyHandler = null;
+    if(!tradeSpares(A).includes(ga) || !tradeSpares(B).includes(gb)){ toast('Something changed. Pick again!'); ga = gb = null; render(); return; }
+    const stB0 = critterStageFor(ga, B.critters[ga.id]||0), stA0 = critterStageFor(gb, A.critters[gb.id]||0);
+    const newB = !B.critters[ga.id], newA = !A.critters[gb.id];
+    A.critters[ga.id]--; B.critters[ga.id] = (B.critters[ga.id]||0) + 1;
+    B.critters[gb.id]--; A.critters[gb.id] = (A.critters[gb.id]||0) + 1;
+    A.trade.n++; B.trade.n++;
+    const bdB = withPlayer(B, () => checkBadges()); B.updated = Date.now();
+    const bd = checkBadges(); save(); saveNow();
+    const grewB = critterStageFor(ga, B.critters[ga.id]) > stB0, grewA = critterStageFor(gb, A.critters[gb.id]) > stA0;
+    const line = (p, c, isNew, grew) => `<div class="trgot">${tradeArt(p, c)}<p><b>${esc(p.name)}</b> got ${esc(tradeName(p, c))}!${isNew ? ' <span class="trnew">New friend!</span>' : grew ? ` <span class="trnew">It grew!</span>` : ''}</p></div>`;
+    sfx('badge'); confetti();
+    say(`Trade done! ${A.name} got ${tradeName(A, gb)}, and ${B.name} got ${tradeName(B, ga)}!`);
+    openModal(`<h2>Trade done!</h2><div class="trdone">${line(A, gb, newA, grewA)}${line(B, ga, newB, grewB)}</div>${bdB.length ? `<p class="note">${esc(B.name)} earned the ${bdB.map(b=>esc(b.name)).join(' and ')} badge${bdB.length>1?'s':''}!</p>` : ''}${savedNote()}
+      <div class="acts"><button class="btn" data-m="book">Critter Book</button><button class="btn big grass" data-m="again" data-default>Trade again</button></div>`,
+      {book: ()=>go('book'), again: ()=>{ closeModal(); ga = gb = null; render(); }});
+    setTimeout(()=>badgeToasts(bd), 900);
+  };
+  SCR.trwho = b => { B = DB.players[b.dataset.id] || null; ga = gb = null; sfx('key'); render(); if(B) say(`Trading with ${B.name}. Pick one spare critter each.`); };
+  SCR.trpick = b => { const c = critterById(b.dataset.id); if(!c) return; if(b.dataset.k==='a') ga = (ga===c ? null : c); else gb = (gb===c ? null : c); sfx('key'); render(); };
+  SCR.trother = () => { B = null; ga = gb = null; render(); };
+  SCR.trback = () => go('book');
+  SCR.trcancel = () => { keyHandler = null; render(); };
+  SCR.trgo = () => { if(!(ga && gb && B)) return; agree(A, tradeWord(A), () => agree(B, tradeWord(B), doTrade)); };
+  render();
+};
+
+/* ---- Wizard Tower (Dec 23): a second room, at Hogwarts. Some things cost coins, some are earned at Hogwarts. Our own drawings, no crests or logos. ---- */
+const TOWER_GROUPS = [['wall','Walls'],['floor','Floors'],['rug','Rugs'],['banner','Banners'],['shelf','Shelves'],['candles','Lights'],['cauldron','Cauldrons'],['broom','Brooms'],['treasure','Treasures'],['scope','Telescopes'],['perch','Critter perches']];
+const TOWER_EARN = {
+  house: {n:1, have:p=>p.hw.house?1:0, how:'Get sorted into a house by the Sorting Hat'},
+  wand: {n:1, have:p=>p.hw.wands.length, how:'Buy a wand in the Wand Shop'},
+  duel5: {n:5, have:p=>p.hw.wins, how:'Win 5 Wizard Duels'},
+  duel10: {n:10, have:p=>p.hw.wins, how:'Win 10 Wizard Duels'},
+  quid3: {n:3, have:p=>p.hw.qplays, how:'Play 3 Quidditch matches'},
+  snitch: {n:1, have:p=>p.hw.qwins, how:'Win a Quidditch match'}
+};
+const TOWER_ITEMS = [
+  {id:'tgrey',slot:'wall',name:'Grey Stone Wall',price:0,c:'#AEB4C6'},{id:'tnight',slot:'wall',name:'Night Sky Stone',price:80,c:'#3B4278',pat:'stars'},{id:'twarm',slot:'wall',name:'Candlelit Stone',price:100,c:'#E9B97A'},
+  {id:'tflag',slot:'floor',name:'Flagstone Floor',price:0,c:'#8C93A8'},{id:'tmoon',slot:'floor',name:'Moon Tiles',price:120,c:'#2E3460',pat:'moon'},
+  {id:'thouserug',slot:'rug',name:'House Rug',earn:'house'},{id:'tstarrug',slot:'rug',name:'Star Rug',price:90},
+  {id:'thbanner',slot:'banner',name:'House Banner',earn:'house'},{id:'tspell',slot:'banner',name:'Spell Star Banner',price:60,c:'#7048E8'},{id:'tbolt',slot:'banner',name:'Lightning Banner',price:70,c:'#C92A2A'},
+  {id:'tbooks',slot:'shelf',name:'Spellbook Shelf',price:130},{id:'tpotions',slot:'shelf',name:'Potion Shelf',price:150},
+  {id:'tfloat',slot:'candles',name:'Floating Candles',price:80},{id:'tlanterns',slot:'candles',name:'Hanging Lanterns',price:70},
+  {id:'tcaul',slot:'cauldron',name:'Bubbling Cauldron',price:90,c:'#3D3D4E'},{id:'tgoldcaul',slot:'cauldron',name:'Gold Cauldron',earn:'duel5',c:'#E8B923'},
+  {id:'tbroom',slot:'broom',name:'Practice Broom',price:100,c:'#A86B3C'},{id:'tracer',slot:'broom',name:'Racing Broom',earn:'quid3',c:'#C92A2A'},
+  {id:'ttrophy',slot:'treasure',name:'Duel Trophy',earn:'duel10'},{id:'tsnitch',slot:'treasure',name:'Snitch Case',earn:'snitch'},{id:'twandstand',slot:'treasure',name:'Wand Stand',earn:'wand'},{id:'tcrystal',slot:'treasure',name:'Crystal Ball',price:90},
+  {id:'tscope',slot:'scope',name:'Star Telescope',price:140},
+  {id:'tperch',slot:'perch',name:'Owl Perch',price:90},{id:'tcushion',slot:'perch',name:'Velvet Cushion',price:70}
+];
+const TOWER_SPOTS = {
+  banner1:{t:'banner',x:150,y:30,name:'left'}, banner2:{t:'banner',x:570,y:30,name:'right'}, shelf:{t:'shelf',x:16,y:128}, candles:{t:'candles',x:290,y:4},
+  scope:{t:'scope',x:664,y:150}, broom:{t:'broom',x:520,y:140}, treas1:{t:'treasure',x:196,y:190,name:'left'}, treas2:{t:'treasure',x:588,y:190,name:'right'},
+  rug:{t:'rug',x:250,y:352}, cauldron:{t:'cauldron',x:335,y:300}, perch1:{t:'perch',x:70,y:330,name:'left'}, perch2:{t:'perch',x:630,y:330,name:'right'}
+};
+const TOWER_BOX = {banner:[80,140], shelf:[160,170], candles:[220,60], scope:[120,150], broom:[50,160], treasure:[70,110], rug:[300,80], cauldron:[130,110], perch:[110,110], wall:[120,80], floor:[120,80]};
+const towerItem = id => TOWER_ITEMS.find(x=>x.id===id);
+const towerEarned = (it, p=P) => !!(it && it.earn && TOWER_EARN[it.earn].have(p) >= TOWER_EARN[it.earn].n);
+const towerOwns = it => !!it && (it.price===0 || P.tower.own.includes(it.id) || towerEarned(it));
+const towerSpotsFor = t => Object.keys(TOWER_SPOTS).filter(s=>TOWER_SPOTS[s].t===t);
+const towerCount = () => Object.keys(TOWER_SPOTS).filter(s=>towerItem(P.tower.set[s])).length;
+const towerGot = () => TOWER_ITEMS.filter(it => it.price!==0 && towerOwns(it)).length;
+function towerDraw(it){
+  const h = P.hw.house ? houseOf(P.hw.house) : {col:'#7048E8', c2:'#FFD43B', e:'⭐'};
+  switch(it.id){
+    case 'thouserug': return `<ellipse cx="150" cy="40" rx="148" ry="38" fill="${h.col}" ${rst}/><ellipse cx="150" cy="40" rx="118" ry="27" fill="none" stroke="${h.c2}" stroke-width="7"/><ellipse cx="150" cy="40" rx="96" ry="19" fill="none" stroke="${h.c2}" stroke-width="2" stroke-dasharray="8 7"/>`;
+    case 'tstarrug': return `<ellipse cx="150" cy="40" rx="148" ry="38" fill="#2C3566" ${rst}/>${[[70,34],[120,52],[150,26],[190,48],[232,34]].map(([x,y],i)=>STAR(x,y,i%2?7:9,'#FFE066')).join('')}`;
+    case 'thbanner': return `<rect x="-4" y="-4" width="88" height="8" rx="4" fill="#8A5530" ${rst}/><path d="M4,0 L76,0 L76,124 L40,140 L4,124 Z" fill="${h.col}" ${rst}/><path d="M4,22 L76,22 M4,104 L76,104" stroke="${h.c2}" stroke-width="7"/><text x="40" y="78" text-anchor="middle" font-size="38">${h.e}</text>`;
+    case 'tspell': case 'tbolt': return `<rect x="-4" y="-4" width="88" height="8" rx="4" fill="#8A5530" ${rst}/><path d="M4,0 L76,0 L76,124 L40,140 L4,124 Z" fill="${it.c}" ${rst}/><path d="M10,10 L70,10 L70,118 L40,132 L10,118 Z" fill="none" stroke="#FFE066" stroke-width="3" opacity=".8"/>${it.id==='tspell' ? STAR(40,64,22,'#FFE066') : `<path d="M46,26 L26,72 L40,72 L32,110 L56,58 L42,58 Z" fill="#FFE066" ${rst}/>`}`;
+    case 'tbooks': return `<rect x="0" y="0" width="160" height="170" rx="6" fill="#5E3A1E" ${rst}/>${[0,1,2].map(r=>`<rect x="10" y="${10+r*54}" width="140" height="46" fill="#3B2412"/>${[0,1,2,3,4,5].map(k=>`<rect x="${14+k*22}" y="${14+r*54+(k%2)*5}" width="18" height="${42-(k%2)*5}" rx="2" fill="${['#7048E8','#C92A2A','#2B8A3E','#E8B923','#1C7ED6','#A61E4D'][(k+r)%6]}" stroke="${RI}" stroke-width="2"/><rect x="${16+k*22}" y="${22+r*54+(k%2)*5}" width="14" height="4" fill="#FFE066" opacity=".8"/>`).join('')}`).join('')}`;
+    case 'tpotions': return `<rect x="0" y="0" width="160" height="170" rx="6" fill="#5E3A1E" ${rst}/>${[0,1,2].map(r=>`<rect x="10" y="${10+r*54}" width="140" height="46" fill="#3B2412"/>${[0,1,2,3].map(k=>{ const x = 30+k*34, y = 44+r*54, c = ['#51CF66','#B197FC','#FF6B6B','#4DABF7','#FFD43B','#F783AC'][(k+r*2)%6]; return `<rect x="${x-4}" y="${y-28}" width="8" height="10" fill="#C9D1E0" stroke="${RI}" stroke-width="2"/><circle cx="${x}" cy="${y-8}" r="11" fill="${c}" stroke="${RI}" stroke-width="2.5"/><circle cx="${x-4}" cy="${y-12}" r="3" fill="#fff" opacity=".7"/>`; }).join('')}`).join('')}`;
+    case 'tfloat': return [[16,22],[60,8],[104,26],[148,10],[192,24]].map(([x,y])=>`<rect x="${x-7}" y="${y+12}" width="14" height="30" rx="3" fill="#FFF8EE" stroke="${RI}" stroke-width="2.5"/><path d="M${x},${y-2} Q${x+7},${y+6} ${x},${y+12} Q${x-7},${y+6} ${x},${y-2} Z" fill="#FFB238" stroke="${RI}" stroke-width="2"/><circle cx="${x}" cy="${y+6}" r="12" fill="#FFE066" opacity=".25"/>`).join('');
+    case 'tlanterns': return [[30,26],[110,40],[190,26]].map(([x,y])=>`<path d="M${x},0 L${x},${y}" stroke="${RI}" stroke-width="2.5"/><path d="M${x-12},${y} L${x+12},${y} L${x+9},${y+26} L${x-9},${y+26} Z" fill="#FFD43B" stroke="${RI}" stroke-width="2.5"/><path d="M${x-10},${y+8} L${x+10},${y+8} M${x-10},${y+17} L${x+10},${y+17}" stroke="${RI}" stroke-width="1.5" opacity=".6"/>`).join('');
+    case 'tcaul': case 'tgoldcaul': return `<path d="M28,96 L20,110 M102,96 L110,110 M65,100 L65,110" stroke="${RI}" stroke-width="6" stroke-linecap="round"/><path d="M12,40 Q8,100 65,102 Q122,100 118,40 Z" fill="${it.c}" ${rst}/><ellipse cx="65" cy="40" rx="56" ry="12" fill="${it.id==='tgoldcaul'?'#FFF3BF':'#5A5A70'}" ${rst}/><ellipse cx="65" cy="40" rx="46" ry="8" fill="#51CF66"/><circle cx="52" cy="26" r="7" fill="#8CE99A" ${rst}/><circle cx="76" cy="18" r="5" fill="#8CE99A" ${rst}/><circle cx="66" cy="6" r="3.5" fill="#8CE99A" ${rst}/>`;
+    case 'tbroom': case 'tracer': return `<rect x="21" y="0" width="8" height="112" rx="4" fill="${it.c}" ${rst}/>${it.id==='tracer' ? '<rect x="19" y="20" width="12" height="6" fill="#FFD43B"/><rect x="19" y="80" width="12" height="6" fill="#FFD43B"/>' : ''}<path d="M18,108 L32,108 L46,160 L4,160 Z" fill="#E8B96A" ${rst}/><path d="M14,128 L36,128 M10,144 L40,144" stroke="#A86B3C" stroke-width="3"/>`;
+    case 'ttrophy': return `<rect x="8" y="78" width="54" height="32" rx="4" fill="#8A5530" ${rst}/><path d="M16,14 L54,14 L50,46 Q35,62 20,46 Z" fill="#FFD43B" ${rst}/><path d="M16,20 Q2,22 8,36 Q12,42 20,40 M54,20 Q68,22 62,36 Q58,42 50,40" fill="none" stroke="${RI}" stroke-width="3"/><rect x="30" y="54" width="10" height="14" fill="#FFD43B" ${rst}/><rect x="20" y="66" width="30" height="10" rx="2" fill="#FFD43B" ${rst}/>${STAR(35,30,7,'#fff')}`;
+    case 'tsnitch': return `<rect x="8" y="78" width="54" height="32" rx="4" fill="#8A5530" ${rst}/><path d="M10,78 L10,40 Q10,4 35,4 Q60,4 60,40 L60,78 Z" fill="#E7F5FF" fill-opacity=".55" ${rst}/><path d="M28,42 Q8,26 6,44 Q16,48 28,46 M42,42 Q62,26 64,44 Q54,48 42,46" fill="#fff" ${rst}/><circle cx="35" cy="44" r="10" fill="#FFD43B" ${rst}/>`;
+    case 'twandstand': return `<rect x="8" y="78" width="54" height="32" rx="4" fill="#8A5530" ${rst}/><rect x="18" y="60" width="34" height="18" rx="4" fill="#5E3A1E" ${rst}/>${wandSVG(wandById(P.hw.wand) || WANDS[0], 70).replace('<svg ', '<svg x="0" y="-6" ')}`;
+    case 'tcrystal': return `<rect x="8" y="78" width="54" height="32" rx="4" fill="#8A5530" ${rst}/><path d="M18,78 L22,66 L48,66 L52,78 Z" fill="#E8B923" ${rst}/><circle cx="35" cy="42" r="26" fill="#A5D8FF" ${rst}/><circle cx="35" cy="42" r="15" fill="#D0BFFF" opacity=".7"/><circle cx="26" cy="32" r="5" fill="#fff" opacity=".85"/>`;
+    case 'tscope': return `<path d="M60,90 L24,150 M60,90 L96,150 M60,90 L60,150" stroke="#8A5530" stroke-width="7" stroke-linecap="round"/><path d="M60,90 L24,150 M60,90 L96,150 M60,90 L60,150" stroke="${RI}" stroke-width="2" stroke-linecap="round" opacity=".5"/><g transform="rotate(-30 60 70)"><rect x="6" y="56" width="104" height="26" rx="8" fill="#E8B923" ${rst}/><rect x="96" y="50" width="20" height="38" rx="5" fill="#C9921A" ${rst}/><rect x="0" y="62" width="10" height="14" rx="3" fill="#5C6B8A" ${rst}/></g><circle cx="60" cy="90" r="7" fill="#5C6B8A" ${rst}/>`;
+    case 'tperch': return `<rect x="51" y="40" width="8" height="64" fill="#8A5530" ${rst}/><rect x="16" y="36" width="78" height="10" rx="5" fill="#A86B3C" ${rst}/><ellipse cx="55" cy="104" rx="30" ry="6" fill="#5E3A1E" ${rst}/>`;
+    case 'tcushion': return `<rect x="4" y="54" width="102" height="40" rx="16" fill="#7048E8" ${rst}/><ellipse cx="55" cy="62" rx="40" ry="8" fill="#9775FA"/><circle cx="8" cy="92" r="6" fill="#FFD43B" ${rst}/><circle cx="102" cy="92" r="6" fill="#FFD43B" ${rst}/>`;
+  }
+  if(it.slot==='wall' || it.slot==='floor') return `<rect x="0" y="0" width="120" height="80" rx="8" fill="${it.c}" ${rst}/>${it.slot==='wall' ? [16,40,64].map((y,r)=>[0,1,2,3].map(k=>`<rect x="${(r%2?-16:4)+k*36}" y="${y-12}" width="32" height="20" rx="3" fill="none" stroke="${RI}" stroke-width="1.5" opacity=".35"/>`).join('')).join('') : [0,1,2].map(r=>[0,1,2].map(k=>`<rect x="${4+k*39}" y="${4+r*25}" width="35" height="22" rx="4" fill="none" stroke="${RI}" stroke-width="1.5" opacity=".35"/>`).join('')).join('')}${it.pat==='stars' ? STAR(30,26,6,'#FFE066')+STAR(84,50,5,'#FFE066') : it.pat==='moon' ? `<path d="M64,22 A16,16 0 1 0 78,44 A12,12 0 1 1 64,22 Z" fill="#FFE066"/>` : ''}`;
+  return '';
+}
+function towerSVG(edit){
+  const set = P.tower.set, wall = towerItem(set.wall) || towerItem('tgrey'), floor = towerItem(set.floor) || towerItem('tflag');
+  let s = `<rect x="0" y="0" width="800" height="300" fill="${wall.c}"/>`;
+  for(let r=0; r<10; r++) for(let k=-1; k<14; k++) s += `<rect x="${k*64+(r%2?32:0)}" y="${r*30}" width="60" height="26" rx="4" fill="none" stroke="${RI}" stroke-width="2" opacity=".18"/>`;
+  if(wall.pat==='stars') s += [[60,40],[260,24],[540,30],[740,40],[100,210],[700,200],[460,250]].map(([x,y],i)=>STAR(x,y,5+i%3*2,'#FFE066')).join('');
+  if(wall.id==='twarm') s += `<rect x="0" y="0" width="800" height="300" fill="#FFB238" opacity=".12"/>`;
+  s += `<rect x="0" y="300" width="800" height="160" fill="${floor.c}"/>`;
+  for(let r=0; r<4; r++) for(let k=-1; k<11; k++) s += `<rect x="${k*80+(r%2?40:0)}" y="${304+r*40}" width="76" height="36" rx="6" fill="none" stroke="${RI}" stroke-width="2" opacity=".25"/>`;
+  if(floor.pat==='moon') s += [[120,340],[400,420],[690,360]].map(([x,y])=>`<path d="M${x},${y-12} A12,12 0 1 0 ${x+10},${y+4} A9,9 0 1 1 ${x},${y-12} Z" fill="#FFE066" opacity=".8"/>`).join('');
+  s += `<rect x="0" y="292" width="800" height="12" fill="#6B7085" stroke="${RI}" stroke-width="3"/>`;
+  s += `<g><path d="M330,214 L330,120 Q330,66 400,66 Q470,66 470,120 L470,214 Z" fill="#1E2A5C" stroke="${RI}" stroke-width="6"/>${STAR(360,120,5,'#fff')}${STAR(440,150,4,'#fff')}${STAR(380,180,3,'#fff')}<path d="M430,96 A16,16 0 1 0 448,120 A12,12 0 1 1 430,96 Z" fill="#FFE066"/><path d="M400,66 L400,214 M330,150 L470,150" stroke="${RI}" stroke-width="5"/><rect x="320" y="210" width="160" height="12" rx="4" fill="#8C93A8" stroke="${RI}" stroke-width="3"/></g>`;
+  const order = ['banner1','banner2','shelf','candles','scope','broom','treas1','treas2','rug','cauldron','perch1','perch2'];
+  for(const k of order){
+    const sp = TOWER_SPOTS[k], it = towerItem(set[k]), [w,h] = TOWER_BOX[sp.t];
+    if(it && it.slot===sp.t){
+      let extra = '';
+      if(sp.t==='perch'){ const c = critterById(P.tower.pets[k]); if(c && P.critters[c.id]) extra = critterSVG(myCritter(c)).replace(/^<svg /, `<svg x="18" y="${it.id==='tperch' ? -34 : -4}" width="74" height="74" `); }
+      s += `<g transform="translate(${sp.x} ${sp.y})"${edit?` class="rspot" data-act="tspot" data-s="${k}"`:''}>${towerDraw(it)}${extra}</g>`;
+    } else if(edit){
+      s += `<g transform="translate(${sp.x} ${sp.y})" class="rspot empty" data-act="tspot" data-s="${k}"><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#fff" fill-opacity=".35" stroke="${RI}" stroke-width="3" stroke-dasharray="8 7"/><text x="${w/2}" y="${h/2+10}" text-anchor="middle" font-size="30" font-weight="800" fill="${RI}" font-family="sans-serif">+</text></g>`;
+    }
+  }
+  return `<svg class="roomsvg towersvg" viewBox="0 0 800 460" role="img" aria-label="${esc(P.name)}'s Wizard Tower">${s}</svg>`;
+}
+const towerThumb = it => { const [w,h] = TOWER_BOX[it.slot]; return `<svg class="rthumb" viewBox="-6 -20 ${w+12} ${h+26}" aria-hidden="true">${towerDraw(it)}</svg>`; };
+SCREENS.tower = (tab='wall') => {
+  currentScreen = 'tower';
+  const tag = it => {
+    const inRoom = Object.values(P.tower.set).includes(it.id);
+    if(inRoom) return '<span class="rtag">In your tower</span>';
+    if(towerOwns(it)) return it.earn ? '<span class="rtag own">Earned!</span>' : '<span class="rtag own">Yours</span>';
+    if(it.earn){ const e = TOWER_EARN[it.earn], hv = Math.min(e.n, e.have(P)); return `<span class="price learn">🪄 ${hv}/${e.n}</span>`; }
+    return `<span class="price${P.coins>=it.price?' ok':''}">${ICON.coin.replace('<svg','<svg width="18" height="18"')} ${it.price}</span>`;
+  };
+  const render = () => {
+    const list = TOWER_ITEMS.filter(x=>x.slot===tab);
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card roomtop towertop"><div class="roomhead"><h2>🧙 ${esc(P.name)}'s Wizard Tower</h2><button class="btn small" data-act="todream">🛋️ Dream Room</button><span class="chip">${ICON.coin.replace('<svg','<svg width="22" height="22"')} ${P.coins}</span></div>
+      <div class="roomview">${towerSVG(true)}</div><p class="note">Tap a spot to change it. Buy things with coins, or earn the 🪄 ones at Hogwarts.</p></div>
+      <div class="tabs roomtabs">${TOWER_GROUPS.map(([k,n])=>`<button class="tab ${k===tab?'on':''}" data-act="ttab" data-k="${k}">${n}</button>`).join('')}</div>
+      <div class="roomshop">${list.map(it=>`<button class="ritem${towerOwns(it)?' own':''}${Object.values(P.tower.set).includes(it.id)?' inroom':''}" data-act="titem" data-id="${it.id}">${towerThumb(it)}<b>${esc(it.name)}</b>${tag(it)}</button>`).join('')}</div></div>`;
+  };
+  const putIn = (it, spot) => {
+    P.tower.set[spot] = it.id; save(); sfx('pop');
+    if(it.slot==='perch' && !critterById(P.tower.pets[spot])) return pickSitter(spot);
+    closeModal(); render(); const bd = checkBadges(); setTimeout(()=>badgeToasts(bd), 600);
+  };
+  const place = it => {
+    if(it.slot==='wall' || it.slot==='floor'){ P.tower.set[it.slot] = it.id; save(); sfx('pop'); closeModal(); render(); return; }
+    const spots = towerSpotsFor(it.slot);
+    if(spots.length===1) return putIn(it, spots[0]);
+    const H = {no: closeModal}; spots.forEach(s=>{ H['s_'+s] = () => putIn(it, s); });
+    openModal(`<h2>Where should the ${esc(it.name)} go?</h2><div class="acts rspots">${spots.map(s=>{ const cur = towerItem(P.tower.set[s]); return `<button class="btn" data-m="s_${s}">${esc(TOWER_SPOTS[s].name || s)}${cur ? `<small> (now: ${esc(cur.name)})</small>` : ''}</button>`; }).join('')}</div><div class="acts"><button class="btn small" data-m="no">Not now</button></div>`, H);
+  };
+  const pickSitter = spot => {
+    const mine = CRITTERS.filter(c=>P.critters[c.id]);
+    if(!mine.length){ closeModal(); render(); toast('Make critter friends in Critter Catch, and they can sit here!'); return; }
+    const H = {no: ()=>{ closeModal(); render(); }, none: ()=>{ delete P.tower.pets[spot]; save(); closeModal(); render(); }};
+    mine.forEach(c=>{ H['c_'+c.id] = () => { P.tower.pets[spot] = c.id; save(); sfx('pet'); closeModal(); render(); say(`${myCritter(c).name} is keeping you company in your tower!`); }; });
+    openModal(`<h2>Who sits here?</h2><div class="sleepers">${mine.map(c=>`<button class="pp" data-m="c_${c.id}">${critterSVG(myCritter(c))}<b>${esc(myCritter(c).name)}</b></button>`).join('')}</div><div class="acts"><button class="btn small" data-m="none">Nobody</button><button class="btn" data-m="no" data-default>Done</button></div>`, H);
+  };
+  const earnInfo = it => {
+    const e = TOWER_EARN[it.earn], hv = Math.min(e.n, e.have(P));
+    openModal(`<div class="rbuyart">${towerThumb(it)}</div><h2>${esc(it.name)}</h2><p>🪄 You earn this one at Hogwarts: <b>${esc(e.how)}</b>.</p><p class="note">${hv} of ${e.n} so far.</p><div class="acts"><button class="btn" data-m="ok">Okay</button><button class="btn big grass" data-m="hog" data-default>Go to Hogwarts</button></div>`, {ok: closeModal, hog: ()=>go('hogwarts')});
+  };
+  const buyIt = it => {
+    if(P.coins < it.price){ sfx('miss'); say(`You need ${it.price-P.coins} more coins`); openModal(`<h2>Almost!</h2><p>The ${esc(it.name)} costs ${it.price} coins. You need <b>${it.price-P.coins} more</b>.</p><p>Play a lesson or game to earn coins!</p><div class="acts"><button class="btn big" data-m="ok" data-default>Okay</button></div>`, {ok: closeModal}); return; }
+    openModal(`<div class="rbuyart">${towerThumb(it)}</div><h2>Buy the ${esc(it.name)}?</h2><p style="display:flex;align-items:center;gap:6px;justify-content:center;font-family:var(--display);font-weight:800;font-size:30px"><span style="width:36px">${ICON.coin}</span>${it.price}</p><p>You have ${P.coins} coins.</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Buy it!</button></div>`, {
+      no: closeModal,
+      yes: () => { P.coins -= it.price; P.tower.own.push(it.id); save(); sfx('badge'); confetti(); say(`You got the ${it.name}!`); place(it); }
+    });
+  };
+  SCR.ttab = b => { tab = b.dataset.k; sfx('key'); render(); };
+  SCR.todream = () => go('room');
+  SCR.titem = b => { const it = towerItem(b.dataset.id); if(!it) return; if(towerOwns(it)) place(it); else if(it.earn) earnInfo(it); else buyIt(it); };
+  SCR.tspot = b => {
+    const spot = b.dataset.s, sp = TOWER_SPOTS[spot]; if(!sp) return;
+    const mine = TOWER_ITEMS.filter(x=>x.slot===sp.t && towerOwns(x)), cur = towerItem(P.tower.set[spot]);
+    const H = {no: closeModal, shop: ()=>{ closeModal(); tab = sp.t; render(); setTimeout(()=>{ const r = $('.roomtabs'); r && r.scrollIntoView({block:'start', behavior:'smooth'}); }, 60); },
+      out: ()=>{ delete P.tower.set[spot]; save(); closeModal(); render(); }, sit: ()=>pickSitter(spot)};
+    mine.forEach(it=>{ H['i_'+it.id] = () => putIn(it, spot); });
+    openModal(`<h2>${cur ? esc(cur.name) : 'An empty spot'}</h2>${mine.length ? `<p>Pick one of your things for this spot:</p><div class="rpick">${mine.map(it=>`<button class="ritem${cur && cur.id===it.id ? ' inroom' : ''}" data-m="i_${it.id}">${towerThumb(it)}<b>${esc(it.name)}</b></button>`).join('')}</div>` : `<p>You don't have one yet. Find one in the shop!</p>`}
+      <div class="acts">${sp.t==='perch' && cur ? '<button class="btn" data-m="sit">Who sits here?</button>' : ''}${cur ? '<button class="btn" data-m="out">Take it out</button>' : ''}<button class="btn" data-m="shop">Shop</button><button class="btn big grass" data-m="no" data-default>Done</button></div>`, H);
+  };
+  render();
+  if(!towerCount()) say('Welcome to your Wizard Tower! Buy things with coins, or earn magic things at Hogwarts.');
+};
+
+/* ---- Elite Four sign (Dec 23): a big Home card for a kid with all 8 gym badges who hasn't beaten an Elite Four trainer yet.
+   Not now hides it for the rest of the day. ---- */
+function eliteSignCard(){
+  if(!P.gyms || !eliteOpen() || Object.keys(P.gyms.e).length || P.eliteSnooze === dayStr()) return '';
+  const nx = eliteNext();
+  return `<div class="card elitesign"><span class="esart">${trophySVG(96)}</span><div class="estx"><span class="estag">🎖️ All ${GYMS.length} badges!</span><h3>The Elite Four are waiting</h3>
+    <p>You beat every Gym Leader! Next up is <b>${esc(nx ? nx.name : ELITE[0].name)}</b>. Beat all four, then the Champion, to win the Champion Trophy.</p>
+    <div class="esbadges">${GYMS.map(g=>gymBadgeSVG(g, 30)).join('')}</div></div>
+    <div class="esacts"><button class="btn big grass" data-act="esgo">${gameAllowed() ? '🎖️ Face the Elite Four' : '😴 Play after a lesson'}</button><button class="btn small" data-act="esno">Not now</button></div></div>`;
+}
+function goElite(){
+  go('gyms');
+  if(currentScreen !== 'gyms') return;
+  setTimeout(()=>{ const el = document.querySelector('.elitebox'); el && el.scrollIntoView({block:'start', behavior:'smooth'}); }, 80);
+}
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
   {id:'G', name:'Gryffindor', e:'🦁', col:'#A6262C', c2:'#F2C14E', what:'brave and bold', oc:'red', scarf:'scarfG'},
@@ -6217,6 +6495,7 @@ SCREENS.hogwarts = () => {
       <button class="tile quidt${lk}" data-act="quid"><h3>Quidditch</h3><p>Type fast to score goals and catch the Snitch!</p><p>${P.hw.qwins} match win${P.hw.qwins===1?'':'s'}</p><span class="art">${qSnitchSVG(110)}</span>${lkTag}</button>
       <button class="tile wandt" data-act="wands"><h3>Wand Shop</h3><p>${w ? 'Using: <b>'+esc(w.name)+'</b>' : 'Buy a wand with coins'}</p><p>${P.coins} coins</p><span class="art">${wandSVG(WANDS[2], 96)}</span></button>
       <button class="tile hogles" data-act="hlessons"><h3>Hogwarts Lessons</h3><p>${hogDone} of ${hogIdx.length} done</p><p>${lessonDone(33) ? 'Spells, potions and more' : P.settings.hwEarly ? 'First 3 open now! The rest after <b>All the Marks</b>' : 'Opens after <b>All the Marks</b>'}</p><span class="art" style="font-size:62px;display:grid;place-items:center">🪄</span></button>
+      <button class="tile towert" data-act="tower"><h3>Wizard Tower</h3><p>${towerCount()} thing${towerCount()===1?'':'s'} in your tower</p><p>Cauldrons, brooms and spellbooks</p><span class="art towertileart">${towerSVG(false)}</span></button>
       <button class="tile castlet" data-act="creatures"><h3>Castle Creatures</h3><p>${castleN} of ${castleAll} met</p><p>Meet one in each Hogwarts lesson</p>${tileCritterArt(critterById(CRITTERS.find(c=>c.hab===7 && P.critters[c.id])?.id || 'pygmypuff'))}</button>
     </div>
     <p class="note" style="text-align:center">Wizard robes, house scarves and round glasses are in <b>Dress Up</b>.</p></div>`;
@@ -6226,6 +6505,7 @@ SCREENS.hogwarts = () => {
   SCR.wands = () => wandShop();
   SCR.hlessons = () => { go('map'); setTimeout(()=>{ const el = [...document.querySelectorAll('.island h2')].find(x=>x.textContent==='Hogwarts'); el && el.scrollIntoView({block:'start', behavior:'smooth'}); }, 80); };
   SCR.creatures = () => go('book', 7);
+  SCR.tower = () => go('tower');
   if(!h) setTimeout(()=>{ if(currentScreen==='hogwarts' && !P.hw.house) sortingHat(); }, 500);
 };
 
