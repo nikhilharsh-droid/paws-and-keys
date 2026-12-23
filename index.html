@@ -899,6 +899,28 @@ svg.shiny .shinyspark{animation:shinytw 1.6s ease-in-out infinite}
 .elitesign .esbadges{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
 .elitesign .esacts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 @media (prefers-reduced-motion: reduce){.elitesign .esart{animation:none}}
+/* Critter trade offers (Dec 23) */
+.trtop{padding:12px 16px;margin-bottom:12px}.trtop h2{margin:0 0 4px}.trtop p{margin:0}
+.trh{margin:4px 0 8px}
+.trwho{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.trfriend{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;cursor:pointer;font:inherit;color:inherit;border:3px solid var(--line);min-width:140px}
+.trfriend .trface svg{width:90px;height:90px}
+.trwait{padding:12px 16px;margin-bottom:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.trwait h3{margin:0}.trwait p{margin:0}
+.trcols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.trcol{padding:10px 12px;min-width:0}.trcol h3{margin:0 0 8px}
+.trgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:360px;overflow-y:auto;padding:4px}
+.trc{position:relative;background:var(--paper);border:3px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
+.trc svg{width:72px;height:72px}.trc b{font-size:14px;text-align:center}.trc small{font-size:12px}
+.trc.on{outline:4px solid #51CF66;outline-offset:1px;background:#EBFBEE}
+.trnew{display:inline-block;background:#FFD43B;color:#22305A;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
+.trbadge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:#FF5D8F;color:#fff;font-size:13px;font-weight:800;margin-left:4px}
+.trsum{padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.trsw{display:flex;align-items:center;justify-content:center;gap:10px}.trsw svg{width:80px;height:80px}.trarrow{font-size:34px;font-weight:800}
+.trsw.big .trgot svg{width:100px;height:100px}
+.trsum p{margin:0}
+.trdone{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.trgot{display:flex;flex-direction:column;align-items:center;max-width:220px}.trgot svg{width:96px;height:96px}.trgot p{margin:4px 0;text-align:center}
+@media (max-width:640px){.trcols{grid-template-columns:1fr}}
 .speedmeter{position:relative;width:100%;max-width:420px;height:34px;border:3px solid var(--line);border-radius:999px;background:var(--paper2);overflow:hidden}
 .speedmeter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--sun),#FFA62B);border-radius:999px}
 .speedmeter span{position:relative;display:block;text-align:center;line-height:28px;font-family:var(--display);font-weight:800}
@@ -1492,7 +1514,8 @@ const BADGES = [
   {id:'trainerroad',e:'🎒',name:'Trainer Road Hero',hint:'Finish all 8 Trainer Road lessons'},
   {id:'room5',e:'🛋️',name:'Room Designer',hint:'Buy 5 things for your Dream Room'},
   {id:'winter9',e:'❄️',name:'Winter Champ',hint:'Open all 9 winter calendar doors'},
-  {id:'tower5',e:'🧙',name:'Tower Wizard',hint:'Get 5 things for your Wizard Tower'}
+  {id:'tower5',e:'🧙',name:'Tower Wizard',hint:'Get 5 things for your Wizard Tower'},
+  {id:'trade1',e:'🔄',name:'Trading Friends',hint:'Trade a critter with a friend'}
 ];
 
 // what each lesson reward asks for: days = different days with a finished lesson, three = 3-star lesson runs, pb = beating a lesson's best speed
@@ -2895,6 +2918,11 @@ function fixPlayer(p){
   for(const g of ['catch','battle']) if(!obj(p.games[g])) p.games[g] = g==='catch' ? {plays:0,caught:0} : {plays:0,wins:0};
   for(const k of ['plays','wins','rw','rp']) if(typeof p.games.battle[k]!=='number' || !(p.games.battle[k]>=0)) p.games.battle[k] = 0;
   if(!obj(p.games.minerun)) p.games.minerun = {plays:0,ores:0};   // Mine Run (Dec 22)
+  if(!obj(p.trade)) p.trade = {n:0, out:null, ans:{}};   // critter trade offers (Dec 23)
+  if(typeof p.trade.n!=='number' || !(p.trade.n>=0)) p.trade.n = 0;
+  { const o = p.trade.out; if(!obj(o) || ['id','to','give','want','state'].some(k=>typeof o[k]!=='string') || typeof o.at!=='number') p.trade.out = null; }
+  if(!obj(p.trade.ans)) p.trade.ans = {}; for(const k of Object.keys(p.trade.ans)) if(!['yes','no'].includes(p.trade.ans[k])) delete p.trade.ans[k];
+  { const ks = Object.keys(p.trade.ans); if(ks.length > 20) ks.slice(0, ks.length-20).forEach(k=>delete p.trade.ans[k]); }
   for(const k of ['plays','ores']) if(typeof p.games.minerun[k]!=='number' || !(p.games.minerun[k]>=0)) p.games.minerun[k] = 0;
   if(!Array.isArray(p.pets)) p.pets = [];
   p.pets = p.pets.filter(obj);
@@ -3428,7 +3456,7 @@ function checkBadges(extra={}){
     shopper: P.owned.length>=1 || P.pets.length>=2, petpal: P.pets.length>=2, goal: !!P.badges.goal,
     handshome: lessonDone(0), quiz: P.tech.quizBest>=10, gym: P.tech.gymDone>=5, eyesup: P.tech.eyesUpLessons>=1,
     catch1: Object.keys(P.critters).length>=1, catch10: Object.keys(P.critters).length>=10, battle1: P.games.battle.wins>=1,
-    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, tower5: towerGot()>=5, winter9: Object.keys(P.winter.open).filter(d=>WB_DAYS.includes(d)).length>=WB_DAYS.length, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
+    builder: P.world.placed>=30, evolve: (P.evoSeen||0)>=1, hogwarts: stageDone(9), duel1: P.hw.wins>=1, tower5: towerGot()>=5, winter9: Object.keys(P.winter.open).filter(d=>WB_DAYS.includes(d)).length>=WB_DAYS.length, trade1: (P.trade && P.trade.n)>=1, room5: P.room.own.length>=5, trainerroad: LEARN_CALC.trles(P)>=8, shiny1: Object.keys(P.shiny).length>=1, shiny5: Object.keys(P.shiny).length>=5, gymbadge: Object.keys(P.gyms.b).length>=1, gymchamp: Object.keys(P.gyms.b).length>=8, elite4: ELITE.slice(0,4).every(g=>P.gyms.e[g.id]), champion: !!P.gyms.e.champ,
     allfingers: FINGER_ORDER.every(f=>{ const x=P.fingers[f]; return x && x.ok+x.miss>=40 && x.ok/(x.ok+x.miss)>=.9; })
   };
   for(const b of BADGES){ if(conds[b.id] && !P.badges[b.id]){ P.badges[b.id]=Date.now(); got.push(b); } }
@@ -3750,6 +3778,7 @@ const NEW_TILES = [
   {act:'gyms', parent:'', ok:()=>true},
   {act:'room', parent:'', ok:()=>true},
   {act:'tower', parent:'hogwarts', ok:()=>true},
+  {act:'trade', parent:'book', ok:()=>DB.order.length > 1},
   {act:'minerun', parent:'', ok:()=>true}
 ];
 const newUnseen = () => P && P.seen ? NEW_TILES.filter(t => !P.seen[t.act] && t.ok()) : [];
@@ -4208,6 +4237,7 @@ function mineGameCard(){
 }
 SCREENS.home = () => {
   hwRewardToasts(1200);
+  tradeCheckSoon();
   currentScreen='home';
   const nl = nextLesson(), pet = activePet();
   const doneCount = LESSONS.filter((l,i)=>lessonDone(i)).length;
@@ -5527,10 +5557,11 @@ function petHeartsAt(el){
 /* ---- Critter Book ---- */
 SCREENS.book = (hab=0) => {
   currentScreen='book';
+  SCR.trade = () => go('trade');
   const render = () => {
     if(hab==='s') return renderShiny();
     const list = CRITTERS.filter(c=>c.hab===hab);
-    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">${caughtCount()} / ${CRITTERS.length}</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">${caughtCount()} / ${CRITTERS.length}</span><span class="spacer"></span><button class="btn grape" data-act="trade">🔄 Trade${tradeIncoming().length ? ' <span class="trbadge">'+tradeIncoming().length+'</span>' : ''}</button><button class="btn sun" data-act="catch">Find critters</button></div>
       <div class="tabs booktabs">${bookTabs(hab)}</div>
       <div class="book-grid">${list.map(c=>{
         const n = P.critters[c.id], open = critterOpen(c);
@@ -5556,7 +5587,7 @@ SCREENS.book = (hab=0) => {
   }
   const renderShiny = () => {
     const met = CRITTERS.filter(c=>P.critters[c.id]), got = met.filter(c=>P.shiny[c.id]).length;
-    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">✨ ${got} shiny</span><span class="spacer"></span><button class="btn sun" data-act="catch">Find critters</button></div>
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="bookhead"><h2 style="font-size:36px">Critter Book</h2><span class="chip">✨ ${got} shiny</span><span class="spacer"></span><button class="btn grape" data-act="trade">🔄 Trade${tradeIncoming().length ? ' <span class="trbadge">'+tradeIncoming().length+'</span>' : ''}</button><button class="btn sun" data-act="catch">Find critters</button></div>
       <div class="tabs booktabs">${bookTabs('s')}</div>
       <div class="card shinyhead"><h3>✨ Shiny critters</h3><p>Now and then a critter shows up in new colors with sparkles. Shiny ones are rare! Make friends with one to add it here. You have found <b>${got} of ${met.length}</b> shinies of your friends.</p></div>
       <div class="book-grid">${met.map(c=>{
@@ -6355,6 +6386,139 @@ function goElite(){
   if(currentScreen !== 'gyms') return;
   setTimeout(()=>{ const el = document.querySelector('.elitebox'); el && el.scrollIntoView({block:'start', behavior:'smooth'}); }, 80);
 }
+
+/* ---------- Critter trade offers (Dec 23): a kid offers one spare critter for one of a friend's spares, from their own profile.
+   The friend sees a pop-up next time they open theirs: Accept or No thanks. Offers last 3 days.
+   Each computer only changes its own kid's save, so two Chromebooks can never fight over one save:
+   the friend's Accept changes the friend's critters, and the offering kid's side happens when their profile next opens.
+   Only spares can go: a kid keeps at least one, and giving one never makes that critter go back a form. ---------- */
+const TRADE_DAYS = 3, TRADE_MS = TRADE_DAYS*864e5;
+const withPlayer = (p, fn) => { const o = P; P = p; try{ return fn(); } finally { P = o; } };
+const tradeSpares = p => CRITTERS.filter(c => { const n = (p.critters||{})[c.id]||0; return n >= 2 && critterStageFor(c, n-1) === critterStageFor(c, n); });
+const isSpare = (p, id) => tradeSpares(p).some(c=>c.id===id);
+const tradeFriends = () => DB.order.map(id=>DB.players[id]).filter(p => p && P && p.id !== P.id);
+const tradeArt = (p, c) => withPlayer(p, () => critterSVG(myCritter(c)));
+const tradeName = (p, c) => withPlayer(p, () => myCritter(c).name);
+const tradeLive = o => o && o.state==='open' && Date.now() - o.at < TRADE_MS;
+// offers to this kid that wait for an answer
+const tradeIncoming = () => !P ? [] : tradeFriends().filter(q => q.trade && tradeLive(q.trade.out) && q.trade.out.to===P.id && !P.trade.ans[q.trade.out.id] && critterById(q.trade.out.give) && critterById(q.trade.out.want)).map(q=>({from:q, o:q.trade.out}));
+const TRADE_WORDS = ['swap','trade','deal','pals','buddy','friend'];
+function tradeWord(p){ return withPlayer(p, () => { const L = gameLetters(); const ok = TRADE_WORDS.filter(w=>[...w].every(c=>L.includes(c))); return ok.length ? rnd(ok) : rnd(gameWords()); }); }
+const tradeLater = new Set();   // offers a kid said "Later" to, until the page reloads
+// the offering kid's side: look at the friend's answer to my offer
+function tradeSettle(){
+  const o = P && P.trade && P.trade.out; if(!o || o.state==='done' || o.state==='seen') return null;
+  const q = DB.players[o.to], a = q && q.trade && q.trade.ans[o.id];
+  const give = critterById(o.give), want = critterById(o.want);
+  if(a==='yes' && give && want && (P.critters[give.id]||0) >= 2){
+    const st0 = critterStageFor(want, P.critters[want.id]||0), isNew = !P.critters[want.id];
+    P.critters[give.id]--; P.critters[want.id] = (P.critters[want.id]||0) + 1; P.trade.n++; o.state = 'done'; save();
+    return {kind:'yes', q, give, want, isNew, grew: critterStageFor(want, P.critters[want.id]) > st0};
+  }
+  if(a==='no'){ o.state = 'seen'; save(); return {kind:'no', q, give, want}; }
+  if(o.state==='open' && !tradeLive(o)){ o.state = 'seen'; save(); return {kind:'old', q, give, want}; }
+  return null;
+}
+let tradeT = null;
+function tradeCheckSoon(tries=0){
+  clearTimeout(tradeT);
+  tradeT = setTimeout(() => {
+    if(!P || currentScreen!=='home') return;
+    if(MODAL){ if(tries < 400) tradeCheckSoon(tries+1); return; }   // wait for other pop-ups (like the daily gift) to close
+    const r = tradeSettle();
+    if(r) return tradeResult(r);
+    const inc = tradeIncoming().filter(x=>!tradeLater.has(x.o.id));
+    if(inc.length) tradeOfferModal(inc[0]);
+  }, 1400);
+}
+function tradeResult(r){
+  const nm = r.q ? r.q.name : 'Your friend';
+  if(r.kind==='yes'){
+    sfx('badge'); confetti();
+    say(`${nm} said yes to your trade! You got ${tradeName(P, r.want)}!`);
+    const bd = checkBadges();
+    openModal(`<h2>${esc(nm)} said yes!</h2><div class="trdone"><div class="trgot">${tradeArt(P, r.want)}<p>You got <b>${esc(tradeName(P, r.want))}</b>!${r.isNew ? ' <span class="trnew">New friend!</span>' : r.grew ? ' <span class="trnew">It grew!</span>' : ''}</p></div></div><p class="note">You gave ${esc(nm)} your ${esc(tradeName(P, r.give))}.</p>
+      <div class="acts"><button class="btn" data-m="book">Critter Book</button><button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`, {ok: ()=>{ closeModal(); tradeCheckSoon(); }, book: ()=>go('book')});
+    setTimeout(()=>badgeToasts(bd), 900);
+  } else {
+    say(r.kind==='no' ? `${nm} said no thanks to your trade. Your critters stay with you.` : `Your trade offer to ${nm} ran out. Your critters stay with you.`);
+    openModal(`<h2>${r.kind==='no' ? `${esc(nm)} said no thanks` : 'Your offer ran out'}</h2><p>${r.kind==='no' ? `${esc(nm)} wants to keep their ${esc(r.want.name)} for now.` : `${esc(nm)} didn't answer in ${TRADE_DAYS} days.`} Your ${esc(tradeName(P, r.give))} stays with you.</p>
+      <div class="acts"><button class="btn" data-m="ok">Okay</button><button class="btn big grass" data-m="again" data-default>Make a new offer</button></div>`, {ok: ()=>{ closeModal(); tradeCheckSoon(); }, again: ()=>go('trade')});
+  }
+}
+function tradeOfferModal({from, o}){
+  const give = critterById(o.give), want = critterById(o.want), isNew = !P.critters[give.id];
+  say(`${from.name} wants to trade! They give you ${tradeName(P, give)}, and you give ${tradeName(P, want)}.`);
+  openModal(`<h2>🔄 ${esc(from.name)} wants to trade!</h2>
+    <div class="trsw big"><div class="trgot">${tradeArt(P, give)}<p>You get <b>${esc(tradeName(P, give))}</b>${isNew ? ' <span class="trnew">New for you!</span>' : ''}</p></div><span class="trarrow">⇄</span><div class="trgot">${tradeArt(P, want)}<p>You give your <b>${esc(tradeName(P, want))}</b></p></div></div>
+    <p class="note">You keep at least one of every critter. Nothing changes unless you say yes.</p>
+    <div class="acts"><button class="btn" data-m="later">Later</button><button class="btn" data-m="no">No thanks</button><button class="btn big grass" data-m="yes" data-default>Accept</button></div>`, {
+    later: ()=>{ tradeLater.add(o.id); closeModal(); tradeCheckSoon(); },
+    no: ()=>{ P.trade.ans[o.id] = 'no'; save(); closeModal(); say('Okay! Your critters stay with you.'); tradeCheckSoon(); },
+    yes: ()=>{
+      if(!isSpare(P, want.id)){ P.trade.ans[o.id] = 'no'; save(); openModal(`<h2>Oops!</h2><p>You don't have a spare ${esc(tradeName(P, want))} anymore, so this trade can't happen. ${esc(from.name)} will know.</p><div class="acts"><button class="btn big" data-m="ok" data-default>Okay</button></div>`, {ok: ()=>{ closeModal(); tradeCheckSoon(); }}); return; }
+      const st0 = critterStageFor(give, P.critters[give.id]||0);
+      P.critters[want.id]--; P.critters[give.id] = (P.critters[give.id]||0) + 1; P.trade.ans[o.id] = 'yes'; P.trade.n++; save();
+      const grew = critterStageFor(give, P.critters[give.id]) > st0, bd = checkBadges();
+      sfx('badge'); confetti(); say(`Trade done! You got ${tradeName(P, give)}!`);
+      openModal(`<h2>Trade done!</h2><div class="trdone"><div class="trgot">${tradeArt(P, give)}<p>You got <b>${esc(tradeName(P, give))}</b>!${isNew ? ' <span class="trnew">New friend!</span>' : grew ? ' <span class="trnew">It grew!</span>' : ''}</p></div></div><p class="note">${esc(from.name)} gets your ${esc(tradeName(P, want))} next time they play.</p>${savedNote()}
+        <div class="acts"><button class="btn" data-m="book">Critter Book</button><button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`, {ok: ()=>{ closeModal(); tradeCheckSoon(); }, book: ()=>go('book')});
+      setTimeout(()=>badgeToasts(bd), 900);
+    }
+  });
+}
+SCREENS.trade = () => {
+  currentScreen = 'trade';
+  let B = null, ga = null, gb = null;
+  const grid = (p, other, pick, k, label) => {
+    const sp = tradeSpares(p);
+    return `<div class="card trcol"><h3>${label}</h3>${sp.length ? `<div class="trgrid">${sp.map(c=>{ const n = p.critters[c.id], isNew = !(other.critters||{})[c.id];
+      return `<button class="trc${pick && pick.id===c.id ? ' on' : ''}" data-act="trpick" data-k="${k}" data-id="${c.id}">${tradeArt(P, c)}<b>${esc(tradeName(P, c))}</b><small>${n-1} spare${n-1===1?'':'s'}</small>${k==='a' && isNew ? `<span class="trnew">New for ${esc(other.name)}!</span>` : k==='b' && isNew ? '<span class="trnew">New for you!</span>' : ''}</button>`; }).join('')}</div>`
+      : `<p class="note">${k==='a' ? 'You have' : esc(p.name)+' has'} no spare critters yet. Making friends with the same critter again in Critter Catch gives spares!</p>`}</div>`;
+  };
+  const render = () => {
+    const o = P.trade.out, inc = tradeIncoming();
+    if(!B){
+      const fr = tradeFriends(), q = o && DB.players[o.to];
+      app.innerHTML = topbar() + `<div class="main wrap"><div class="card trtop"><h2>🔄 Trade critters</h2><p>Offer one of your spare critters for one of a friend's spares. Your friend says yes or no on their own profile. Offers last ${TRADE_DAYS} days.</p></div>
+        ${inc.length ? `<div class="card trwait"><h3>📬 Offers for you</h3>${inc.map(x=>`<button class="btn big grass" data-act="trsee" data-id="${x.o.id}">See ${esc(x.from.name)}'s offer</button>`).join('')}</div>` : ''}
+        ${tradeLive(o) && q ? `<div class="card trwait"><h3>⏳ Your offer to ${esc(q.name)}</h3><span class="trsw">${tradeArt(P, critterById(o.give))}<span class="trarrow">⇄</span>${tradeArt(P, critterById(o.want))}</span><p>You give ${esc(tradeName(P, critterById(o.give)))} for ${esc(tradeName(P, critterById(o.want)))}. Waiting for ${esc(q.name)} to answer.</p><div class="acts"><button class="btn small" data-act="trtakeback">Take back my offer</button></div></div>`
+          : fr.length ? `<h3 class="trh">Who do you want to trade with?</h3><div class="trwho">${fr.map(p=>`<button class="card trfriend" data-act="trwho" data-id="${p.id}"><span class="trface">${faceSVG(p.avatar)}</span><b>${esc(p.name)}</b><small>${tradeSpares(p).length} spare critter${tradeSpares(p).length===1?'':'s'}</small></button>`).join('')}</div>`
+          : `<div class="card"><p>Trading needs a friend in your family. When a friend has a profile here, their name shows up.</p></div>`}
+        <div class="acts"><button class="btn" data-act="trback">Critter Book</button></div></div>`;
+      return;
+    }
+    const ready = ga && gb;
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card trtop"><h2>🔄 Trade with ${esc(B.name)}</h2><p>Pick one of your spares to give, and one of ${esc(B.name)}'s spares you'd like.</p></div>
+      <div class="trcols">${grid(P, B, ga, 'a', 'You give')}${grid(B, P, gb, 'b', `You'd like from ${esc(B.name)}`)}</div>
+      <div class="card trsum">${ready ? `<span class="trsw">${tradeArt(P, ga)}<span class="trarrow">⇄</span>${tradeArt(P, gb)}</span><p>You give <b>${esc(tradeName(P, ga))}</b>. You get <b>${esc(tradeName(P, gb))}</b> if ${esc(B.name)} says yes.</p>` : `<p class="note">${ga ? `Now pick what you'd like from ${esc(B.name)}.` : gb ? 'Now pick what you give.' : 'Pick one critter on each side.'}</p>`}
+        <div class="acts"><button class="btn" data-act="trother">Pick someone else</button><button class="btn big grass" data-act="trgo"${ready ? ' data-default' : ' disabled'}>Send my offer</button></div></div></div>`;
+  };
+  const send = () => {
+    const word = tradeWord(P);
+    app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card trtop"><h2>🔄 Send your offer to ${esc(B.name)}</h2><p>Type the word to send it.</p></div>
+      <div class="card wordbox"><div class="lbl">Type this:</div><div class="line" id="line"></div></div>${keyboardHTML(gameKeysStr(), false)}<div class="acts"><button class="btn" data-act="trcancel">Not now</button></div></div></div>`;
+    say(`Type ${word} to send your offer.`);
+    const typer = makeTyper($('#line'), word, { onDone: () => {
+      keyHandler = null;
+      if(!isSpare(P, ga.id)){ toast('That critter is not a spare anymore. Pick again!'); ga = null; render(); return; }
+      P.trade.out = {id: uid(), to: B.id, give: ga.id, want: gb.id, at: Date.now(), state: 'open'}; save(); sfx('badge');
+      say(`Offer sent! ${B.name} will see it next time they open their profile.`);
+      openModal(`<h2>Offer sent!</h2><span class="trsw">${tradeArt(P, ga)}<span class="trarrow">⇄</span>${tradeArt(P, gb)}</span><p><b>${esc(B.name)}</b> will see it next time they open their profile. It lasts ${TRADE_DAYS} days.</p><p class="note">Your ${esc(tradeName(P, ga))} stays with you until ${esc(B.name)} says yes.</p>
+        <div class="acts"><button class="btn big grass" data-m="ok" data-default>Okay</button></div>`, {ok: ()=>{ closeModal(); B = null; ga = gb = null; render(); }});
+    }});
+    keyHandler = (k, r) => typer.key(k, r);
+  };
+  SCR.trwho = b => { B = DB.players[b.dataset.id] || null; ga = gb = null; sfx('key'); render(); if(B) say(`Trading with ${B.name}. Pick what you give and what you would like.`); };
+  SCR.trpick = b => { const c = critterById(b.dataset.id); if(!c) return; if(b.dataset.k==='a') ga = (ga===c ? null : c); else gb = (gb===c ? null : c); sfx('key'); render(); };
+  SCR.trother = () => { B = null; ga = gb = null; render(); };
+  SCR.trback = () => go('book');
+  SCR.trcancel = () => { keyHandler = null; render(); };
+  SCR.trgo = () => { if(ga && gb && B) send(); };
+  SCR.trtakeback = () => { if(P.trade.out && P.trade.out.state==='open'){ P.trade.out.state = 'back'; save(); } toast('Offer taken back.'); render(); };
+  SCR.trsee = b => { const x = tradeIncoming().find(y=>y.o.id===b.dataset.id); if(x) tradeOfferModal(x); };
+  render();
+};
 /* ===== Hogwarts (added Dec 14): houses, wands, Wizard Duel. Harry Potter names and spell words, our own drawings. ===== */
 const HOUSES = [
   {id:'G', name:'Gryffindor', e:'🦁', col:'#A6262C', c2:'#F2C14E', what:'brave and bold', oc:'red', scarf:'scarfG'},
