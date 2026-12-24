@@ -215,6 +215,14 @@ def hat(h):
         p=h=='party'; cone(mat('#51CF66' if p else '#2C3566',stripes=('Z',17,'#FFD43B',0,.55) if p else None),.52,.98,.86); blend([ball((.1*math.cos(i*2.4),.02+.1*math.sin(i*2.4),HZ+1.88+.08*math.cos(i*1.7)),.1) for i in range(8)],mat('#FF5D8F' if p else GOLD),.02,1); ring(.52,.05,mat('#FF5D8F' if p else GOLD),(0,.02,HZ+1.0))
         if not p:
             for x,z,r in((0,1.4,.11),(-.2,1.18,.08),(.2,1.2,.09)): star(r,gold,(x,-.5+(z-1)*.5,HZ+z),(-.4,0,x),.06)
+    elif h=='fwhat':   # New Year's Eve fireworks top hat (Dec 24): navy top hat, gold band, three little bursts out of the top
+        k=mat('#1E2A5A',bump=.35); lathe([(1.58,0),(1.62,.05),(1.54,.1),(1.1,.13),(1.04,.2),(.99,.55),(1.02,.88),(1.04,.92),(.02,.94)],k,(0,.05,HZ+.44))
+        lathe([(1.05,.18),(1.08,.22),(1.03,.4),(1.0,.42)],mat(GOLD),(0,.05,HZ+.44))
+        for x,z,r in((-.55,.66,.09),(0,.75,.11),(.55,.64,.09)): star(r,mat('#FFE066',emit=.2),(x,-1.0+abs(x)*.12,HZ+.44+z),(-.1,0,x*.6),.06)
+        for (x,z),c in zip(((-.62,1.72),(0,1.82),(.62,1.72)),('#FF5D8F','#FFD43B','#4DABF7')):
+            m=mat(c,emit=.3); tube([(x*.35,.05,HZ+1.36),(x*.8,0,HZ+z-.22),(x,-.02,HZ+z-.1)],.032,mat('#E9ECF2'))
+            ball((x,-.05,HZ+z),.09,m)
+            for i in range(8): a=i*math.pi/4; ball((x+.2*math.cos(a),-.05,HZ+z+.2*math.sin(a)),.055,m)
     elif h in('crown','icecrown'):
         i=h=='icecrown'; zigcrown(mat('#BFEAFF' if i else GOLD),tips=mat('#FFFFFF' if i else '#FFE58A'))
         for a,c in((-90,'#4DABF7' if i else '#FF5D8F'),(-50,'#FFFFFF' if i else '#4DABF7'),(-130,'#FFFFFF' if i else '#51CF66')): q=math.radians(a); ball((.88*math.cos(q),.84*math.sin(q),HZ+1.02),(.085,.07,.085),mat(c,gloss=True))
@@ -298,7 +306,7 @@ def gearhat(h):
         zigcrown(mat('#CDBBFF'),tips=mat('#EFE7FF'))
         for a,c in((-90,'#7FE6DC'),(-50,'#FF6B9A'),(-130,'#FF6B9A')): q=math.radians(a); ball((.88*math.cos(q),.84*math.sin(q),HZ+1.03),(.1,.08,.1),mat(c,gloss=True))
 GH=['g_hayhat','g_pumpkinhelm','g_goldhelm','g_crystalcrown']
-HATS='bow cap beanie party catears bunnyears flowers headphones wizard crown santa chef cowboy propeller pirate tiara gradcap keycrown sortinghat startip safari laurel viking beret ninjaband starhalo thinkcap trainercap snowbeanie nyhat icecrown'.split()
+HATS='bow cap beanie party catears bunnyears flowers headphones wizard crown santa chef cowboy propeller pirate tiara gradcap keycrown sortinghat startip safari laurel viking beret ninjaband starhalo thinkcap trainercap snowbeanie nyhat icecrown fwhat'.split()
 # ---------- extras ----------
 HOUSE=dict(scarfG=('#A6262C','#F2C14E'),scarfH=('#F2C14E','#3A3A3A'),scarfR=('#2350A8','#C08A4E'),scarfS=('#1E7B4A','#C9D1D9'),scarf=('#FF5D8F','#FFFFFF'))
 def glasses(m,r=.27,rad=.035,lens=None,rz=None):

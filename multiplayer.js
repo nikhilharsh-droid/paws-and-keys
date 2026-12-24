@@ -49,58 +49,64 @@
   }
 
   /* ---------- connection ---------- */
+  const onLive = () => currentScreen === 'online' || currentScreen === 'raid';
+  const lobbyRender = s => raidMode ? renderRaidLobby(s) : renderLobby(s);
+  function sendHello(){ send({t:'hello', name:P.name, fighter: raidMode ? raidFighter() : myFighter()}); }
   function send(o){ if(ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function connect(){
     if(!LIVE_OK || ws) return;
-    try{ ws = new WebSocket(WS_URL()); }catch(e){ ws = null; return; }
-    ws.onopen = () => send({t:'hello', name:P.name, fighter:myFighter()});
-    ws.onmessage = e => { let m; try{ m = JSON.parse(e.data); }catch(err){ return; } onMsg(m); };
+    let me; try{ me = ws = new WebSocket(WS_URL()); }catch(e){ ws = null; return; }
+    ws.onopen = () => { if(ws === me) sendHello(); };
+    ws.onmessage = e => { if(ws !== me) return; let m; try{ m = JSON.parse(e.data); }catch(err){ return; } onMsg(m); };
     ws.onclose = () => {
+      if(ws !== me) return;
       ws = null; myId = null; lobby = [];
-      if(battle && !battle.over){ battleEnd({result:'dropped'}); }
-      if(currentScreen === 'online'){ renderLobby('Reconnecting...'); clearTimeout(retryT); retryT = setTimeout(connect, 3000); }
+      if(battle && !battle.over){ (battle.raid ? raidEnd : battleEnd)({result:'dropped'}); }
+      if(onLive()){ lobbyRender('Reconnecting...'); clearTimeout(retryT); retryT = setTimeout(connect, 3000); }
     };
   }
   function disconnect(){ clearTimeout(retryT); if(ws){ const w = ws; ws = null; try{ w.close(); }catch(e){} } }
   document.addEventListener('visibilitychange', () => {
-    if(document.hidden && currentScreen === 'online' && !battle) disconnect();
-    else if(!document.hidden && currentScreen === 'online' && !ws) connect();
+    if(document.hidden && onLive() && !battle) disconnect();
+    else if(!document.hidden && onLive() && !ws) connect();
   });
 
   function onMsg(m){
     if(m.t === 'welcome'){ myId = m.id; }
-    else if(m.t === 'lobby'){ lobby = Array.isArray(m.players) ? m.players : []; if(currentScreen === 'online' && !battle && !MODAL) renderLobby(); }
+    else if(m.t === 'lobby'){ lobby = Array.isArray(m.players) ? m.players : []; if(onLive() && !battle && !MODAL) lobbyRender(); }
     else if(m.t === 'challenged'){
-      if(battle || currentScreen !== 'online'){ send({t:'decline', from:m.from}); return; }
+      const raidAsk = !!(m.fighter && m.fighter.id === RAID_ID);
+      if(battle || !onLive() || raidAsk !== raidMode){ send({t:'decline', from:m.from}); return; }
+      if(raidAsk){ raidAsked(m); return; }
       sfx('pet'); say(`${m.name} wants to battle!`);
       openModal(`<h2>Battle?</h2><div class="caughtrow"><div class="cc">${fighterArt(m.fighter)}<b>${esc(m.name)}</b></div></div><p><b>${esc(m.name)}</b> wants to battle you!</p>
         <div class="acts"><button class="btn" data-m="no">No thanks</button><button class="btn big grass" data-m="yes" data-default>Let's battle!</button></div>`,
         {no:()=>{ closeModal(); send({t:'decline', from:m.from}); renderLobby(); }, yes:()=>{ closeModal(); send({t:'accept', from:m.from}); renderLobby('Starting...'); }});
     }
-    else if(m.t === 'declined'){ pending = null; if(currentScreen === 'online' && !battle){ closeModal(); renderLobby(`${esc(m.name||'They')} said not right now.`); } }
-    else if(m.t === 'busy'){ pending = null; if(currentScreen === 'online' && !battle){ closeModal(); renderLobby('They are already in a battle. Try someone else!'); } }
-    else if(m.t === 'start'){ pending = null; closeModal(); battleStart(m); }
-    else if(m.t === 'word' && battle){ battleWord(m.word); }
-    else if(m.t === 'hit' && battle){ battleHit(m); }
-    else if(m.t === 'end' && battle){ battleEnd(m); }
+    else if(m.t === 'declined'){ pending = null; if(onLive() && !battle){ closeModal(); lobbyRender(`${esc(m.name||'They')} said not right now.`); } }
+    else if(m.t === 'busy'){ pending = null; if(onLive() && !battle){ closeModal(); lobbyRender(raidMode ? 'They are busy right now. Try again in a moment!' : 'They are already in a battle. Try someone else!'); } }
+    else if(m.t === 'start'){ pending = null; closeModal(); (raidMode ? raidStart : battleStart)(m); }
+    else if(m.t === 'word' && battle){ (battle.raid ? raidWord : battleWord)(m.word); }
+    else if(m.t === 'hit' && battle){ (battle.raid ? raidHit : battleHit)(m); }
+    else if(m.t === 'end' && battle){ (battle.raid ? raidEnd : battleEnd)(m); }
   }
 
   /* ---------- lobby screen ---------- */
   SCREENS.online = () => {
     currentScreen = 'online';
-    battle = null;
+    battle = null; raidMode = false;
     if(!LIVE_OK){
       app.innerHTML = topbar() + `<div class="main wrap"><div class="card" style="max-width:620px;margin:20px auto;padding:22px;text-align:center"><h2>Online Battle</h2><p>Online battles work at <b>play.nikhilharsh.com</b>.</p></div></div>`;
       return;
     }
     renderLobby('Finding players...');
     connect();
-    if(ws && ws.readyState === 1) send({t:'hello', name:P.name, fighter:myFighter()});
+    if(ws && ws.readyState === 1) sendHello();
     cleanups.push(() => { if(!battle) disconnect(); });
   };
   function renderLobby(status){
     if(currentScreen !== 'online') return;
-    const others = lobby.filter(p => p.id !== myId);
+    const others = lobby.filter(p => p.id !== myId && !(p.fighter && p.fighter.id === RAID_ID));
     const mine = CRITTERS.filter(c => P.critters && P.critters[c.id]);
     const pet = activePet();
     const pick = (id, art, name) => `<button class="pp ${fighterChoice===id?'on':''}" data-act="ofight" data-id="${esc(id)}" style="${fighterChoice===id?'background:#D6F8E1;outline:4px solid var(--grass);outline-offset:2px':''}">${art}<b>${esc(name)}</b></button>`;
@@ -116,7 +122,7 @@
         ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="ochal" data-id="${esc(p.id)}" ${p.busy?'disabled style="opacity:.5"':''}>${fighterArt(p.fighter)}<b>${esc(p.name)}</b><small>${p.busy ? 'In a battle' : 'Tap to battle'}</small></button>`).join('')}</div>`
           : `<p class="note" style="margin:0">Nobody else is here yet. Stay on this screen and you will see players when they come online.</p>`}
       </div></div></div>`;
-    SCR.ofight = b => { fighterChoice = b.dataset.id; sfx('pet'); send({t:'hello', name:P.name, fighter:myFighter()}); renderLobby(); };
+    SCR.ofight = b => { fighterChoice = b.dataset.id; sfx('pet'); sendHello(); renderLobby(); };
     SCR.ochal = b => {
       const p = lobby.find(x => x.id === b.dataset.id); if(!p || p.busy) return;
       pending = p.id; send({t:'challenge', to:p.id}); sfx('key');
@@ -202,9 +208,158 @@
         <div class="stats"><div class="stat"><b>${b.clean}/${b.words}</b><span>clean words</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
         ${goal ? `<p><b>${goal}</b></p>` : ''}
         <div class="acts"><button class="btn" data-m="home">Home</button><button class="btn big grass" data-m="again" data-default>Find another battle</button></div>`,
-        {home:()=>{ battle = null; disconnect(); go('home'); }, again:()=>{ closeModal(); battle = null; renderLobby(); send({t:'hello', name:P.name, fighter:myFighter()}); }});
+        {home:()=>{ battle = null; disconnect(); go('home'); }, again:()=>{ closeModal(); battle = null; renderLobby(); sendHello(); }});
       setTimeout(() => badgeToasts(bd), 900);
     }, win ? 900 : 500);
+  }
+
+  /* ---------- Team Raid (Dec 24) ----------
+     Two kids on two computers type together against one big boss and share the prize.
+     It uses the Online Battle server exactly as it is (no server change). On the Raid screen a kid's fighter is the special id
+     'raid', so raid players only see each other there. Words go to the server as "not clean", so the server never takes
+     health from either kid; both computers count every finished word, theirs and their teammate's, against the same boss.
+     Each kid's fighter "max" carries how many words they usually finish in a raid, so both computers size the boss the same.
+     The server ends every match after 2.5 minutes; if the boss still stands then, it gets away. */
+  const RAID_ID = 'raid', RAID_HIT = 10, RAID_MS = 148000;
+  const RAID_BOSSES = [['geodrake',2],['keyvern',2],['glaciursa',2],['blazewing',2],['frostfox',2],['auroraowl',2],['sunscale',2]];
+  let raidMode = false, raidT = [];
+  function raidWords(){ const w = Math.max(3, typingSpeed()); return Math.max(8, Math.min(120, Math.round(140 / (4.1*12/w + 1.05)))); }
+  function raidFighter(){ return {kind:'critter', id:RAID_ID, name:P.name, max:30 + raidWords(), power:1}; }
+  function raidBoss(){
+    const list = RAID_BOSSES.filter(([id]) => critterById(id));
+    const n = [...dayStr()].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const [id, f] = list[n % list.length], c = critterForm(critterById(id), f);
+    return {c, name:'Giant ' + c.name};
+  }
+  const raidHP = (a, b) => Math.max(30, Math.round(.7 * (Math.max(0, a - 30) + Math.max(0, b - 30)))) * RAID_HIT;
+  const mateArt = () => `<span class="raidmate">🛡️</span>`;
+  window.__raidTest = {raidWords, raidFighter, raidBoss, raidHP};
+
+  SCREENS.raid = () => {
+    currentScreen = 'raid';
+    battle = null; raidMode = true;
+    if(!LIVE_OK){
+      app.innerHTML = topbar() + `<div class="main wrap"><div class="card" style="max-width:620px;margin:20px auto;padding:22px;text-align:center"><h2>Team Raid</h2><p>Team raids work at <b>play.nikhilharsh.com</b>.</p></div></div>`;
+      return;
+    }
+    renderRaidLobby('Finding your team...');
+    connect();
+    if(ws && ws.readyState === 1) sendHello();
+    cleanups.push(() => { raidMode = false; if(!battle) disconnect(); });
+  };
+  function renderRaidLobby(status){
+    if(currentScreen !== 'raid') return;
+    const others = lobby.filter(p => p.id !== myId && p.fighter && p.fighter.id === RAID_ID);
+    const B = raidBoss(), R = P.games.raid || {plays:0, wins:0};
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="raidlobby">
+      <div class="card raidhead"><div class="raidboss">${critterSVG(B.c, 'cr')}</div><div class="raidtxt">
+        <h2>Team Raid</h2>
+        <p>Today's boss is <b>${esc(B.name)}</b>! Team up with a friend on another computer. Every word either of you finishes hits the boss. Beat it in 2½ minutes and you <b>both</b> win 30 coins.</p>
+        ${R.wins ? `<p class="note">Bosses you've beaten: <b>${R.wins}</b></p>` : ''}
+        ${status ? `<p class="note">${status}</p>` : ''}</div></div>
+      <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Ready to raid ${others.length ? `(${others.length})` : ''}</h3>
+        ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="rinv" data-id="${esc(p.id)}" ${p.busy?'disabled style="opacity:.5"':''}>${mateArt()}<b>${esc(p.name)}</b><small>${p.busy ? 'In a raid' : 'Tap to team up'}</small></button>`).join('')}</div>`
+          : `<p class="note" style="margin:0">Nobody is ready yet. Ask your teammate to open <b>Team Raid</b> on their computer. Stay on this screen and their name will show up here.</p>`}
+      </div></div></div>`;
+    SCR.rinv = b => {
+      const p = lobby.find(x => x.id === b.dataset.id); if(!p || p.busy) return;
+      pending = p.id; send({t:'challenge', to:p.id}); sfx('key');
+      openModal(`<h2>Waiting...</h2><div class="caughtrow"><div class="cc">${mateArt()}<b>${esc(p.name)}</b></div></div><p>Asking <b>${esc(p.name)}</b> to team up.</p><div class="acts"><button class="btn" data-m="cancel" data-default>Cancel</button></div>`,
+        {cancel:()=>{ closeModal(); send({t:'cancel', to:p.id}); pending = null; renderRaidLobby(); }});
+    };
+  }
+  function raidAsked(m){
+    sfx('pet'); say(`${m.name} wants to team up!`);
+    const B = raidBoss();
+    openModal(`<h2>Team up?</h2><div class="caughtrow"><div class="cc">${mateArt()}<b>${esc(m.name)}</b></div><div class="cc raidmini">${critterSVG(B.c, 'cr')}<b>${esc(B.name)}</b></div></div><p><b>${esc(m.name)}</b> wants to beat <b>${esc(B.name)}</b> with you!</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Let's raid!</button></div>`,
+      {no:()=>{ closeModal(); send({t:'decline', from:m.from}); renderRaidLobby(); }, yes:()=>{ closeModal(); send({t:'accept', from:m.from}); renderRaidLobby('Starting...'); }});
+  }
+  function raidStart(m){
+    const me = m.you, mate = m.foe, B = raidBoss(), hp = raidHP(me.max, mate.max);
+    battle = {raid:true, me, mate, boss:B, hp, max:hp, mine:0, theirs:0, over:false, keys:0, firstOK:0, chars:0, clean:0, words:0, start:Date.now()};
+    const pet = activePet();
+    app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area raidarena">
+      <div class="raidtop"><b>${esc(B.name)}</b><div class="hp bosshp"><i id="hpBoss"></i></div><div class="raidclock"><i id="raidClock"></i></div></div>
+      <div class="bmsg" id="bmsg">Team up with <b>${esc(mate.name)}</b>! Every word you finish hits the boss.</div>
+      <div class="raidfield">
+        <div class="fighter rme" id="rMe"><div class="fart">${petSVG(pet)}</div><b>${esc(me.name)}</b><small id="rMeN">0 hits</small></div>
+        <div class="fighter rboss" id="rBoss"><div class="fart">${critterSVG(B.c, 'cr')}</div></div>
+        <div class="fighter rmate" id="rMate"><div class="fart">${mateArt()}</div><b>${esc(mate.name)}</b><small id="rMateN">0 hits</small></div>
+      </div></div></div></div>`;
+    $('.typing').insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Get ready...</div><div class="line" id="line"></div></div>${keyboardHTML('abcdefghijklmnopqrstuvwxyz ', false)}`);
+    requestAnimationFrame(() => layoutDots());
+    raidBars();
+    say(`Team raid with ${mate.name}! Beat the ${B.name}!`);
+    const t0 = Date.now();
+    raidT.push(setInterval(() => { const c = $('#raidClock'); if(c) c.style.width = Math.max(0, 100 - (Date.now()-t0)/RAID_MS*100) + '%'; }, 500));
+    raidT.push(setInterval(() => { if(battle && battle.raid && !battle.over){ anim('#rBoss', 'stomp'); msg('The boss stomps! Keep typing together!'); } }, 13000));
+    cleanups.push(() => { raidT.forEach(clearInterval); raidT = []; if(battle && !battle.over){ send({t:'forfeit'}); battle = null; disconnect(); } });
+  }
+  function raidBars(){
+    const b = battle, el = $('#hpBoss'); if(!b || !el) return;
+    el.style.width = Math.max(0, b.hp / b.max * 100) + '%'; el.classList.toggle('low', b.hp / b.max < .3);
+    const a = $('#rMeN'), c = $('#rMateN');
+    if(a) a.textContent = b.mine + (b.mine === 1 ? ' hit' : ' hits'); if(c) c.textContent = b.theirs + (b.theirs === 1 ? ' hit' : ' hits');
+  }
+  function raidWord(word){
+    if(!battle || battle.over || !$('#line')) return;
+    battle.words++;
+    $('#wlbl').textContent = `Word ${battle.words}`;
+    battle.typer = makeTyper($('#line'), String(word), {
+      onWrong: T => { if(T.errAt.size === 1) msg('Oops! Fix it and finish the word.'); },
+      onDone: T => {
+        keyHandler = null;
+        battle.keys += T.keys; battle.firstOK += T.firstOK; battle.chars += T.text.length;
+        if(T.errAt.size === 0) battle.clean++;
+        send({t:'done', word:T.text, clean:false});   // the server never hurts a teammate; both computers count the hit on the boss
+      }
+    });
+    keyHandler = k => battle && battle.typer && battle.typer.key(k);
+  }
+  function raidHit(m){
+    const b = battle; if(!b || b.over) return;
+    const mine = m.by === myId;
+    if(mine) b.mine++; else b.theirs++;
+    b.hp -= RAID_HIT;
+    anim(mine ? '#rMe' : '#rMate', 'lunge'); setTimeout(() => anim('#rBoss', 'hurt'), 200);
+    pop('#rBoss', '-' + RAID_HIT, mine ? '' : 'mate');
+    if(mine){ sfx('hit'); msg('Hit! Keep going!'); } else { sfx('dig'); msg(`${esc(b.mate.name)} hits the boss!`); }
+    raidBars();
+    if(b.hp <= 0) raidFinish('win');
+  }
+  function raidEnd(m){
+    if(!battle || battle.over) return;
+    raidFinish(m.result === 'dropped' ? 'dropped' : m.result === 'foe-left' ? 'left' : 'away');
+  }
+  function raidFinish(how){
+    const b = battle; if(!b || b.over) return;
+    b.over = true; keyHandler = null; try{ kbHighlight(null); }catch(e){}
+    raidT.forEach(clearInterval); raidT = [];
+    const won = how === 'win';
+    if(won) send({t:'forfeit'});   // ends the match on the server so both kids are free again
+    P.games.raid = P.games.raid || {plays:0, wins:0};
+    if(how !== 'dropped'){ P.games.raid.plays++; if(won) P.games.raid.wins++; }
+    P.stats.keys += b.keys; P.stats.correct += b.firstOK;
+    const coins = how === 'dropped' ? 0 : won ? 30 : 8;
+    if(coins) addCoins(coins);
+    const goal = how === 'dropped' ? null : recordActivity(Date.now() - b.start);
+    const bd = checkBadges(); save();
+    if(won){ anim('#rBoss', 'beaten'); confetti(); sfx('win'); } else sfx('line');
+    const title = won ? 'Boss beaten!' : how === 'away' ? 'The boss got away!' : how === 'left' ? 'Your teammate left' : 'Connection lost';
+    const text = won ? `You and <b>${esc(b.mate.name)}</b> beat the <b>${esc(b.boss.name)}</b>! You both get 30 coins.`
+      : how === 'away' ? `It had <b>${Math.ceil(b.hp / RAID_HIT)}</b> hits left. Type together again and you'll get it!`
+      : how === 'left' ? `<b>${esc(b.mate.name)}</b> left the raid.` : 'The internet dropped. Try again in a moment.';
+    say(won ? 'You beat the boss together!' : how === 'away' ? 'So close! Try again together!' : '');
+    setTimeout(() => {
+      if(currentScreen !== 'raid') return;
+      openModal(`<h2>${title}</h2><p>${text}</p>
+        <div class="stats"><div class="stat"><b>${b.mine}</b><span>your hits</span></div><div class="stat"><b>${b.theirs}</b><span>${esc(b.mate.name)}'s hits</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+        ${goal ? `<p><b>${goal}</b></p>` : ''}
+        <div class="acts"><button class="btn" data-m="home">Home</button><button class="btn big grass" data-m="again" data-default>Raid again</button></div>`,
+        {home:()=>{ battle = null; disconnect(); go('home'); }, again:()=>{ closeModal(); battle = null; renderRaidLobby(); sendHello(); }});
+      setTimeout(() => badgeToasts(bd), 900);
+    }, won ? 1000 : 500);
   }
 
   /* ---------- home tile ---------- */
@@ -219,5 +374,11 @@
     t.innerHTML = `<h3>Online Battle</h3><p>Battle other players live</p><span class="art" style="font-size:58px;display:grid;place-items:center">⚔️</span>`;
     if(anchor) anchor.after(t); else tiles.appendChild(t);
     SCR.online = () => go('online');
+    const r = document.createElement('button');
+    r.className = 'tile raidt'; r.dataset.act = 'raidgo';
+    r.style.background = 'linear-gradient(135deg,#FFE3A3,#D9C8FF)';
+    r.innerHTML = `<h3>Team Raid</h3><p>Beat a giant boss with a friend</p><span class="art raidtileart">${critterSVG(raidBoss().c, 'cr')}</span>`;
+    t.after(r);
+    SCR.raidgo = () => go('raid');
   };
 })();
