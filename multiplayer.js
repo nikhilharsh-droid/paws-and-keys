@@ -225,7 +225,35 @@
   let raidMode = false, raidT = [];
   function raidWords(){ const w = Math.max(3, typingSpeed()); return Math.max(8, Math.min(120, Math.round(140 / (4.1*12/w + 1.05)))); }
   function raidFighter(){ return {kind:'critter', id:RAID_ID, name:P.name, max:30 + raidWords(), power:1}; }
+  /* Holiday boss lineup (Dec 25): a named boss each day from Dec 26 to Jan 1 (New York date, the same on both computers),
+     in clay pictures of their own (cr_rb_{id}-2; the attributes below draw them if a picture can't load). Beating one wins
+     its trophy, kept in p.raidTro; a trophy can only be won on its own day. Other days use the giant critter rotation. */
+  const RAID_LINEUP = [['12-26','icedragon'],['12-27','basilisk'],['12-28','lavagolem'],['12-29','kraken'],['12-30','shadowowl'],['12-31','fwphoenix'],['01-01','nydragon']];
+  const RAID_BOSS_ART = {
+    icedragon:{name:'Ice Dragon', a:{shape:'tall',c:'#8FD3FF',b:'#E6F7FF',ears:'horns',wings:'bat',tail:'spike',feet:1,mouth:'fang',pat:'stars',pc:'#FFFFFF',gem:'#FFFFFF',claws:1,crown:1}},
+    basilisk:{name:'Basilisk', a:{shape:'long',c:'#3FA34D',b:'#C8F2B0',pat:'stripes',pc:'#2B7A36',tail:'spike',feet:1,ears:'crest',mouth:'fang',eyes:'sparkle',crown:1,gem:'#FFD43B'}},
+    lavagolem:{name:'Lava Golem', a:{shape:'tall',c:'#6A5560',b:'#9C8790',pat:'spots',pc:'#FF7A2E',gem:'#FF922B',claws:1,feet:1,mouth:'fang'}},
+    kraken:{name:'Storm Kraken', a:{shape:'blob',c:'#4C5FD6',b:'#D6DDFF',pat:'spots',pc:'#2F3FA8',ears:'fin',gem:'#FFE066',eyes:'sparkle',crown:1}},
+    shadowowl:{name:'Shadow Owl', a:{shape:'tall',c:'#5B4A8F',b:'#C9BCF2',ears:'crest',wings:'feather',mouth:'beak',gem:'#B6F36A',pat:'stars',pc:'#E9E3FF',feet:1,eyes:'sparkle'}},
+    fwphoenix:{name:'Firework Phoenix', a:{shape:'tall',c:'#FF4F86',b:'#FFE0EC',ears:'crest',wings:'feather',tail:'flame',mouth:'beak',feet:1,eyes:'sparkle',pat:'stars',pc:'#FFE27A',gem:'#FFD43B'}},
+    nydragon:{name:'New Year Dragon', a:{shape:'tall',c:'#FFC83D',b:'#FFF3BF',ears:'horns',wings:'bat',tail:'spike',feet:1,mouth:'fang',pat:'stars',pc:'#FF5C6C',gem:'#FF5C6C',claws:1,crown:1,eyes:'sparkle'}}
+  };
+  const raidDay = () => { try{ return typeof etToday === 'function' ? etToday() : dayStr(); }catch(e){ return dayStr(); } };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mdLabel = md => MON[+md.slice(0, 2) - 1] + ' ' + (+md.slice(3));
+  function lineupBoss(id){ const B = RAID_BOSS_ART[id]; return {id, c:{id:'rb_'+id, name:B.name, stage:2, rare:4, a:B.a}, name:B.name}; }
+  function lineupToday(){ const md = raidDay().slice(5), x = RAID_LINEUP.find(r => r[0] === md); return x ? lineupBoss(x[1]) : null; }
+  // where today sits in the lineup: before it (-1), on day i, or after it (8)
+  function lineupIndex(){ const md = raidDay().slice(5), i = RAID_LINEUP.findIndex(r => r[0] === md); if(i >= 0) return i; return md.slice(0, 2) === '12' ? -1 : 7; }
+  function trophyShelf(){
+    const now = lineupIndex(), T = P.raidTro || {};
+    if(now < 0 && !Object.keys(T).length) return '';
+    return `<div class="card rtroshelf"><h3>🏆 Holiday raid trophies <small>${Object.keys(T).length}/${RAID_LINEUP.length}</small></h3><p class="note">A new boss each day until New Year's Day. Beat it with a friend to win its trophy. Each one can only be won on its own day!</p>
+      <div class="rtros">${RAID_LINEUP.map(([md, id], i) => { const b = lineupBoss(id), got = !!T[id], today = i === now, gone = !got && i < now;
+        return `<div class="rtro${got ? ' got' : ''}${today ? ' today' : ''}${gone ? ' gone' : ''}"><div class="rtroart">${critterSVG(b.c, got || today ? 'cr' : 'cr sil')}</div><div class="rtrobase"></div><b>${got || today || gone ? esc(b.name) : '???'}</b><small>${today ? 'Today!' : got ? 'Won' : gone ? 'Missed' : mdLabel(md)}</small></div>`; }).join('')}</div></div>`;
+  }
   function raidBoss(){
+    const lb = lineupToday(); if(lb) return lb;
     const list = RAID_BOSSES.filter(([id]) => critterById(id));
     const n = [...dayStr()].reduce((a, ch) => a + ch.charCodeAt(0), 0);
     const [id, f] = list[n % list.length], c = critterForm(critterById(id), f);
@@ -255,12 +283,13 @@
       <div class="card raidhead"><div class="raidboss">${critterSVG(B.c, 'cr')}</div><div class="raidtxt">
         <h2>Team Raid</h2>
         <p>Today's boss is <b>${esc(B.name)}</b>! Team up with a friend on another computer. Every word either of you finishes hits the boss. Beat it in 2½ minutes and you <b>both</b> win 30 coins.</p>
+        ${B.id && !(P.raidTro || {})[B.id] ? `<p class="note">🏆 Beat it today to win the <b>${esc(B.name)} trophy</b>. It's only here today!</p>` : B.id ? `<p class="note">🏆 You won today's <b>${esc(B.name)} trophy</b>! Raid again for coins.</p>` : ''}
         ${R.wins ? `<p class="note">Bosses you've beaten: <b>${R.wins}</b></p>` : ''}
         ${status ? `<p class="note">${status}</p>` : ''}</div></div>
       <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Ready to raid ${others.length ? `(${others.length})` : ''}</h3>
         ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="rinv" data-id="${esc(p.id)}" ${p.busy?'disabled style="opacity:.5"':''}>${mateArt()}<b>${esc(p.name)}</b><small>${p.busy ? 'In a raid' : 'Tap to team up'}</small></button>`).join('')}</div>`
           : `<p class="note" style="margin:0">Nobody is ready yet. Ask your teammate to open <b>Team Raid</b> on their computer. Stay on this screen and their name will show up here.</p>`}
-      </div></div></div>`;
+      </div>${trophyShelf()}</div></div>`;
     SCR.rinv = b => {
       const p = lobby.find(x => x.id === b.dataset.id); if(!p || p.busy) return;
       pending = p.id; send({t:'challenge', to:p.id}); sfx('key');
@@ -340,6 +369,7 @@
     if(won) send({t:'forfeit'});   // ends the match on the server so both kids are free again
     P.games.raid = P.games.raid || {plays:0, wins:0};
     if(how !== 'dropped'){ P.games.raid.plays++; if(won) P.games.raid.wins++; }
+    P.raidTro = P.raidTro || {}; const tro = won && b.boss.id && !P.raidTro[b.boss.id]; if(tro) P.raidTro[b.boss.id] = Date.now();
     P.stats.keys += b.keys; P.stats.correct += b.firstOK;
     const coins = how === 'dropped' ? 0 : won ? 30 : 8;
     if(coins) addCoins(coins);
@@ -350,11 +380,12 @@
     const text = won ? `You and <b>${esc(b.mate.name)}</b> beat the <b>${esc(b.boss.name)}</b>! You both get 30 coins.`
       : how === 'away' ? `It had <b>${Math.ceil(b.hp / RAID_HIT)}</b> hits left. Type together again and you'll get it!`
       : how === 'left' ? `<b>${esc(b.mate.name)}</b> left the raid.` : 'The internet dropped. Try again in a moment.';
-    say(won ? 'You beat the boss together!' : how === 'away' ? 'So close! Try again together!' : '');
+    say(tro ? `You won the ${b.boss.name} trophy!` : won ? 'You beat the boss together!' : how === 'away' ? 'So close! Try again together!' : '');
     setTimeout(() => {
       if(currentScreen !== 'raid') return;
       openModal(`<h2>${title}</h2><p>${text}</p>
         <div class="stats"><div class="stat"><b>${b.mine}</b><span>your hits</span></div><div class="stat"><b>${b.theirs}</b><span>${esc(b.mate.name)}'s hits</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+        ${tro ? `<div class="rtrowon"><div class="rtro got"><div class="rtroart">${critterSVG(b.boss.c, 'cr')}</div><div class="rtrobase"></div></div><p>🏆 <b>You both won the ${esc(b.boss.name)} trophy!</b> Find it on your trophy shelf in Team Raid.</p></div>` : ''}
         ${goal ? `<p><b>${goal}</b></p>` : ''}
         <div class="acts"><button class="btn" data-m="home">Home</button><button class="btn big grass" data-m="again" data-default>Raid again</button></div>`,
         {home:()=>{ battle = null; disconnect(); go('home'); }, again:()=>{ closeModal(); battle = null; renderRaidLobby(); sendHello(); }});
