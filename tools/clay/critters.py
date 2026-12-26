@@ -335,7 +335,7 @@ def build(key):
             tube([cc+Vector((d.x*W*.75,d.y*.7,d.z*H*.8)),cc+Vector((d.x*(W+.36),d.y*1.15,d.z*(H+.42)))],[.14,.012],sp)
     if k=='turtle':
         u=1 if sh=='long' else 1.12; m=mat(dark(c,.38)); R3=Vector((1.38*u,.80,1.05*u)); C3=Vector((0,.42,1.16*u)); blend([ball(tuple(C3),tuple(R3))],m,.03,3); ring(R3.x*.99,.12,mat('#F2DE9B'),(0,.42,.80*u),ry=.84,n=30)
-        km=[mat(q,rough=.5) for q in('#FFFFFF','#FFE9A8','#CFE8FF','#FFD3E0')]; n=0
+        km=[mat(q,rough=.5) for q in a.get('shell',('#FFFFFF','#FFE9A8','#CFE8FF','#FFD3E0'))]; n=0
         for e,hs in((23,(-74,74)),(42,(-72,-44,44,72)),(61,(-66,-33,0,33,66)),(80,(-50,0,50))):
             for h in hs:
                 el,th=math.radians(e),math.radians(h-90); d=Vector((math.cos(el)*math.cos(th),math.cos(el)*math.sin(th),math.sin(el))); q=C3+Vector((d.x*R3.x,d.y*R3.y,d.z*R3.z)); nn=Vector((d.x/R3.x,d.y/R3.y,d.z/R3.z)).normalized()
