@@ -3124,6 +3124,7 @@ function fixPlayer(p){
   if(typeof p.play.ms!=='number' || !(p.play.ms>=0)) p.play.ms = 0;
   if(typeof p.play.extra!=='number' || !(p.play.extra>=0)) p.play.extra = 0;
   if(typeof p.play.lms!=='number' || !(p.play.lms>=0)) p.play.lms = 0;
+  fixLearn(p);   // learning first, Quick practice, Weekly check-up (Dec 27)
   p.wpmLog = p.wpmLog.filter(e=>Array.isArray(e) && e.length===4 && typeof e[0]==='string' && typeof e[1]==='number' && isFinite(e[1])).slice(-200);
   if(typeof p.evoSeen!=='number') p.evoSeen = 0;
   // Hogwarts (Dec 14): house, wands bought in the hub, Wizard Duel results
@@ -3425,7 +3426,7 @@ function learnToasts(r, at=1400){
   const msgs = [];
   if(r.firstToday){
     const next = learnItems().map(x=>x[1]).filter(it=>it.learn.t==='days' && learnHave(it) < it.learn.n).sort((a,b)=>a.learn.n-b.learn.n)[0];
-    msgs.push([`<span style="font-size:30px">📚</span> Lesson day ${P.learn.days}! Games are open today.${next ? ` ${next.learn.n - P.learn.days} more for ${esc(next.name)}.` : ''}`, false]);
+    msgs.push([`<span style="font-size:30px">📚</span> Lesson day ${P.learn.days}!${learnOn() ? '' : ' Games are open today.'}${next ? ` ${next.learn.n - P.learn.days} more for ${esc(next.name)}.` : ''}`, false]);
   }
   for(const [cat, it] of r.got) msgs.push([`<span style="font-size:30px">${learnIcon(it)}</span> ${LEARN_NAME[it.learn.t] || 'Lesson reward'}: <b>${esc(it.name)}</b>! Find it in ${cat==='petAcc'?'Pets':'Dress Up'}.`, true]);
   msgs.forEach(([m, big], i)=>setTimeout(()=>{ toast(m, 3000); if(big){ sfx('badge'); confetti(); } }, at + i*3200));
@@ -3478,7 +3479,7 @@ function keyChipsHTML(keys){ return keys.map(k=>`<span class="kchip" style="--fc
 // call when a game ends; acc is 0..1
 function practiceResult(acc){
   const was = practicing();
-  if(!was && !(allLessonsDone() && lessonToday())) P.gate.free = Math.max(0, (P.gate.free||0) - 1);
+  if(!was && !learnOn() && !(allLessonsDone() && lessonToday())) P.gate.free = Math.max(0, (P.gate.free||0) - 1);
   const blk = rewardBlocks(blocksFor(acc));
   if(!was){ save(); return {note:blk+roundsNote(), after:nextStep(), was}; }
   const keys = focusKeys();
@@ -3807,6 +3808,7 @@ const limitUsedUp = p => limitOn(p) && limitLeft(p) <= 0;
 const anyLimit = () => DB.order.some(id=>limitOn(DB.players[id]));
 // keep the larger count when two computers both played today, so playing on two Chromebooks can't reset the clock
 function mergePlay(keep, other){
+  mergeLearn(keep, other);
   if(!keep || !other || !keep.play || !other.play || keep.play.day !== other.play.day) return;
   keep.play.ms = Math.max(keep.play.ms||0, other.play.ms||0); keep.play.extra = Math.max(keep.play.extra||0, other.play.extra||0); keep.play.lms = Math.max(keep.play.lms||0, other.play.lms||0);
 }
@@ -3815,17 +3817,18 @@ let lastInput = Date.now(), limitTick = 0, limitLast = Date.now(), limitSaved = 
 function limitCounts(){
   if(!P || !limitOn(P) || document.hidden) return false;
   if(['profiles','grown','create'].includes(currentScreen)) return false;
-  if(P.limit.lessonsFree && currentScreen==='lesson') return false;
+  if(learnOn()){ if(!lfFun(currentScreen)) return false; }   // learning first: only the fun things use the clock
+  else if(P.limit.lessonsFree && LF_LEARN.includes(currentScreen)) return false;
   if(MODAL && MODAL.ov.querySelector('.limitdone')) return false;
   return Date.now() - lastInput < 90000;  // walked away: the clock waits
 }
 function limitRun(){
   const now = Date.now(), dt = Math.min(5000, Math.max(0, now - limitLast)); limitLast = now;
   if(!P || !limitOn(P)) return;
-  if(limitUsedUp(P)){ if(!MODAL) limitDone(); timerPaint(); return; }   // used up: keep the done screen up until a grown-up adds time
+  if(limitUsedUp(P)){ if(!MODAL && (!learnOn() || lfFun(currentScreen))) limitDone(); timerPaint(); return; }   // used up: keep the done screen up until a grown-up adds time
   if(limitCounts()){
     const t = playToday(P), lf = (P.limit.lessonFreeMins||0)*60000;
-    if(lf && currentScreen==='lesson' && (t.lms||0) < lf) t.lms = (t.lms||0) + dt;   // the first minutes of lessons each day are free
+    if(lf && !learnOn() && LF_LEARN.includes(currentScreen) && (t.lms||0) < lf) t.lms = (t.lms||0) + dt;   // the first minutes of lessons each day are free
     else t.ms += dt;
     if(now - limitSaved > 30000){ limitSaved = now; P.updated = now; saveNow(); }
     const left = limitLeft(P);
@@ -3839,12 +3842,16 @@ function limitRun(){
 }
 setInterval(limitRun, 1000);
 function limitDoneHTML(p){
+  if(learnOn(p)) return `<div class="timesup limitdone" aria-hidden="true">🌙</div>
+    <h2>Game time is done for today!</h2>
+    <p class="big">Great playing, <b>${esc(p.name)}</b>! Lessons and practice are still open, and they don't use game time.</p>
+    <div class="acts"><button class="btn" data-m="ok">OK</button><button class="btn big grass" data-m="learn" data-default>Do a lesson</button>${ASK.ready && !ASK.denied[p.id] ? `<button class="btn sun" data-m="ask">${ASK.pending[p.id] ? 'Waiting for a grown-up' : 'Ask for more time'}</button>` : ''}</div>`;
   return `<div class="timesup limitdone" aria-hidden="true">🌙</div>
     <h2>That's all for today!</h2>
     <p class="big">Great playing, <b>${esc(p.name)}</b>! Your progress is saved. Come back tomorrow for more.</p>
     <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${ASK.ready && !ASK.denied[p.id] ? `<button class="btn sun" data-m="ask">${ASK.pending[p.id] ? 'Waiting for a grown-up' : 'Ask for more time'}</button>` : ''}</div>`;
 }
-const limitDoneHandlers = p => ({ok: ()=>{ closeModal(); P = null; go('profiles'); }, ask: ()=> ASK.pending[p.id] ? askShow(p) : askSend(p)});
+const limitDoneHandlers = p => ({ok: ()=>{ closeModal(); if(learnOn(p)) return; P = null; go('profiles'); }, learn: ()=>{ closeModal(); if(!P){ P = p; DB.last = p.id; } go('map'); }, ask: ()=> ASK.pending[p.id] ? askShow(p) : askSend(p)});
 function limitDone(){
   const p = P; P.updated = Date.now(); saveNow();
   if(busyScreen()) go('home');
@@ -3895,7 +3902,7 @@ function openGrant(p){
     <div class="tpick">${GRANT_MINS.map(m=>`<button class="btn big tmin" data-m="add" data-min="${m}"><b>+${m}</b><span>minutes</span></button>`).join('')}</div>
     <p class="note">Extra time is for today only.</p>
     <div class="acts"><button class="btn" data-m="no">Not now</button></div>`, {
-    no: ()=>{ closeModal(); if(P && limitUsedUp(P)){ P = null; go('profiles'); } },
+    no: ()=>{ closeModal(); if(P && limitUsedUp(P) && !learnOn(P)){ P = null; go('profiles'); } },
     add: b=>{ const m = +b.dataset.min; playToday(p).extra = (p.play.extra||0) + m; p.updated = Date.now(); saveNow(); closeModal(); sfx('coin');
       toast(`<span style="font-size:30px">⏰</span> ${m} more minutes for ${esc(p.name)}!`, 2600); say(`${m} more minutes. Have fun!`);
       if(currentScreen==='grown') go('grown'); else if(!P || P.id!==p.id){ P = p; DB.last = p.id; go('home'); } else timerPaint(); }
@@ -3955,7 +3962,7 @@ function askShow(p, trouble){
     ${waiting ? `<div class="askcode"><label for="akin">Grown-up here? Type the code from the email:</label><input class="name-in pinin" id="akin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Code from the email"><button class="btn wave" data-m="code">Use code</button><p class="note" id="akmsg"></p></div>` : ''}
     ${ASK_DEMO && waiting ? `<div class="askdemo"><b>Preview only:</b> pretend to be a grown-up tapping the email. <button class="btn small grass" data-m="dyes">+10 minutes</button> <button class="btn small" data-m="dno">No</button> <span>The code in this preview is 123456.</span></div>` : ''}
     <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK, bye for now</button>${trouble==='failed' || trouble==='expired' ? '<button class="btn sun" data-m="again">Ask again</button>' : ''}</div>`, {
-    ok: ()=>{ askStopPoll(); closeModal(); if(P && limitUsedUp(P)){ P = null; go('profiles'); } },
+    ok: ()=>{ askStopPoll(); closeModal(); if(P && limitUsedUp(P) && !learnOn(P)){ P = null; go('profiles'); } },
     again: ()=>askSend(p),
     code: async ()=>{ const i = $('#akin'), v = (i.value||'').replace(/\D/g,''), m = $('#akmsg');
       if(v.length !== 6){ m.textContent = 'Type all 6 numbers.'; return; }
@@ -4015,11 +4022,13 @@ function seeNewTile(a, b){
   if(NEW_TILES.some(t=>t.act===a)){ P.seen[a] = 1; save(); }
 }
 function go(name, arg){
-  if(P && GATED_GAMES.includes(name) && !gameAllowed()){ lockedGame(); return; }
+  if(P && lfTimeOver(name)){ limitDone(); return; }   // learning first: game time used up, learning still open
+  if(P && lfBlocked(name)){ learnOn() ? learnLocked(name) : lockedGame(); return; }
   cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[]; keyHandler=null; SCR={}; closeModal();
   try{ stopClip(); window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   SCREENS[name](arg);
   try{ markNewTiles(); }catch(e){}
+  try{ learnPaint(); }catch(e){}
   if(name==='home') setTimeout(askNameClips, 2000);
   requestAnimationFrame(()=>layoutDots());
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -4181,7 +4190,7 @@ function kbFlash(ch, ok){
 
 /* ---------- typing engine ---------- */
 function recFinger(ch, ok){
-  if(!P) return; const f = fingerOf(ch); if(!f) return;
+  if(!P) return; try{ kwRec(ch, ok); }catch(e){} const f = fingerOf(ch); if(!f) return;
   const x = P.fingers[f] || (P.fingers[f] = {ok:0,miss:0}); ok ? x.ok++ : x.miss++;
   if(!ok && ch!==' '){ const b = baseKey(ch); P.keyMiss[b] = (P.keyMiss[b]||0)+1; }
 }
@@ -4216,7 +4225,8 @@ const coachKeyName = k => k==='⇧' ? 'big letters' : /[a-z]/.test(k) ? k.toUppe
 function coachLine(idx){
   const L = LESSONS[idx]; if(!L || idx===0 || L.kind==='hands' || L.timed || !P.gameKeys) return null;
   const known = knownKeysFor(Math.max(idx, L.keys?idx:idx-1));
-  const st = gameStruggles(known); if(!st.length) return null;
+  const bk = Object.keys((P.prac && P.prac.back) || {}).filter(k => known.includes(k)).map(k => ({k}));
+  const st = [...bk, ...gameStruggles(known).filter(s => !bk.some(b => b.k===s.k))].slice(0, 3); if(!st.length) return null;
   const letters = [...new Set(known.replace(/[^a-z]/g,''))], digits = [...new Set(known.replace(/[^0-9]/g,''))];
   const words = WORDS.filter(w=>w.length>=2 && [...w].every(c=>letters.includes(c)));
   if(!words.length) return null;
@@ -4229,7 +4239,7 @@ function coachLine(idx){
   });
   const len = P.settings.size==='short' ? 14 : 22;
   let i = 0;
-  return {text: fillTo(len, () => gens[(i++) % gens.length]()), keys: st.map(s=>s.k)};
+  return {text: fillTo(len, () => gens[(i++) % gens.length]()), keys: st.map(s=>s.k), back: bk.map(b=>b.k).filter(k => st.some(s=>s.k===k))};
 }
 const eyesUpUnlocked = () => LESSONS.every((l,i)=>l.stage!==0 || lessonDone(i));
 function sleeper(){ let alive = true; cleanups.push(()=>{ alive=false; }); return { alive:()=>alive, wait: ms => new Promise((res,rej)=>setTimeout(()=>alive?res():rej('stop'), ms)) }; }
@@ -4373,7 +4383,7 @@ SCREENS.profiles = () => {
     ${storageOK?'':'<p class="sub" style="color:var(--berry-d)">This browser is blocking saving. Progress will be lost when the page closes.</p>'}
   </div>`;
   SCR.pick = b => { const p = DB.players[b.dataset.id];
-    if(limitUsedUp(p)){ sfx('miss'); openModal(limitDoneHTML(p), {...limitDoneHandlers(p), ok: closeModal}); askCheck(p).then(()=>{ if(!limitUsedUp(p) && MODAL){ closeModal(); P = p; DB.last = p.id; go('home'); } }); return; }
+    if(limitUsedUp(p) && !learnOn(p)){ sfx('miss'); openModal(limitDoneHTML(p), {...limitDoneHandlers(p), ok: closeModal}); askCheck(p).then(()=>{ if(!limitUsedUp(p) && MODAL){ closeModal(); P = p; DB.last = p.id; go('home'); } }); return; }
     P = p; DB.last = P.id; saveNow(); sfx('pet'); go('home'); if(limitOn(P)){ cloudPull(); askCheck(P); } };
   SCR.new = () => anyLimit() ? grownCheck(()=>go('create'), 'Grown-ups: new player') : go('create');
 };
@@ -4451,13 +4461,13 @@ SCREENS.speed = () => {
 function newGameCard(){
   if(!P.hw || P.hw.qplays > 0 || P.seen.quidcard) return mineGameCard();
   return `<div class="card newgame"><span class="ngart">${qSnitchSVG(92)}</span><div class="ngtx"><span class="ngtag">✨ New game!</span><h3>Quidditch</h3><p>Fly a broom at Hogwarts! Type fast to score goals, then catch the Golden Snitch.</p></div>
-    <div class="ngacts"><button class="btn big grass" data-act="ngplay">${gameAllowed() ? '🧹 Play Quidditch' : '😴 Play after a lesson'}</button><button class="btn small" data-act="ngno">Not now</button></div></div>`;
+    <div class="ngacts"><button class="btn big grass" data-act="ngplay">${gameAllowed() ? '🧹 Play Quidditch' : (learnOn() ? '📚 Play after learning' : '😴 Play after a lesson')}</button><button class="btn small" data-act="ngno">Not now</button></div></div>`;
 }
 // Dec 22: after the Quidditch card is done, the same card points to Mine Run until the kid plays it once or taps Not now
 function mineGameCard(){
   if(!P.games.minerun || P.games.minerun.plays > 0 || P.seen.minecard) return '';
   return `<div class="card newgame minecard"><span class="ngart">${pickArt(84)}</span><div class="ngtx"><span class="ngtag">✨ New game!</span><h3>Mine Run</h3><p>Type words to dig down a deep shaft. Find shiny ores and use them at the crafting bench!</p></div>
-    <div class="ngacts"><button class="btn big grass" data-act="mgplay">${gameAllowed() ? '⛏️ Play Mine Run' : '😴 Play after a lesson'}</button><button class="btn small" data-act="mgno">Not now</button></div></div>`;
+    <div class="ngacts"><button class="btn big grass" data-act="mgplay">${gameAllowed() ? '⛏️ Play Mine Run' : (learnOn() ? '📚 Play after learning' : '😴 Play after a lesson')}</button><button class="btn small" data-act="mgno">Not now</button></div></div>`;
 }
 SCREENS.home = () => {
   hwRewardToasts(1200);
@@ -4565,7 +4575,7 @@ SCREENS.lesson = idx => {
   currentScreen='lesson';
   const coach = coachLine(idx), warm = coach ? 1 : 0;   // warm-up on keys the games show are hard; not counted
   const L = LESSONS[idx], lines = coach ? [coach.text, ...lessonLines(idx)] : lessonLines(idx), pet = activePet();
-  const coachNote = coach ? `<p class="note coachnote">🎮 In your games, ${coach.keys.map(k=>`<b>${esc(coachKeyName(k))}</b>`).join(coach.keys.length>2?', ':' and ')} ${coach.keys.length>1?'were':'was'} tricky. The first line is a warm-up for ${coach.keys.length>1?'them':'it'} and does not count toward your speed.</p>` : '';
+  const coachNote = coach && coach.back && coach.back.length ? lfCoachNote(coach) : coach ? `<p class="note coachnote">🎮 In your games, ${coach.keys.map(k=>`<b>${esc(coachKeyName(k))}</b>`).join(coach.keys.length>2?', ':' and ')} ${coach.keys.length>1?'were':'was'} tricky. The first line is a warm-up for ${coach.keys.length>1?'them':'it'} and does not count toward your speed.</p>` : '';
   const known = knownKeysFor(idx) + ' ';
   let li = 0, typer = null, run = 0, tipI = Math.floor(Math.random()*TECH_TIPS.length);
   const S = {keys:0, firstOK:0, chars:0, ms:0, start:Date.now(), miss:{}};
@@ -4590,10 +4600,10 @@ SCREENS.lesson = idx => {
     el.hidden = false; el.className = 'livespeed ' + (fast ? 'fast' : 'slow'); el.innerHTML = `${fast ? '🐇' : '🐢'} <b>${w}</b> / ${t} words a minute`; };
   const startLine = () => {
     $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
-    if(li<warm){ lbl.textContent = '🎮 Warm-up: tricky keys from your games'; cheer('Warm-up! These keys were tricky in your games.'); }
+    if(li<warm){ if(coach.back && coach.back.length){ lbl.textContent = '🧩 Warm-up: keys from your check-up'; cheer('Warm-up! These keys need a little more practice.'); } else { lbl.textContent = '🎮 Warm-up: tricky keys from your games'; cheer('Warm-up! These keys were tricky in your games.'); } }
     else { if(warm && li===warm) lbl.textContent = `${STAGES[L.stage].name}: ${L.title}`; if(li>0) cheer(TECH_TIPS[(tipI++)%TECH_TIPS.length]); }
     typer = makeTyper(lineEl, lines[li], {
-      onCorrect: T => { if(L.timed && !S.t0) S.t0 = Date.now(); kb.classList.remove('peek'); run++; liveSpeed(T); if(run && run%12===0) cheer(run%24===0 ? TECH_TIPS[(tipI++)%TECH_TIPS.length] : rnd(CHEERS)); },
+      onCorrect: T => { if(L.timed && !S.t0) S.t0 = Date.now(); kb.classList.remove('peek'); run++; if(li>=warm) lfTrack(S, T); liveSpeed(T); if(run && run%12===0) cheer(run%24===0 ? TECH_TIPS[(tipI++)%TECH_TIPS.length] : rnd(CHEERS)); },
       onWrong: (T, exp, ch) => {
         if(L.timed && !S.t0) S.t0 = Date.now(); run=0; if(li>=warm) S.miss[exp] = (S.miss[exp]||0)+1; kb.classList.add('peek');
         const fe = fingerOf(exp), fc = fingerOf(ch);
@@ -4603,7 +4613,7 @@ SCREENS.lesson = idx => {
         talk.textContent = m; if(T.errAt.size<=3) say(m);
       },
       onDone: T => {
-        if(li>=warm){ S.keys+=T.keys; S.firstOK+=T.firstOK; S.chars+=T.text.length; S.ms+=T.activeMs; }
+        if(li>=warm){ S.keys+=T.keys; S.firstOK+=T.firstOK; S.chars+=T.text.length; S.ms+=T.activeMs; lfWordEnd(S); S._lt = 0; }
         li++; sfx('line'); $$('#ldots i').forEach((d,i)=>d.classList.toggle('on', i<li));
         if(li < lines.length){ cheer(rnd(CHEERS)); keyHandler=null; setTimeout(()=>{ if(currentScreen==='lesson'){ startLine(); keyHandler = (k,r)=>typer.key(k,r); } }, 350); }
         else { clearInterval(clock); finish(); }
@@ -4651,7 +4661,7 @@ SCREENS.lesson = idx => {
     const coins = (firstTime ? 7 + stars*3 + eyesBonus : improved ? 3 + bonus + eyesBonus : 1 + eyesBonus) + (improved ? POLISH_BONUS : 0);
     if(improved) P.learn.polish++;   // polish your stars (Dec 18)
     if(firstTime){ grantRounds(); if(P.settings.autoEase!==false) easePass(P, idx, target); }
-    const tryRound = !passed && idx === nextLesson() && TRY_ROUND_KIDS.includes(P.id) && (P.gate.free||0) < 9;   // only reached by typing to the end
+    const tryRound = !learnOn() && !passed && idx === nextLesson() && TRY_ROUND_KIDS.includes(P.id) && (P.gate.free||0) < 9;   // only reached by typing to the end
     if(tryRound) P.gate.free = Math.min(9, (P.gate.free||0) + TRY_ROUNDS);
     if(L.keys && idx<=CORE_LAST && (firstTime || (P.path && P.path.lesson===idx))) { if(firstTime || !P.path) P.path = {lesson:idx, m:0, plays:0}; }
     P.lessons[idx] = {stars:passed ? Math.max(stars,prev.stars||0) : 0, bestWpm:Math.max(wpm,prev.bestWpm||0), bestAcc:Math.max(acc,prev.bestAcc||0), plays:(prev.plays||0)+1};
@@ -4662,6 +4672,7 @@ SCREENS.lesson = idx => {
     if(eyes) P.tech.eyesUpLessons++;
     addCoins(coins);
     const goalMsg = recordActivity(Date.now()-S.start);
+    const lfr = learnFromLesson(idx, acc, prev, passedBefore); lfBackTick(coach);   // learning first (Dec 27)
     const wbBefore = wbOpenable().length, questNew = questEarn(onPath);   // pet quests (Dec 25)
     learnToasts(learnTick({day: onPath, three: stars===3 && passed, pb: (prev.plays||0) > 0 && wpm > (prev.bestWpm||0) && accOK}));
     if(!wbBefore && wbOpenable().length) setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .wbready')){ a.insertAdjacentHTML('beforebegin', `<p class="wbready">🎁 <b>${passed ? '' : 'You typed it to the end, so '}${wbOpenable().length > 1 ? `${passed ? 'Y' : 'y'}our ${wbOpenable().length} winter doors are ready!` : `${passed ? 'Y' : 'y'}our winter door is ready!`}</b> <button class="btn small grass" data-act="wbgo">Open it</button></p>`); setTimeout(()=>say('Your winter door is ready to open!'), 2600); } }, 0);   // winter calendar (Dec 24)
@@ -4672,6 +4683,7 @@ SCREENS.lesson = idx => {
       sfx('pet');
       // Dec 18: show a kid plainly which part stopped them: right keys, speed, or both
       const slow = wpm < target, pct = Math.round(acc*100), needPct = Math.round(needAcc*100), nxL = nextLessonOf(idx), nxLocked = nxL >= 0 && !lessonUnlocked(nxL);
+      const plan = redoPlan(idx, S, lines.slice(warm), slow && accOK);   // Quick practice (Dec 27)
       const head = slow && accOK ? 'Almost! Now a little faster!' : !slow && !accOK ? 'Fast! Now a little more careful!' : 'Keep going! Try again!';
       say(eased ? `Good news! The goal is now ${eased} words a minute. Try again!` : slow && accOK ? `Your keys were right! Now go a little faster. You typed ${wpm} words a minute. The goal is ${target}.` : !slow ? `You were fast enough! Now get ${needPct} percent right. Slow down a little.` : `Try again! Aim for ${needPct} percent right and ${target} words a minute.`);
       openModal(`<h2>${head}</h2>
@@ -4685,8 +4697,8 @@ SCREENS.lesson = idx => {
         ${nxLocked ? `<p class="note">🔒 <b>${esc(LESSONS[nxL].title)}</b> opens when you finish this lesson.</p>` : ''}
         <p class="note">+${coins} coin</p>
         ${tryRound ? `<p class="saverwon">🎮 <b>Good try! You earned ${TRY_ROUNDS} game round.</b> Pass this lesson to earn ${ROUNDS_PER_LESSON}.</p>` : ''}
-        ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button>${tryRound ? '<button class="btn" data-m="home">Play a game</button>' : ''}<button class="btn big grass" data-m="again" data-default>Try again</button></div>`, { map:()=>go('map'), home:()=>go('home'), again:()=>go('lesson', idx) });
-      setTimeout(()=>badgeToasts(badges), 900);
+        ${redoNoteHTML(plan)}${learnLineHTML(lfr)}${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button>${tryRound ? '<button class="btn" data-m="home">Play a game</button>' : ''}<button class="btn" data-m="again">Try again</button><button class="btn big grass" data-m="redo" data-default>Quick practice</button></div>`, { map:()=>go('map'), home:()=>go('home'), again:()=>go('lesson', idx), redo:()=>{ REDO = plan; go('redo', idx); } });
+      setTimeout(()=>badgeToasts(badges), 900); learnSay(lfr);
       return;
     }
     sfx('win'); if(stars===3) confetti();
@@ -4699,19 +4711,19 @@ SCREENS.lesson = idx => {
       <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
       ${wpm>oldBest && oldBest>0 ? `<p><b>⚡ New speed record: ${wpm} words a minute!</b>${wpm>=oldGoal ? ' You reached your goal!' : ''}</p>` : ''}
       ${eyesBonus?'<p><b>🙈 Eyes Up bonus: +7 coins</b></p>':''}${improved ? `<p><b>✨ Polished! +${POLISH_BONUS} bonus coins.</b>${polishPrize() ? ` ${polishPrize()[1].learn.n - learnHave(polishPrize()[1])} more for the ${esc(polishPrize()[1].name)}.` : ''}</p>` : ''}${blk}
-      ${firstTime ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
+      ${firstTime && !learnOn() ? `<p class="note">🎮 You earned ${ROUNDS_PER_LESSON} game rounds!</p>` : firstTime ? '' : (!improved ? '<p class="note">Replays give 1 coin. New lessons and more stars give lots more!</p>' : '')}
       ${tricky.length && stars<3 ? `<p>Tricky keys: ${tricky.map(k=>`<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]}">${esc(k)}</span>`).join(' ')}</p><p class="note">Practice them in the Finger Gym.</p>`:''}
       ${firstTime && hasNext && !(practicing() && P.path.lesson===idx) ? `<p>New lesson unlocked: <b>${esc(LESSONS[nx].title)}</b></p>`:''}
       ${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
       ${saverNew ? '<p class="saverwon">🛡️ <b>You earned a streak saver!</b> If you miss one day, it keeps your streak going.</p>' : ''}
       ${stars<3?'<p class="note">Get 97% right for 3 stars.</p>':''}
       ${practicing() && P.path.lesson===idx ? `<div class="pathnote"><p>Now practice ${keyChipsHTML(focusKeys())} in a game until you master them!</p>${meterHTML(P.path.m)}</div>` : ''}
-      ${savedNote()}<div class="acts">${practicing() && P.path.lesson===idx
+      ${learnLineHTML(lfr)}${savedNote()}<div class="acts">${practicing() && P.path.lesson===idx
         ? `<button class="btn" data-m="again">Try again</button><button class="btn big grass" data-m="step" data-default>${esc(stepLabel(nextStep()))}</button>`
         : `<button class="btn" data-m="map">Map</button><button class="btn" data-m="again">Try again</button>${hasNext?'<button class="btn big grass" data-m="next" data-default>Next lesson</button>':'<button class="btn big grass" data-m="home" data-default>Home</button>'}`}</div>`, {
       map:()=>go('map'), again:()=>go('lesson', idx), next:()=>go('lesson', nx), home:()=>go('home'), step:()=>goStep(nextStep())
     });
-    cheerAvatar();
+    cheerAvatar(); learnSay(lfr);
     setTimeout(()=>badgeToasts(badges), 900);
   };
 
@@ -4932,7 +4944,7 @@ SCREENS.shiftdrill = () => {
     keyHandler = null;
     const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(5 + stars*3);
     P.tech.gymDone++; P.tech.shiftDone = (P.tech.shiftDone||0) + 1; addCoins(coins);
-    const goalMsg = recordActivity(45000), badges = checkBadges();
+    const goalMsg = recordActivity(45000), badges = checkBadges(), glr = acc >= LEARN_MIN_ACC ? learnAdd('gym') : {on:false}; setTimeout(()=>lfNote(glr), 0);
     sfx('win'); if(stars===3) confetti();
     say(S.capOK===S.caps ? 'Every big letter right! Strong pinkies!' : `You got ${S.capOK} of ${S.caps} big letters right on the first try.`);
     openModal(`<h2>${stars===3?'Strong pinkies!':'Good work!'}</h2><div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff)).join('')}</div>
@@ -4975,7 +4987,7 @@ SCREENS.drill = f => {
     keyHandler = null;
     const acc = S.ok/S.chars, stars = acc>=.97?3:acc>=.9?2:1, coins = gymPay(5 + stars*3);
     P.tech.gymDone++; addCoins(coins);
-    const goalMsg = recordActivity(45000), badges = checkBadges();
+    const goalMsg = recordActivity(45000), badges = checkBadges(), glr = acc >= LEARN_MIN_ACC ? learnAdd('gym') : {on:false}; setTimeout(()=>lfNote(glr), 0);
     sfx('win'); if(stars===3) confetti();
     say(stars===3 ? 'Strong finger! Three stars!' : 'Good work! Your finger is getting stronger.');
     openModal(`<h2>${stars===3?'Strong finger!':'Good work!'}</h2><div class="bigstars">${[1,2,3].map(n=>(n<=stars?ICON.star:ICON.starOff)).join('')}</div>
@@ -5025,7 +5037,7 @@ SCREENS.quiz = () => {
     if(weekly){ P.learn.quiz++; P.learn.quizWk = weekKey(); }
     const coins = gymPay(Math.round(score*4/3) + (score===10?7:0)) + (weekly ? QUIZ_BONUS : 0); addCoins(coins);
     const lr = weekly ? learnTick({}) : null;
-    const goalMsg = recordActivity(40000), badges = checkBadges();
+    const goalMsg = recordActivity(40000), badges = checkBadges(), glr = score >= 7 ? learnAdd('gym') : {on:false}; setTimeout(()=>lfNote(glr), 0);
     sfx('win'); if(score===10) confetti();
     say(weekly ? `You passed this week's quiz! ${score} out of 10. ${QUIZ_BONUS} bonus coins!` : score===10 ? 'Ten out of ten! You are a finger expert!' : `You got ${score} out of 10!` + (!quizWeekDone() ? ` Get ${QUIZ_PASS} right to win this week's prize. Try again!` : ''));
     openModal(`<h2>${score===10?'Finger expert!':score>=7?'Great job!':'Nice try!'}</h2><div class="stats"><div class="stat"><b>${score}/10</b><span>right</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
@@ -5461,10 +5473,11 @@ function checkEvolution(){
 const GATED_GAMES = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch','minerun','fireworks'];
 const allLessonsDone = () => lessonDone(CORE_LAST);  // the letter lessons; later lessons are extra
 // after the letter lessons, a lesson each day opens the games for that day (any finished lesson counts)
-const gameAllowed = () => (allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0);
+const gameAllowed = () => learnOn() ? learnDone() : ((allLessonsDone() && lessonToday()) || practicing() || (P.gate && P.gate.free > 0));   // Dec 27: learning first replaces rounds
 const ROUNDS_PER_LESSON = 3;
 function grantRounds(){ P.gate.free = Math.min(9, (P.gate.free||0) + ROUNDS_PER_LESSON); }
 function roundsNote(){
+  if(learnOn()) return learnDone() ? '' : `<p class="roundsout">📚 Learning first: ${learnToday().n} of ${learnNeed()} done today. Then the games open!</p>`;
   if((allLessonsDone() && lessonToday()) || practicing()) return '';
   if(allLessonsDone() && !(P.gate.free > 0)) return `<p class="roundsout">📚 Games are resting. One lesson today wakes them up!</p>`;
   const n = P.gate.free||0;
@@ -5472,6 +5485,7 @@ function roundsNote(){
     : `<p class="roundsout">🎮 Games are resting. Your next lesson wakes them up!</p>`;
 }
 function roundsBar(){
+  if(learnOn()) return learnDone() ? '' : `<div class="roundsbar off">📚 Learning first: ${learnToday().n} of ${learnNeed()} done today</div>`;
   if(allLessonsDone() && lessonToday()) return '';
   if(allLessonsDone()){ const n = P.gate.free||0; return n>0 ? `<div class="roundsbar on">🎮 ${n} free game round${n===1?'':'s'} left. A lesson today opens games for the whole day!</div>`
     : `<div class="roundsbar off">📚 Do one lesson today to open the games, and earn 🎓 lesson rewards!</div>`; }
@@ -6679,7 +6693,7 @@ function eliteSignCard(){
   return `<div class="card elitesign"><span class="esart">${trophySVG(96)}</span><div class="estx"><span class="estag">🎖️ All ${GYMS.length} badges!</span><h3>The Elite Four are waiting</h3>
     <p>You beat every Gym Leader! Next up is <b>${esc(nx ? nx.name : ELITE[0].name)}</b>. Beat all four, then the Champion, to win the Champion Trophy.</p>
     <div class="esbadges">${GYMS.map(g=>gymBadgeSVG(g, 30)).join('')}</div></div>
-    <div class="esacts"><button class="btn big grass" data-act="esgo">${gameAllowed() ? '🎖️ Face the Elite Four' : '😴 Play after a lesson'}</button><button class="btn small" data-act="esno">Not now</button></div></div>`;
+    <div class="esacts"><button class="btn big grass" data-act="esgo">${gameAllowed() ? '🎖️ Face the Elite Four' : (learnOn() ? '📚 Play after learning' : '😴 Play after a lesson')}</button><button class="btn small" data-act="esno">Not now</button></div></div>`;
 }
 /* ---- Wizard Tower card (Dec 26): a Home card while a kid's tower is still empty, showing the magic things they already
    earned at Hogwarts (free to put up) and what their coins can buy. Gone once one thing is in the tower; Not now hides it for the day. ---- */
@@ -7353,6 +7367,440 @@ function playQuidditch(){
   };
   setTimeout(()=>{ if(T0.alive()) nextPlay(); }, 1400);
 }
+/* ===== Learning first (Dec 27, on Nikhil's ask) =====
+   "A few lessons / drills to unlock the fun stuff (untimed) and then they can use the 10 min on games etc."
+   Each kid has p.limit.learn: how many learning pieces a day open the fun things (0 = off, the old game-round rules).
+   With it on:
+   - Learning screens (lessons, quick practice, weekly check-up, Finger Gym, My Speed, the lesson map) never use the clock.
+   - Fun screens (LF_FUN: games, raids, online battles, dress-up and the shop, pets, rooms, Wizard Tower, building, trading)
+     stay locked until today's pieces are done, and only they use the daily minutes.
+   - Home, Hogwarts hub, badges, stickers, Critter Book, the winter calendar and pet quests are open and use no time.
+   - Banked game rounds and the "1 round for a finished try" rule don't apply; the rounds stay saved for if it's turned off.
+   A piece counts when it is typed to the end with at least 70% right on the first try:
+   - a lesson the kid hasn't passed (up to 2 tries of the same lesson a day), so a hard lesson can't lock them out
+   - a passed lesson that isn't at 3 stars yet (once a day each). Lessons already at 3 stars don't count.
+   - a quick practice after a missed lesson (once per missed try), the weekly check-up (once a week),
+     and one Finger Gym drill or quiz a day.
+   Today's count is p.learnDay, which starts over at midnight Eastern by the server's clock, like the play limit.
+   Also here: quick practice after a lesson that doesn't pass (SCREENS.redo) and the weekly check-up (SCREENS.review). */
+
+const LEARN_DEFAULT = {pmwrtx9nos6duq: 2, pmwr20nrjljzr1: 3};   // Samir 2, Zara 3 (changeable in Grown-ups)
+const LEARN_CHOICES = [0, 1, 2, 3, 4];
+const LEARN_MIN_ACC = .7, LEARN_SAME_LESSON = 2;
+const LF_FUN = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch','minerun','fireworks',
+  'online','raid','studio','pets','room','tower','build','trade'];
+const LF_LEARN = ['lesson','redo','review'];   // with learning first off, these follow the old lesson-time options
+const LF_ACTS = {studio:'studio', pets:'pets', build:'build', room:'room', online:'online', raidgo:'raid', tower:'tower', trade:'trade',
+  bubble:'bubble', dash:'dash', dig:'dig', catch:'catch', battle:'battle', gyms:'gyms', minerun:'minerun', nyetile:'fireworks',
+  duel:'duel', quid:'quidditch', ngplay:'quidditch', mgplay:'minerun', esgo:'gyms'};
+
+const lfObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function learnOn(p=P){ return !!(p && p.limit && p.limit.learn > 0); }
+function learnNeed(p=P){ return learnOn(p) ? p.limit.learn : 0; }
+function learnToday(p=P){
+  const d = limitDay();
+  if(!p.learnDay || p.learnDay.day !== d) p.learnDay = {day:d, n:0, per:{}, gym:0, open:0};
+  return p.learnDay;
+}
+function learnDone(p=P){ if(!learnOn(p)) return true; const t = learnToday(p); return !!t.open || t.n >= learnNeed(p); }
+const lfFun = name => LF_FUN.includes(name);
+function fixLearn(p){
+  if(typeof p.limit.learn !== 'number' || !LEARN_CHOICES.includes(p.limit.learn)) p.limit.learn = LEARN_DEFAULT[p.id] || 0;
+  const t = p.learnDay;
+  if(!lfObj(t) || typeof t.day !== 'string') p.learnDay = {day:'', n:0, per:{}, gym:0, open:0};
+  else { if(typeof t.n!=='number' || !(t.n>=0)) t.n = 0; if(!lfObj(t.per)) t.per = {}; if(typeof t.gym!=='number') t.gym = 0; t.open = t.open ? 1 : 0; }
+  if(!lfObj(p.prac)) p.prac = {};
+  const q = p.prac;
+  if(!lfObj(q.kw) || typeof q.kw.wk !== 'string') q.kw = {wk:'', cur:{}, prev:{}};
+  if(!lfObj(q.kw.cur)) q.kw.cur = {}; if(!lfObj(q.kw.prev)) q.kw.prev = {};
+  if(!lfObj(q.back)) q.back = {};
+  if(typeof q.rwk !== 'string') q.rwk = '';
+  if(!Array.isArray(q.rev)) q.rev = [];
+  if(!Array.isArray(q.rl)) q.rl = [];
+  if(!lfObj(q.pay) || typeof q.pay.d !== 'string') q.pay = {d:'', n:0};
+}
+// two computers on the same day: keep the bigger count, so playing on another Chromebook can't undo learning
+function mergeLearn(keep, other){
+  const a = keep && keep.learnDay, b = other && other.learnDay;
+  if(!a || !b || a.day !== b.day) return;
+  a.n = Math.max(a.n||0, b.n||0); a.gym = Math.max(a.gym||0, b.gym||0); a.open = (a.open||b.open) ? 1 : 0;
+  for(const k of Object.keys(b.per||{})) a.per[k] = Math.max(a.per[k]||0, b.per[k]||0);
+}
+// adds one piece; kind 'lesson' | 'redo' | 'review' | 'gym'
+function learnAdd(kind, key){
+  if(!learnOn()) return {on:false};
+  const t = learnToday(), was = learnDone();
+  if(kind==='gym'){ if(t.gym >= 1) return {on:true, counted:false, why:'gym', was}; t.gym = 1; }
+  if(kind==='lesson'){ t.per[key] = (t.per[key]||0) + 1; }
+  t.n++; P.updated = Date.now(); save();
+  return {on:true, counted:true, opened: !was && learnDone(), n:t.n, need:learnNeed(), was};
+}
+function learnFromLesson(idx, acc, prev, passedBefore){
+  if(!learnOn()) return {on:false};
+  const was = learnDone();
+  if(acc < LEARN_MIN_ACC) return {on:true, counted:false, why:'acc', was};
+  if((prev.stars||0) >= 3) return {on:true, counted:false, why:'three', was};
+  const t = learnToday(), used = t.per[idx]||0;
+  if(used >= (passedBefore ? 1 : LEARN_SAME_LESSON)) return {on:true, counted:false, why:'same', was};
+  return {...learnAdd('lesson', idx), was};
+}
+function learnLineHTML(r){
+  if(!r || !r.on) return '';
+  const t = learnToday(), need = learnNeed(), dots = `<span class="lfdots">${Array.from({length:need}, (_,i)=>`<i class="${i < Math.min(t.n, need) ? 'on' : ''}"></i>`).join('')}</span>`;
+  if(r.was && !r.counted) return '';   // already done today: nothing to add
+  if(!r.counted){
+    const m = r.why==='three' ? 'This lesson already has 3 stars, so it doesn\'t count for today. Try a new lesson, or polish one with fewer stars!'
+      : r.why==='acc' ? `It counts when you get at least ${Math.round(LEARN_MIN_ACC*100)}% of the keys right. Slow down and aim for each key!`
+      : r.why==='gym' ? 'One Finger Gym practice counts each day. Try a lesson next!'
+      : 'You did this one enough for today. Try a different lesson!';
+    return `<p class="lfline no">📚 ${m}</p>`;
+  }
+  if(r.opened) return `<p class="lfline yes">🎮 <b>Learning done for today! The games are open.</b> ${dots}</p>`;
+  if(learnDone()) return '';
+  const left = need - t.n;
+  return `<p class="lfline">📚 That counts! <b>${t.n} of ${need}</b> done today. ${left} more and the games open! ${dots}</p>`;
+}
+function lfNote(r){ const h = learnLineHTML(r); if(!h) return; const a = document.querySelector('.modal .acts'); if(a) a.insertAdjacentHTML('beforebegin', h); learnSay(r); }
+function lfCoachNote(c){ const ks = c.keys.map(k=>`<b>${esc(coachKeyName(k))}</b>`).join(c.keys.length>2?', ':' and ');
+  return `<p class="note coachnote">🧩 Your weekly check-up says ${ks} need${c.keys.length>1?'':'s'} a little more practice. The first line is a warm-up and does not count toward your speed.</p>`; }
+function lfBackTick(c){ if(!c || !c.back || !c.back.length || !P.prac) return; for(const k of c.back){ const n = (P.prac.back[k]||0) - 1; if(n > 0) P.prac.back[k] = n; else delete P.prac.back[k]; } }
+function learnSay(r){ if(r && r.on && r.opened) setTimeout(()=>say('Learning done for today! The games are open.'), 2200); }
+
+// what to do next for today's learning
+function learnNextStep(){
+  const n = nextLesson();
+  if(!lessonDone(n) && lessonUnlocked(n) && (LESSONS[n].kind!=='hands')) return {kind:'lesson', idx:n, label:'Next lesson: '+LESSONS[n].title};
+  const pl = polishList(); if(pl.length) return {kind:'lesson', idx:pl[0], label:'Polish: '+LESSONS[pl[0]].title};
+  if(reviewDue()) return {kind:'review', label:'Weekly check-up'};
+  return {kind:'map', label:'Pick a lesson'};
+}
+const learnGo = s => s.kind==='lesson' ? go('lesson', s.idx) : s.kind==='review' ? go('review') : go('map');
+
+function learnCardHTML(){
+  if(!learnOn()) return reviewDue() ? reviewCardHTML() : '';
+  const t = learnToday(), need = learnNeed(), done = learnDone();
+  const dots = `<div class="lfdots big">${Array.from({length:need}, (_,i)=>`<i class="${i < Math.min(t.n, need) || t.open ? 'on' : ''}"></i>`).join('')}</div>`;
+  if(done){
+    const lim = limitOn(P), over = limitUsedUp(P);
+    return `<div class="card learnfirst done"><div class="lfh"><span class="lfic">${over ? '🌙' : '🎮'}</span><div><b>${over ? 'Game time is done for today' : 'Games are open!'}</b>
+      <small>${over ? 'Lessons and practice are still open, and they never use game time.' : t.open && t.n < need ? 'A grown-up opened the games today.' : `You did today's learning${lim ? `. ${timerText(limitLeft(P))} of play left today.` : '.'}`}</small></div></div>${dots}
+      ${reviewDue() ? `<div class="lfacts"><button class="btn" data-act="lfreview">🧩 Weekly check-up</button></div>` : ''}</div>`;
+  }
+  const s = learnNextStep(), left = need - t.n;
+  return `<div class="card learnfirst"><div class="lfh"><span class="lfic">📚</span><div><b>Learning first: ${t.n} of ${need} done</b>
+    <small>${left} more and the games open${limitOn(P) ? `, with ${P.limit.mins} minutes to play` : ''}. Learning never uses game time.</small></div></div>${dots}
+    <div class="lfacts"><button class="btn big grass" data-act="lfnext">${esc(s.label)}</button>${reviewDue() && s.kind!=='review' ? '<button class="btn" data-act="lfreview">🧩 Weekly check-up</button>' : ''}<button class="btn" data-act="map">Lesson map</button></div>
+    <p class="note lfwhat">Lessons count when you type to the end with ${Math.round(LEARN_MIN_ACC*100)}% right, passed or not. So do Quick practice, the Weekly check-up, and one Finger Gym practice a day. Lessons with 3 stars don't count.</p></div>`;
+}
+function reviewCardHTML(){
+  return `<div class="card learnfirst rev"><div class="lfh"><span class="lfic">🧩</span><div><b>Weekly check-up is ready!</b><small>About a minute. See which lessons stuck!</small></div></div>
+    <div class="lfacts"><button class="btn big grass" data-act="lfreview">Start the check-up</button></div></div>`;
+}
+
+// the fun-thing lock, used by go() and the tiles
+function lfBlocked(name){
+  if(!P) return false;
+  if(learnOn()) return lfFun(name) && !learnDone();
+  return GATED_GAMES.includes(name) && !gameAllowed();
+}
+function lfTimeOver(name){ return !!(P && learnOn() && lfFun(name) && limitUsedUp(P)); }
+function learnLocked(name){
+  sfx('miss');
+  const t = learnToday(), need = learnNeed(), s = learnNextStep(), left = need - t.n;
+  openModal(`<div style="font-size:64px;line-height:1">📚</div><h2>Learning first!</h2>
+    <p>Do <b>${left} more</b> learning ${left===1?'piece':'pieces'} today and ${name==='studio'||name==='pets'||name==='room'||name==='tower'||name==='build' ? 'this opens' : 'the games open'} for the rest of the day.</p>
+    <div class="lfdots big">${Array.from({length:need}, (_,i)=>`<i class="${i < t.n ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="note">Lessons count when you type to the end, passed or not. So do Quick practice and the Weekly check-up. Learning never uses game time.</p>
+    <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn" data-m="map">Lesson map</button><button class="btn big grass" data-m="go" data-default>${esc(s.label)}</button></div>`,
+    {no:closeModal, map:()=>go('map'), go:()=>learnGo(s)});
+  say(`Learning first! ${left} more today and the games open.`);
+}
+// grey out and tag the fun tiles while learning isn't done (runs after every screen, so later add-ons are covered)
+function learnPaint(){
+  if(!P || !learnOn() || !['home','hogwarts'].includes(currentScreen)) return;
+  const shut = !learnDone(), over = !shut && limitUsedUp(P);
+  document.querySelectorAll('[data-act]').forEach(b => {
+    const scr = LF_ACTS[b.dataset.act]; if(!scr || !lfFun(scr) || b.closest('.modal')) return;
+    if(!(shut || over)) return;
+    if(b.classList.contains('tile')){
+      b.classList.add('locked');
+      const tag = b.querySelector('.lktag');
+      const txt = shut ? '📚 Learning first' : '🌙 Done for today';
+      if(tag) tag.textContent = txt; else b.insertAdjacentHTML('beforeend', `<span class="lktag">${txt}</span>`);
+    } else if(!b.querySelector('.lflk')) b.insertAdjacentHTML('afterbegin', '<span class="lflk" aria-hidden="true">🔒 </span>');
+  });
+}
+
+/* ---------- recent key results (this week and last week), so weak keys fade as they improve ---------- */
+function kwRoll(p=P){
+  const q = p.prac, wk = weekKey();
+  if(q.kw.wk === wk) return q.kw;
+  const lastWk = weekKey(new Date(Date.now() - 7*864e5));
+  q.kw = {wk, cur:{}, prev: q.kw.wk === lastWk ? q.kw.cur : {}};
+  return q.kw;
+}
+function kwRec(ch, ok){
+  if(!P || !P.prac || !['lesson','redo','review','drill','shiftdrill'].includes(currentScreen) || ch==null || ch===' ') return;
+  const k = baseKey(ch); if(!fingerOf(k)) return;
+  const c = kwRoll().cur, x = c[k] || (c[k] = [0,0]); ok ? x[0]++ : x[1]++;
+}
+function weakKeysNow(p=P, n=3){
+  if(!p.prac) return [];
+  const q = p.prac, kw = q.kw || {cur:{}, prev:{}}, all = {};
+  for(const src of [kw.cur||{}, kw.prev||{}]) for(const [k, x] of Object.entries(src)){ const a = all[k] || (all[k] = [0,0]); a[0] += x[0]; a[1] += x[1]; }
+  const weak = Object.entries(all).filter(([k, x]) => x[0]+x[1] >= 8 && x[0]/(x[0]+x[1]) < .92).sort((a,b) => b[1][1]/(b[1][0]+b[1][1]) - a[1][1]/(a[1][0]+a[1][1])).map(e=>e[0]);
+  return [...new Set([...Object.keys(q.back||{}), ...weak])].slice(0, n);
+}
+
+/* ---------- lesson timing: which words were slow (for Quick practice when speed was the problem) ---------- */
+function lfTrack(S, T){
+  const now = performance.now(), ch = T.text[T.pos-1], gap = S._lt && T.pos > 1 ? now - S._lt : 0;
+  S._lt = now;
+  if(!S._w) S._w = {w:'', ms:0, n:0};
+  if(ch === ' '){ lfWordEnd(S); return; }
+  S._w.w += ch;
+  if(gap > 0 && gap < 3000){ S._w.ms += gap; S._w.n++; }
+}
+function lfWordEnd(S){ const w = S._w; if(w && w.w.length >= 2 && w.n) (S.wt || (S.wt = [])).push([w.w, w.ms/w.n]); S._w = {w:'', ms:0, n:0}; }
+
+/* ---------- Quick practice after a lesson that doesn't pass ---------- */
+let REDO = null;
+function redoPlan(idx, S, typed, speedOnly){
+  const L = LESSONS[idx];
+  const miss = Object.entries(S.miss||{}).filter(([k]) => k !== ' ').sort((a,b) => b[1]-a[1]);
+  const totalMiss = miss.reduce((s, e) => s + e[1], 0);
+  const words = typed.join(' ').split(/\s+/).filter(w => w.length >= 2);
+  const slowMap = {};
+  for(const [w, ms] of (S.wt||[])) slowMap[w] = Math.max(slowMap[w]||0, ms);
+  let slow = Object.entries(slowMap).sort((a,b) => b[1]-a[1]).map(e=>e[0]).slice(0, 4);
+  if(slow.length < 3) slow = [...new Set([...slow, ...shuffle(words)])].slice(0, 4);
+  const keys = miss.slice(0, 3).map(e => e[0]);
+  const mode = !speedOnly && keys.length && totalMiss >= 2 ? 'keys' : 'speed';
+  return {idx, mode, keys: mode==='keys' ? keys : [], words: slow, typed: words, fresh: true, known: knownKeysFor(Math.max(idx, L.keys ? idx : idx-1))};
+}
+function redoLines(R){
+  const short = P.settings.size==='short', len = short ? 14 : 22, n = short ? 3 : 4;
+  if(R.mode === 'speed'){
+    const w = R.words.length ? R.words : ['the'], lines = [];
+    for(let i=0; i<n-1; i++){ const a = w[(2*i) % w.length], b = w[(2*i+1) % w.length]; lines.push(fillTo(len, (()=>{ let j=0; return ()=> (j++ < 2 ? a : b); })())); }
+    lines.push(fillTo(len, (()=>{ let j=0; return ()=>w[(j++) % w.length]; })()));
+    return lines;
+  }
+  const letters = [...new Set(R.known.replace(/[^a-z]/g,''))];
+  const pool = [...new Set([...R.typed, ...WORDS.filter(x => x.length >= 2 && [...x].every(c => letters.includes(c)))])];
+  const withK = k => pool.filter(x => x.includes(k));
+  const reach = k => { const b = baseKey(k), f = fingerOf(b), h = f && HOME_KEY[f];
+    if(/[a-z]/.test(k) && h && h !== ' ' && h !== k) return h+k+h;
+    if(/[A-Z]/.test(k)){ const w = withK(k); return w.length ? rnd(w) : k + k.toLowerCase(); }
+    if(/[0-9]/.test(k) && h && h !== ' ') return h+k+h;
+    const w = withK(k); return w.length ? rnd(w) : k+k+k; };
+  const word = k => { const w = withK(k); return w.length ? rnd(w) : reach(k); };
+  const lines = [];
+  lines.push(fillTo(len, (()=>{ let j=0; return ()=>reach(R.keys[(j++) % R.keys.length]); })()));
+  lines.push(fillTo(len, (()=>{ let j=0; return ()=>word(R.keys[(j++) % R.keys.length]); })()));
+  if(!short) lines.push(fillTo(len, (()=>{ let j=0; return ()=>word(R.keys[(j++) % R.keys.length]); })()));
+  lines.push(fillTo(len, ()=> Math.random() < .5 ? word(rnd(R.keys)) : rnd(R.typed.length ? R.typed : pool)));
+  return lines;
+}
+const kchip = k => `<span class="kchip" style="--fc:${FINGER_COL[fingerOf(k)]||'#ccc'}">${esc(k)}</span>`;
+function redoNoteHTML(R){
+  return R.mode==='keys'
+    ? `<p class="redonote">🎯 <b>Quick practice:</b> 3 short lines on ${R.keys.map(kchip).join(' ')}, then try again.</p>`
+    : `<p class="redonote">🐇 <b>Quick practice:</b> type your slow words in one go, like saying them, then try again.</p>`;
+}
+SCREENS.redo = idx => {
+  const R = REDO;
+  if(!R || R.idx !== idx) return go('lesson', idx);
+  currentScreen = 'redo';
+  const L = LESSONS[idx], lines = redoLines(R);
+  let li = 0, typer = null;
+  const S = {chars:0, ok:0, ms:0, start:Date.now()};
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="prompt-wrap"><div class="card prompt"><div class="lbl">Quick practice: ${R.mode==='keys' ? 'tricky keys '+R.keys.map(kchip).join(' ') : 'speed words'}</div><div class="line" id="line"></div><div class="dots">${lines.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">${R.mode==='keys' ? 'Reach, then back home!' : 'Each word in one go!'}</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(activePet())}</div></div>
+    ${keyboardHTML(R.known+' ')}
+  </div></div>`;
+  say(R.mode==='keys' ? 'Quick practice on your tricky keys. Reach, then come back home.' : 'Quick practice. Type each word in one go, like you are saying it.');
+  const startLine = () => {
+    $$('.dots i').forEach((d,i)=>d.classList.toggle('on', i<li));
+    typer = makeTyper($('#line'), lines[li], {
+      onDone: T => { S.chars += T.text.length; S.ok += T.firstOK; S.ms += T.activeMs; li++; sfx('line');
+        if(li < lines.length){ keyHandler = null; setTimeout(()=>{ if(currentScreen==='redo'){ startLine(); keyHandler = (k,r)=>typer.key(k,r); } }, 300); }
+        else done(); },
+      onWrong: (T, exp) => { const f = fingerOf(exp); $('#talk').textContent = exp===' ' ? 'Thumb on the space bar!' : f && FINGER_NAME[f] ? `${sayKey(exp)} uses your ${FINGER_NAME[f].toLowerCase()}!` : `Find the ${sayKey(exp)} key!`; }
+    });
+  };
+  const done = () => {
+    keyHandler = null;
+    const acc = S.chars ? S.ok/S.chars : 1, wpm = Math.round((S.chars/5)/(Math.max(S.ms, 1500)/60000));
+    const q = P.prac, d = dayStr(); if(q.pay.d !== d) q.pay = {d, n:0};
+    const coins = q.pay.n < 3 ? 2 : 0; q.pay.n++; if(coins) addCoins(coins);
+    let lr = {on:false};
+    if(R.fresh && acc >= LEARN_MIN_ACC){ R.fresh = false; lr = learnAdd('redo'); }
+    else if(learnOn() && acc < LEARN_MIN_ACC) lr = {on:true, counted:false, why:'acc', was:learnDone()};
+    const goalMsg = recordActivity(Date.now()-S.start);
+    sfx('win'); cheerAvatar();
+    say(R.mode==='keys' ? 'Nice practice! Now try the lesson again.' : 'Nice practice! Keep that steady beat and try the lesson again.');
+    openModal(`<h2>Nice practice!</h2>
+      <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${wpm}</b><span>words a minute</span></div>${coins?`<div class="stat"><b>+${coins}</b><span>coins</span></div>`:''}</div>
+      <p class="bigtip">${R.mode==='keys' ? 'Fingers go back home after every reach.' : '🥁 Keep a steady beat and don\'t stop between words.'}</p>
+      ${learnLineHTML(lr)}${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
+      ${savedNote()}<div class="acts"><button class="btn" data-m="map">Map</button><button class="btn big grass" data-m="again" data-default>Try ${esc(L.title)} again</button></div>`,
+      {map:()=>go('map'), again:()=>go('lesson', idx)});
+    learnSay(lr);
+  };
+  startLine(); keyHandler = (k,r)=>typer.key(k,r);
+};
+
+/* ---------- Weekly check-up: two earlier lessons and the keys that are weak right now ----------
+   Never changes stars, unlocks or progress. Keys that don't stick come back in the warm-up line of the next 3 lessons
+   (p.prac.back) and in Quick practice. Results are kept for Grown-ups (p.prac.rev, last 8). */
+const REVIEW_COINS = 10;
+function reviewPool(p=P){ return LESSON_ORDER.filter(i => i > 0 && p.lessons[i] && p.lessons[i].stars && LESSONS[i].kind!=='hands' && !LESSONS[i].timed); }
+function reviewReady(p=P){ return reviewPool(p).length >= 4; }
+function reviewDue(p=P){ return !!(p && p.prac && reviewReady(p) && p.prac.rwk !== weekKey()); }
+function reviewPlan(){
+  const pool = reviewPool(), recent = [...new Set((P.wpmLog||[]).slice(-4).map(e=>e[3]))], seen = P.prac.rl||[];
+  let cand = pool.filter(i => !recent.includes(i) && !seen.includes(i));
+  if(cand.length < 2) cand = pool.filter(i => !recent.includes(i));
+  if(cand.length < 2) cand = pool;
+  const pick = shuffle(cand).slice(0, 2).sort((a,b) => LESSON_ORDER.indexOf(a) - LESSON_ORDER.indexOf(b));
+  const segs = pick.map(i => ({i, lines: lessonLines(i).slice(0, 2)}));
+  const known = knownNow(), letters = [...new Set(known.replace(/[^a-z]/g,''))];
+  const keys = weakKeysNow().filter(k => known.includes(k) || /[A-Z]/.test(k) && known.includes(k.toLowerCase()));
+  if(keys.length){
+    const pool2 = WORDS.filter(w => w.length >= 2 && [...w].every(c => letters.includes(c)));
+    const len = P.settings.size==='short' ? 14 : 22;
+    const gen = (()=>{ let j=0; return ()=>{ const k = keys[(j++) % keys.length], ws = pool2.filter(w => w.includes(k)); return ws.length ? rnd(ws) : k+k+k; }; })();
+    segs.push({keys, lines:[fillTo(len, gen)]});
+  } else {
+    const more = shuffle(cand.filter(i => !pick.includes(i)))[0];
+    if(more !== undefined) segs.push({i:more, lines: lessonLines(more).slice(0, 1)});
+  }
+  return segs;
+}
+SCREENS.review = () => {
+  if(!reviewReady()) return go('home');
+  currentScreen = 'review';
+  const segs = reviewPlan(), flat = [];
+  segs.forEach((s, si) => s.lines.forEach(l => flat.push({si, text:l})));
+  let li = 0, typer = null;
+  const R = segs.map(() => ({chars:0, ok:0, ms:0})), K = {}, start = Date.now();
+  const segName = s => s.keys ? 'keys to watch' : LESSONS[s.i].title;
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="prompt-wrap"><div class="card prompt"><div class="lbl" id="rvl"></div><div class="line" id="line"></div><div class="dots">${flat.map((_,i)=>`<i data-d="${i}"></i>`).join('')}</div></div>
+      <div class="card buddy" style="background:${find(BG,P.avatar.bg).css}"><div class="bubble-talk" id="talk">Let's see what you remember!</div>${avatarSVG(P.avatar, 'av alive')}${petSVG(activePet())}</div></div>
+    ${keyboardHTML(knownNow()+' ')}
+  </div></div>`;
+  say("Weekly check-up! Let's see what you remember. Type each line.");
+  const startLine = () => {
+    $$('.dots i').forEach((d,i)=>d.classList.toggle('on', i<li));
+    const seg = segs[flat[li].si];
+    $('#rvl').innerHTML = `🧩 Weekly check-up · part ${flat[li].si+1} of ${segs.length}: ${seg.keys ? 'keys to watch '+seg.keys.map(kchip).join(' ') : esc(segName(seg))}`;
+    const mark = {};
+    typer = makeTyper($('#line'), flat[li].text, {
+      onCorrect: T => { const ch = T.text[T.pos-1]; if(ch!==' ' && !mark[T.pos-1]){ const b = baseKey(ch), x = K[b] || (K[b]=[0,0]); x[0]++; } },
+      onWrong: (T, exp) => { if(exp!==' ' && !mark[T.pos]){ mark[T.pos] = 1; const b = baseKey(exp), x = K[b] || (K[b]=[0,0]); x[1]++; } },
+      onDone: T => { const r = R[flat[li].si]; r.chars += T.text.length; r.ok += T.firstOK; r.ms += T.activeMs; li++; sfx('line');
+        if(li < flat.length){ keyHandler = null; setTimeout(()=>{ if(currentScreen==='review'){ startLine(); keyHandler = (k,r)=>typer.key(k,r); } }, 300); }
+        else done(); }
+    });
+  };
+  const done = () => {
+    keyHandler = null;
+    const q = P.prac, wk = weekKey(), first = q.rwk !== wk;
+    const segOut = segs.map((s, si) => { const r = R[si], acc = r.chars ? r.ok/r.chars : 1, wpm = Math.round((r.chars/5)/(Math.max(r.ms, 1000)/60000));
+      if(s.keys) return {keys:s.keys, acc, wpm};
+      const base = lessonBase(s.i), needAcc = Math.max(.9, lessonAcc(s.i)), held = acc >= needAcc && (!base || wpm >= Math.round(base*.8));
+      return {i:s.i, acc, wpm, held}; });
+    const tot = R.reduce((a, r) => ({chars:a.chars+r.chars, ok:a.ok+r.ok, ms:a.ms+r.ms}), {chars:0, ok:0, ms:0});
+    const acc = tot.chars ? tot.ok/tot.chars : 1, wpm = Math.round((tot.chars/5)/(Math.max(tot.ms, 1500)/60000));
+    const watch = new Set(segs.filter(s => s.keys).flatMap(s => s.keys));
+    const kOut = [];
+    for(const [k, x] of Object.entries(K)){ const n = x[0]+x[1], a = n ? x[0]/n : 1, b = baseKey(k);
+      if(watch.has(k) || watch.has(b)) kOut.push([k, n >= 2 && a >= .85 ? 1 : 0]);
+      else if(x[1] >= 2 && a < .85) kOut.push([k, 0]); }
+    for(const k of watch) if(!kOut.some(e => e[0]===k)) kOut.push([k, 1]);
+    for(const [k, ok] of kOut){ if(ok) delete q.back[k]; else q.back[k] = 3; }
+    const res = {wk, d:dayStr(), acc:Math.round(acc*100), wpm, L: segOut.filter(s => s.i!==undefined).map(s => [s.i, s.held?1:0, s.wpm, Math.round(s.acc*100)]), K: kOut};
+    q.rev.push(res); if(q.rev.length > 8) q.rev = q.rev.slice(-8);
+    q.rl = [...segOut.filter(s => s.i!==undefined).map(s => s.i), ...q.rl].slice(0, 6);
+    q.rwk = wk;
+    const coins = first ? REVIEW_COINS : 0; if(coins) addCoins(coins);
+    const lr = first ? learnAdd('review') : {on:false};
+    const goalMsg = recordActivity(Date.now()-start);
+    sfx('win'); cheerAvatar(); if(res.L.every(x => x[1]) && kOut.every(e => e[1])) confetti();
+    const good = res.L.filter(x => x[1]), redo = res.L.filter(x => !x[1]);
+    const kBad = kOut.filter(e => !e[1]).map(e => e[0]), kGood = kOut.filter(e => e[1]).map(e => e[0]);
+    say(redo.length || kBad.length ? 'Check-up done! Some things need a little more practice, and we will warm up on them.' : 'Check-up done! Everything stuck. Great memory!');
+    openModal(`<h2>${redo.length || kBad.length ? 'Check-up done!' : 'Everything stuck!'}</h2>
+      <div class="rvlist">${good.map(x => `<div class="rvrow ok">✅ <b>${esc(LESSONS[x[0]].title)}</b><span>still strong</span></div>`).join('')}${redo.map(x => `<div class="rvrow no">🔁 <b>${esc(LESSONS[x[0]].title)}</b><span>needs a bit more practice</span></div>`).join('')}</div>
+      ${kGood.length ? `<p>🎯 Getting better: ${kGood.map(kchip).join(' ')}</p>` : ''}${kBad.length ? `<p>🔁 We'll warm up on ${kBad.map(kchip).join(' ')} in your next lessons.</p>` : ''}
+      <p class="note">A check-up never takes away stars. ${coins ? `+${coins} coins for this week's check-up!` : 'A new check-up comes on Monday.'}</p>
+      ${learnLineHTML(lr)}${goalMsg?`<p><b>${goalMsg}</b></p>`:''}
+      ${savedNote()}<div class="acts"><button class="btn" data-m="home">Home</button>${redo.length ? `<button class="btn big grass" data-m="pol" data-default>Practice ${esc(LESSONS[redo[0][0]].title)}</button>` : '<button class="btn big grass" data-m="map" data-default>Lesson map</button>'}</div>`,
+      {home:()=>go('home'), map:()=>go('map'), pol:()=>go('lesson', redo[0][0])});
+    learnSay(lr);
+  };
+  startLine(); keyHandler = (k,r)=>typer.key(k,r);
+};
+
+/* ---------- Home: today's learning card at the top ---------- */
+const lfHomeOrig = SCREENS.home;
+SCREENS.home = function(){
+  lfHomeOrig.apply(this, arguments);
+  const tiles = document.querySelector('.tiles'); if(!tiles) return;
+  const html = learnCardHTML(); if(!html) return;
+  if(learnOn()){ const ns = tiles.querySelector('.nextstep'); if(ns && !learnDone()) ns.remove(); }
+  tiles.insertAdjacentHTML('afterbegin', html);
+  SCR.lfnext = () => learnGo(learnNextStep());
+  SCR.lfreview = () => go('review');
+};
+
+/* ---------- Grown-ups: learning first per kid, and the weekly check-up results ---------- */
+const lfGrownOrig = SCREENS.grown;
+SCREENS.grown = function(){
+  lfGrownOrig.apply(this, arguments);
+  const list = DB.order.map(id=>DB.players[id]).filter(Boolean), at = document.getElementById('glimit');
+  if(!at || !list.length) return;
+  const md = d => { const t = new Date(d+'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined,{month:'short', day:'numeric'}); };
+  const revCell = p => { const r = (p.prac && p.prac.rev || []).slice(-1)[0]; if(!r) return '<span class="note">Not yet</span>';
+    const L = r.L.map(x => `${x[1] ? '✅' : '🔁'} ${esc(LESSONS[x[0]] ? LESSONS[x[0]].title : '?')} (${x[2]} wpm, ${x[3]}%)`).join('<br>');
+    const kb = r.K.filter(e => !e[1]).map(e => esc(e[0])).join(' '), kg = r.K.filter(e => e[1]).map(e => esc(e[0])).join(' ');
+    return `<b>${md(r.d)}</b><br>${L}${kg ? `<br>Keys holding: ${kg}` : ''}${kb ? `<br>Keys coming back in warm-ups: ${kb}` : ''}`; };
+  const weak = p => { const k = weakKeysNow(p); return k.length ? k.map(esc).join(' ') : '-'; };
+  at.insertAdjacentHTML('afterend', `<div class="card sec" id="glearn"><h2>Learning first</h2><div class="tbl-wrap"><table><thead><tr><th>Player</th><th>Learning before games</th><th>Today</th><th></th><th>Last weekly check-up</th><th>Weak keys now</th></tr></thead><tbody>
+    ${list.map(p => { const t = learnToday(p), on = learnOn(p);
+      return `<tr><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${LEARN_CHOICES.map(n => `<button class="btn small ${(p.limit.learn||0)===n?'grass':''}" data-act="glearn" data-id="${p.id}" data-n="${n}" aria-pressed="${(p.limit.learn||0)===n}">${n || 'Off'}</button>`).join(' ')}</td>
+        <td style="white-space:nowrap">${on ? `${Math.min(t.n, p.limit.learn)} of ${p.limit.learn}${learnDone(p) ? (t.open && t.n < p.limit.learn ? ' (opened by a grown-up)' : ' (games open)') : ''}` : '-'}</td>
+        <td>${on && !learnDone(p) ? `<button class="btn small wave" data-act="glopen" data-id="${p.id}">Open games today</button>` : ''}</td>
+        <td style="min-width:220px;font-size:14px">${revCell(p)}</td><td>${weak(p)}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="note">With a number set, a kid does that many learning pieces each day before the fun things open, and the daily minutes then run only on the fun things. Learning never uses the clock, so a kid whose minutes are used up can still do lessons and practice. "+ time today" and "Ask for more time" work as before.</p>
+    <p class="note">A piece is a lesson typed to the end with at least ${Math.round(LEARN_MIN_ACC*100)}% right on the first try, passed or not (the same lesson counts up to ${LEARN_SAME_LESSON} times a day while it isn't passed, once a day after that, and not at all once it has 3 stars); a Quick practice after a lesson that didn't pass; the Weekly check-up; or one Finger Gym practice a day.</p>
+    <p class="note">Locked until learning is done, and on the clock: every game (including Online Battle and Team Raid), Dress Up and the shop, Pets, Dream Room, Wizard Tower, Block Builder and trading. Always open and off the clock: lessons and practice, Finger Gym, My Speed, the lesson map, Home, the Hogwarts hub, Critter Book, Stickers, Badges, the winter calendar and pet quests. Game rounds don't apply while this is on (they stay saved), and the lesson-time options above don't matter, since lessons are untimed.</p>
+    <p class="note">The Weekly check-up (about a minute, once a week) has the kid type lines from two earlier lessons and the keys that are weak right now. A lesson "still strong" means at least 90% right and 80% of its speed goal. Keys that slip come back in the warm-up line of the next 3 lessons. It never changes stars or unlocks.</p></div>`);
+  for(const p of list) if(learnOn(p)){
+    document.querySelectorAll(`[data-act="glfree"][data-id="${p.id}"]`).forEach((b, i, all) => { if(i===0) b.parentNode.innerHTML = '<span class="note">Untimed (learning first)</span>'; });
+    const r = document.querySelector(`[data-act="grounds"][data-id="${p.id}"]`); if(r) r.remove();
+  }
+  SCR.glearn = b => { const p = DB.players[b.dataset.id], n = +b.dataset.n; if(!p || !LEARN_CHOICES.includes(n)) return; p.limit.learn = n; p.updated = Date.now(); saveNow(); go('grown'); };
+  SCR.glopen = b => { const p = DB.players[b.dataset.id]; if(!p) return; learnToday(p).open = 1; p.updated = Date.now(); saveNow(); go('grown'); };
+};
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.learnfirst{padding:14px 16px;display:grid;gap:10px;border:3px solid #FFD43B;background:linear-gradient(135deg,#FFF6D6,#FFFFFF)}
+.learnfirst.done{border-color:#3FBF73;background:linear-gradient(135deg,#E3F8EA,#FFFFFF)}
+.learnfirst.rev{border-color:#8C6BF2;background:linear-gradient(135deg,#EEE8FF,#FFFFFF)}
+.learnfirst .lfh{display:flex;gap:12px;align-items:center}.learnfirst .lfh b{font-family:var(--display);font-size:22px;display:block}
+.learnfirst .lfh small{font-size:15px;opacity:.85}.learnfirst .lfic{font-size:40px;line-height:1}
+.learnfirst .lfacts{display:flex;gap:8px;flex-wrap:wrap}.learnfirst .lfwhat{margin:0}
+.lfdots{display:inline-flex;gap:6px;vertical-align:middle}.lfdots i{width:14px;height:14px;border-radius:50%;background:#E4E0D6;border:2px solid #C9C2B2}
+.lfdots i.on{background:#3FBF73;border-color:#2E9A5A}.lfdots.big{display:flex;gap:10px}.lfdots.big i{width:24px;height:24px}
+.lfline{font-size:17px;background:#FFF6D6;border-radius:12px;padding:8px 12px}.lfline.yes{background:#E3F8EA}.lfline.no{background:#F3F1EC}
+.redonote{font-size:17px;background:#EAF3FF;border-radius:12px;padding:8px 12px}
+.rvlist{display:grid;gap:6px;margin:6px 0}.rvrow{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:18px}.rvrow span{opacity:.8;font-size:15px}
+.lflk{font-size:.9em}
+</style>`);
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();
