@@ -4,7 +4,7 @@
   "name": "paws-recap",
   "main": "index.js",
   "compatibility_date": "2026-11-01",
-  "workers_dev": false,        // true only once WORDING_HASH is set and the home server's half is installed
+  "workers_dev": true,         // on since 2026-12-27, with WORDING_HASH set. Turn it off whenever WORDING_HASH is removed
   "preview_urls": false,
   "observability": { "enabled": true },
   "triggers": { "crons": ["0,10 11,12 * * MON"] },
@@ -18,7 +18,7 @@
     "PARENT_TO": "<grown-up 1 email>,<grown-up 2 email>",
     "KIDS": "<player id>,<player id>",
     "FIRST_WEEK": "2026-12-28"
-    // "WORDING_HASH": "<SHA-256 of the home server's secret>"   (optional, see server/INSTALL.md)
+    // "WORDING_HASH": "<SHA-256 of the home server's secret>"   (optional, set on the live Worker, see server/INSTALL.md)
     // "TEST_KEY": "<any new word>", "TEST_WEEK": "<a Monday>"    (sends one test to grown-up 1 at the next firing, then nothing; remove after)
   }
 }

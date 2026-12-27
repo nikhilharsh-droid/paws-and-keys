@@ -21,7 +21,7 @@ sending. An address that failed is tried again by the next firing (10 minutes, t
 
 **The kids' saves are only read** (`players.data` in the shared `pawsandkeys` database). Nothing is ever written there.
 
-**No open door.** No web address can start a send. The Worker has no address at all until the home server's half is on; then only
+**No open door.** No web address can start a send. The Worker's address was turned on 2026-12-27 for the home server's half. Only
 `/wording` answers, only with the secret, and everything else is a 404. The Worker stores the secret's SHA-256, not the secret.
 
 ## How the numbers are counted
