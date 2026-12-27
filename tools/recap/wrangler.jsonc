@@ -1,0 +1,24 @@
+// Settings of the live "paws-recap" Worker. It was uploaded through the Cloudflare API, not from here.
+// Fill in the <...> values to rebuild it; they are left out because this repo is public.
+{
+  "name": "paws-recap",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,        // true only once WORDING_HASH is set and the home server's half is installed
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["0,10 11,12 * * MON"] },
+  "d1_databases": [
+    { "binding": "SAVES", "database_name": "pawsandkeys", "database_id": "<shared D1 database id>" },   // read only: the code never writes to it
+    { "binding": "LOG", "database_name": "paws-recap", "database_id": "<paws-recap D1 database id>" }
+  ],
+  // each address must first be added and confirmed under Email Routing, Destination addresses
+  "send_email": [{ "name": "PARENT_MAIL", "allowed_destination_addresses": ["<grown-up 1 email>", "<grown-up 2 email>"] }],
+  "vars": {
+    "PARENT_TO": "<grown-up 1 email>,<grown-up 2 email>",
+    "KIDS": "<player id>,<player id>",
+    "FIRST_WEEK": "2026-12-28"
+    // "WORDING_HASH": "<SHA-256 of the home server's secret>"   (optional, see server/INSTALL.md)
+    // "TEST_KEY": "<any new word>", "TEST_WEEK": "<a Monday>"    (sends one test to grown-up 1 at the next firing, then nothing; remove after)
+  }
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Word the weekly Paws & Keys recap with the local model
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=RECAP_URL=https://paws-recap.nikhil-apps.workers.dev/wording
+Environment=RECAP_KEY_FILE=%h/.config/paws-recap/key
+Environment=OLLAMA_URL=http://127.0.0.1:11434
+Environment=RECAP_MODEL=qwen3:8b
+ExecStart=/usr/bin/python3 %h/services/paws-recap-words/recap_words.py
+TimeoutStartSec=3h

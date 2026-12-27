@@ -1,0 +1,9 @@
+[Unit]
+Description=Mondays 3:40 AM Eastern, after the 2 AM offsite backup
+
+[Timer]
+OnCalendar=Mon *-*-* 03:40:00 America/New_York
+Persistent=false
+
+[Install]
+WantedBy=timers.target
