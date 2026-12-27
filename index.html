@@ -4664,7 +4664,7 @@ SCREENS.lesson = idx => {
     const goalMsg = recordActivity(Date.now()-S.start);
     const wbBefore = wbOpenable().length, questNew = questEarn(onPath);   // pet quests (Dec 25)
     learnToasts(learnTick({day: onPath, three: stars===3 && passed, pb: (prev.plays||0) > 0 && wpm > (prev.bestWpm||0) && accOK}));
-    if(!wbBefore && wbOpenable().length) setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .wbready')){ a.insertAdjacentHTML('beforebegin', `<p class="wbready">🎁 <b>${passed ? 'Your winter door is ready!' : 'You typed it to the end, so your winter door is ready!'}</b> <button class="btn small grass" data-act="wbgo">Open it</button></p>`); setTimeout(()=>say('Your winter door is ready to open!'), 2600); } }, 0);   // winter calendar (Dec 24)
+    if(!wbBefore && wbOpenable().length) setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .wbready')){ a.insertAdjacentHTML('beforebegin', `<p class="wbready">🎁 <b>${passed ? '' : 'You typed it to the end, so '}${wbOpenable().length > 1 ? `${passed ? 'Y' : 'y'}our ${wbOpenable().length} winter doors are ready!` : `${passed ? 'Y' : 'y'}our winter door is ready!`}</b> <button class="btn small grass" data-act="wbgo">Open it</button></p>`); setTimeout(()=>say('Your winter door is ready to open!'), 2600); } }, 0);   // winter calendar (Dec 24)
     if(questNew) setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .qready')) a.insertAdjacentHTML('beforebegin', `<p class="qready">🗺️ <b>You earned a pet quest!</b> Send a pet exploring. <button class="btn small grass" data-act="questgo">Send a pet</button></p>`); }, 0);
     const badges = checkBadges({sharp: S.firstOK===S.chars});
     const easeMsg = eased ? `<p class="eased">🌱 Good news! You came so close so many times that this lesson's goal is now <b>${eased} words a minute</b>${fast ? ', and you made it!' : '.'}</p>` : '';
@@ -6472,31 +6472,37 @@ const WB_GIFTS = [{cat:'hat',id:'snowbeanie',e:'❄️'}, {cat:'bg',id:'winterla
 let WB_DAY_OVERRIDE = '';   // previews only
 const wbToday = () => { if(WB_DAY_OVERRIDE) return WB_DAY_OVERRIDE; try{ return new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York'}).format(new Date()); }catch(e){ return dayStr(); } };
 const wbOn = () => { const t = wbToday(); return t >= WB_DAYS[0] && t <= WB_DAYS[WB_DAYS.length-1]; };
+const WB_LATE = '2027-01-08';   // catch-up week (Dec 26): missed doors can still be opened until this day
+const wbLate = () => { const t = wbToday(); return t > WB_DAYS[WB_DAYS.length-1] && t <= WB_LATE; };
+const wbMissed = () => P && P.winter ? WB_DAYS.filter(d => d <= wbToday() && !P.winter.open[d]) : [];
 const wbSoon = () => { const t = wbToday(); return t >= '2026-12-20' && t < WB_DAYS[0]; };
 const wbLabel = d => new Date(d+'T12:00:00').toLocaleDateString(undefined, {month:'short', day:'numeric'});
 const wbItem = g => g.cat ? find(CATS[g.cat], g.id) : null;
 const wbGiftName = g => { const it = wbItem(g); return it ? it.name + (g.coins ? ` + ${g.coins} coins` : '') : `${g.coins} coins`; };
 const wbHow = () => lessonDone(LAST_LESSON) ? "Do any lesson today to open today's door." : `Type your next lesson, <b>${esc(LESSONS[nextLesson()].title)}</b>, all the way to the end to open today's door. You don't have to pass it!`;
-const wbOpenable = () => wbOn() && lessonToday() ? WB_DAYS.filter(d => d <= wbToday() && !P.winter.open[d]) : [];
+const wbHowLate = () => lessonDone(LAST_LESSON) ? 'Do any lesson today to open the doors you missed.' : `Type your next lesson, <b>${esc(LESSONS[nextLesson()].title)}</b>, all the way to the end to open the doors you missed. You don't have to pass it!`;
+const wbOpenable = () => (wbOn() || wbLate()) && lessonToday() ? wbMissed() : [];
 function winterCard(){
   if(!P.winter) return '';
   if(wbSoon()) return `<div class="card wbcard soon"><span class="wbart">🎁</span><div class="wbtx"><h3>Winter break calendar</h3><p>Starts on <b>Dec 24</b>! A gift door every day until Jan 1. Do a lesson to open each door.</p></div></div>`;
+  if(wbLate()){ const miss = wbMissed().length, ready = wbOpenable().length; if(!miss) return '';
+    return `<button class="card wbcard${ready ? ' ready' : ''}" data-act="winter"><span class="wbart">🎁</span><span class="wbtx"><b class="wbh">Winter calendar catch-up week</b><span>${ready ? `<b>${ready} door${ready>1?'s':''} ready to open!</b>` : `${miss} door${miss>1?'s':''} still to open. ${wbHowLate()}`} Until Jan 8.</span></span><span class="btn ${ready ? 'big grass' : ''}">${ready ? 'Open' : 'See doors'}</span></button>`; }
   if(!wbOn()) return '';
   const ready = wbOpenable().length, n = Object.keys(P.winter.open).filter(d => WB_DAYS.includes(d)).length, todayOpen = !!P.winter.open[wbToday()];
-  return `<button class="card wbcard${ready ? ' ready' : ''}" data-act="winter"><span class="wbart">🎁</span><span class="wbtx"><b class="wbh">Winter break calendar</b><span>${ready ? `<b>${ready} door${ready>1?'s':''} ready to open!</b>` : todayOpen ? "You opened today's door. Come back tomorrow!" : wbHow()} ${n} of ${WB_DAYS.length} opened.</span></span><span class="btn ${ready ? 'big grass' : ''}">${ready ? 'Open' : 'See doors'}</span></button>`;
+  return `<button class="card wbcard${ready ? ' ready' : ''}" data-act="winter"><span class="wbart">🎁</span><span class="wbtx"><b class="wbh">Winter break calendar</b><span>${ready ? `<b>${ready} door${ready>1?'s':''} ready to open!</b>` : todayOpen ? (wbToday() === WB_DAYS[WB_DAYS.length-1] ? (wbMissed().length ? `You opened today's door. Missed doors stay open until Jan 8.` : 'You opened the last door!') : "You opened today's door. Come back tomorrow!") : wbHow()} ${n} of ${WB_DAYS.length} opened.</span></span><span class="btn ${ready ? 'big grass' : ''}">${ready ? 'Open' : 'See doors'}</span></button>`;
 }
 SCREENS.winter = () => {
   currentScreen = 'winter';
   const render = () => {
-    const t = wbToday(), lt = lessonToday(), on = wbOn();
+    const t = wbToday(), lt = lessonToday(), late = wbLate(), on = wbOn() || late;
     app.innerHTML = topbar() + `<div class="main wrap"><div class="card wbtop"><h2>🎁 Winter break calendar</h2>
-      <p>${on ? (lt ? 'You did a lesson today, so you can open today\'s door and any you missed!' : wbHow() + ' Missed a day? That lesson opens those doors too, until Jan 1.') : 'The doors open from Dec 24 to Jan 1.'} Snow gifts only come from these doors.</p></div>
+      <p>${late ? (lt ? 'Catch-up week: you did a lesson today, so you can open every door you missed!' : 'Catch-up week until Jan 8! ' + wbHowLate()) : on ? (lt ? 'You did a lesson today, so you can open today\'s door and any you missed!' : wbHow() + ' Missed a day? That lesson opens those doors too, until Jan 8.') : 'The doors open from Dec 24 to Jan 1, and missed ones until Jan 8.'} Snow gifts only come from these doors.</p></div>
       <div class="wbgrid">${WB_DAYS.map((d, i) => { const g = WB_GIFTS[i], it = wbItem(g), opened = P.winter.open[d], past = d <= t, can = on && lt && past && !opened;
         if(opened) return `<div class="wbdoor open"><small>${wbLabel(d)}</small><span class="wbgift">${it ? unlockThumb(g.cat, it) : `<span class="wbcoin">${ICON.coin}</span>`}</span><b>${esc(wbGiftName(g))}</b></div>`;
         if(can) return `<button class="wbdoor ready" data-act="wbopen" data-d="${d}"><small>${wbLabel(d)}</small><span class="wbbow">🎁</span><b>Open me!</b></button>`;
         if(past && on) return `<div class="wbdoor wait"><small>${wbLabel(d)}</small><span class="wbbow">🎁</span><b>Finish a lesson to open</b></div>`;
         return `<div class="wbdoor shut"><small>${wbLabel(d)}</small><span class="wbbow">❄️</span><b>${past ? 'Missed' : wbLabel(d)}</b></div>`; }).join('')}</div>
-      ${on && !lt ? `<div class="acts" style="justify-content:center;margin-top:14px"><button class="btn big grass" data-act="wbles">Type today's lesson</button></div>` : ''}</div>`;
+      ${on && !lt ? `<div class="acts" style="justify-content:center;margin-top:14px"><button class="btn big grass" data-act="wbles">${late ? 'Type a lesson' : 'Type today\'s lesson'}</button></div>` : ''}</div>`;
   };
   SCR.wbles = () => goStep({kind:'lesson', idx:nextLesson()});
   SCR.wbopen = b => {
@@ -6509,7 +6515,7 @@ SCREENS.winter = () => {
     const bd = checkBadges();
     say(`You opened the ${wbLabel(d)} door! ${it ? `You got the ${it.name}!` : `You got ${g.coins} coins!`}`);
     openModal(`<h2>🎁 ${esc(wbLabel(d))} door!</h2><div class="wbreveal">${it ? unlockThumb(g.cat, it) : `<span class="wbcoin big">${ICON.coin}</span>`}</div><p class="big"><b>${esc(wbGiftName(g))}</b></p>
-      ${it ? `<p class="note">A snow gift you can only get this week. Find it in ${g.cat==='petAcc' ? 'Pets' : 'Dress Up'}.</p>` : ''}
+      ${it ? `<p class="note">A snow gift you can only get from the winter calendar. Find it in ${g.cat==='petAcc' ? 'Pets' : 'Dress Up'}.</p>` : ''}
       <div class="acts">${it ? `<button class="btn" data-m="wear">${g.cat==='petAcc' ? 'Go to Pets' : 'Go to Dress Up'}</button>` : ''}<button class="btn big grass" data-m="ok" data-default>Yay!</button></div>`,
       {ok: () => { closeModal(); render(); }, wear: () => { closeModal(); go(g.cat==='petAcc' ? 'pets' : 'studio', g.cat==='petAcc' ? 'acc' : g.cat); }});
     setTimeout(() => badgeToasts(bd), 1200);
