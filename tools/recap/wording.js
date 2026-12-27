@@ -12,7 +12,7 @@ ${k.lines.map(([a, b]) => `- ${a}: ${b}`).join('\n')}
 Write 2 or 3 plain, warm sentences, at most 45 words in total. ${pick('High point') ? 'First say the high point. Then say' : 'Say how the week went. Then say'} what would help next week, in your own words.
 Rules:
 - Use only the facts above. Copy every number and lesson name exactly. Do not add, compare or work out any number.
-- Do not say why something happened, and do not guess about feelings.
+- The speed is typing speed. Do not say why something happened, guess about feelings, or add praise the facts do not support.
 - Never write he, she, him, her or his. Write ${k.name} or "they".
 - No greeting, no sign-off, no list, no title, no emoji, no dashes, at most one exclamation mark.
 Reply with the paragraph only.`;
@@ -41,6 +41,7 @@ export function checkText(f, n, raw){
   if((t.match(/!/g) || []).length > 1) return no('more than one exclamation mark');
   if(/\b(he|she|him|her|his|hers|himself|herself)\b/i.test(t)) return no('uses he or she');
   if(/\b(dear|hi|hello|sincerely|regards|as an ai)\b/i.test(t)) return no('has a greeting or sign-off');
+  const puff = t.match(/\b(we|we're|our|reading|excited|proud|journey|path|consistent\w*|amazing|incredible)\b/i); if(puff) return no(`says "${puff[0]}", which the facts do not support`);
   for(const [m, o] of f.kids.entries()) if(m !== n && has(t, o.name)) return no('names the other kid');
   const facts = k.lines.map(l => l[0] + ': ' + l[1]).join('. '), allowed = k.lines.flatMap(([a, b]) => numbers(b).map(([v, kd, after]) => [v, kd !== 'an' ? kd : a === 'Lessons' && /^ (passed|tried)/.test(after) ? 'le' : BARE[a] || 'an']));
   for(const [v, kd] of numbers(t)) if(!allowed.some(([a, ak]) => a === v && (kd === 'an' || ak === kd))) return no(`the number ${v} does not match the facts`);
