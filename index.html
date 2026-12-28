@@ -5890,7 +5890,7 @@ function playBattle(partner, foeC, rv=0, gym=null){
   const MAX_TURNS = gym ? (gym.turns || 14) : 12, words = practiceWords(MAX_TURNS+2, gym ? Math.min(6, 3 + Math.ceil(gym.lv/2)) : 3);   // gyms: longer words
   const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
   const fastWpm = Math.max(6, rec*(gym ? 1.25 : 1.15));
-  let turn = 0, streak = 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), cleanHits = 0;
+  let turn = 0, streak = (gym && typeof eliteWarmStart === 'function') ? eliteWarmStart(gym) : 0, typer = null, keys = 0, firstOK = 0, chars = 0, start = Date.now(), cleanHits = 0;
   const area = $('.arena');
   area.style.background = HABITATS[foeC.hab].bg;
   area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b> ${typeChip(myType)}<div class="hp"><i id="hpMe"></i></div></div><div class="fart">${me.art}</div></div>
@@ -7800,6 +7800,361 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .redonote{font-size:17px;background:#EAF3FF;border-radius:12px;padding:8px 12px}
 .rvlist{display:grid;gap:6px;margin:6px 0}.rvrow{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:18px}.rvrow span{opacity:.8;font-size:15px}
 .lflk{font-size:.9em}
+</style>`);
+/* ===== Blueprint builds (Dec 28, on Nikhil's "All three") =====
+   Ten builds to make from blocks in the kid's bag. The kid types words to place them, one build at a time:
+   a clean word places 2 blocks, a word with a slip places 1, from the bottom up. Blocks come out of the bag as they are
+   placed, so the bag finally has a use; the block world itself is never touched, so build requests and anything the kid
+   built there stay as they are. A build can be left and picked up later. Finishing a build for the first time puts its
+   trophy on the shelf and pays BP_COINS. Saved in p.bp = {done:{id:time}, cur:{id, n}}. Our own designs, drawn with the
+   game's own blocks; Pokémon and Harry Potter only as names. */
+const BP_COINS = 20;
+const BLUEPRINTS = [
+  {id:'pethouse',   name:'Pet House',       g:['....b....','...bbb...','..bbbbb..','.bbbbbbb.','..kkkkk..','..ki.ik..','..kk.kk..','..kk.kk..']},
+  {id:'rocket',     name:'Rocket',          g:['....b....','...bbb...','...cic...','...ccc...','...cic...','...ccc...','..bcccb..','.bb.c.bb.','.t..t..t.']},
+  {id:'lighthouse', name:'Lighthouse',      g:['....t....','...iti...','...bbb...','...ccc...','...bbb...','...ccc...','..bbbbb..','..ccccc..','.sssssss.']},
+  {id:'hogwarts',   name:'Hogwarts Tower',  g:['....y....','...yyy...','..yyyyy..','...sss...','...sts...','...sss...','...sis...','...sss...','..sssss..','..sssss..']},
+  {id:'hoops',      name:'Quidditch Hoops', g:['.xxx...ttt.','x...x.t...t','x...x.t...t','.xxx...ttt.','..o.....o..','..o.....o..','..o.....o..','..o.....o..','.ggg...ggg.']},
+  {id:'dragon',     name:'Dragon',          g:['.......uu..','......uuuu.','..u..uuxuu.','.uuu.uuunnn','uuuukkkk...','.ukkkkk....','..k..k.....']},
+  {id:'castle',     name:'Castle Gate',     g:['s.s...s.s','sss.f.sss','sssssssss','sss...sss','ss.....ss','ss.....ss','ss.....ss']},
+  {id:'snowman',    name:'Snowman',         g:['...ooo...','..ooooo..','...nnn...','..nxnxn..','...nnn...','..nnnnn..','.nnnnnnn.','.nnnnnnn.','..nnnnn..']},
+  {id:'treehouse',  name:'Treehouse',       g:['..lllll..','.lllllll.','lllllllll','.lwkwkwl.','..wi.iw..','..wkwkw..','....o....','....o....','....o....','...ooo...']},
+  {id:'pokecenter', name:'Pokémon Center',  g:['..bbbbbbb..','.bbbbcbbbb.','.bbbcccbbb.','..bbbcbbb..','.nnnnnnnnn.','.ciic.ciic.','.ciic.ciic.','.nnnnnnnnn.']}
+];
+const bpById = id => BLUEPRINTS.find(b => b.id === id);
+// the cells in the order they get placed: bottom row first, left to right
+function bpCells(b){ const out = []; for(let y = b.g.length-1; y >= 0; y--) for(let x = 0; x < b.g[y].length; x++){ const ch = b.g[y][x]; if(ch !== '.') out.push([x, y, ch]); } return out; }
+const bpTotal = b => bpCells(b).length;
+function bpNeed(b, from=0){ const m = {}; for(const [, , ch] of bpCells(b).slice(from)) m[ch] = (m[ch]||0) + 1; return m; }
+function bpShort(b, from=0){ const m = bpNeed(b, from); return Object.keys(m).filter(id => (P.blocks[id]||0) < m[id]).map(id => [id, m[id] - (P.blocks[id]||0)]); }
+function fixBP(p){
+  try{
+    if(!p.bp || typeof p.bp !== 'object' || Array.isArray(p.bp)) p.bp = {done:{}, cur:{id:'', n:0}};
+    if(!p.bp.done || typeof p.bp.done !== 'object') p.bp.done = {};
+    for(const k of Object.keys(p.bp.done)) if(!bpById(k)) delete p.bp.done[k];
+    const c = p.bp.cur;
+    if(!c || typeof c !== 'object' || !bpById(c.id) || typeof c.n !== 'number' || !(c.n >= 0)) p.bp.cur = {id:'', n:0};
+    else p.bp.cur.n = Math.min(Math.floor(c.n), bpTotal(bpById(c.id)));
+  }catch(e){ p.bp = {done:{}, cur:{id:'', n:0}}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixBP(r); return r; }; }
+// the build drawn as blocks: the first n cells placed, the rest as a faint outline
+function bpSVG(b, n, cls='bpsvg'){
+  const W = b.g[0].length, H = b.g.length, cells = bpCells(b), on = new Set(cells.slice(0, n).map(([x,y]) => x+','+y));
+  const at = (x, y) => (on.has(x+','+y) && b.g[y] && b.g[y][x]) || '.';
+  const placed = cells.slice(0, n), ghost = cells.slice(n);
+  const g = ghost.map(([x,y,ch]) => { const bl = blockById(ch); return `<rect x="${x*24+2}" y="${y*24+2}" width="20" height="20" rx="4" fill="${bl ? bl.c : '#ccc'}" fill-opacity=".28" stroke="#22305A" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/>`; }).join('');
+  return `<svg class="${cls}" viewBox="-6 -6 ${W*24+12} ${H*24+12}" aria-hidden="true">${g}${placed.length ? drawBlocks(placed, at) : ''}</svg>`;
+}
+const bpDoneCount = () => BLUEPRINTS.filter(b => P.bp.done[b.id]).length;
+
+SCREENS.blueprints = () => {
+  currentScreen = 'blueprints';
+  const cur = bpById(P.bp.cur.id), done = bpDoneCount();
+  const card = b => {
+    const built = !!P.bp.done[b.id], going = cur === b, n = going ? P.bp.cur.n : built ? bpTotal(b) : 0;
+    const short = built ? [] : bpShort(b, going ? P.bp.cur.n : 0), need = bpNeed(b, going ? P.bp.cur.n : 0);
+    const needRow = built ? '' : `<div class="bpneed">${Object.keys(need).map(id => { const miss = (P.blocks[id]||0) < need[id];
+      return `<span class="bpn${miss ? ' miss' : ''}" title="${esc(blockById(id).name)}">${blockIcon(id, 24)}<small>${need[id]}</small></span>`; }).join('')}</div>`;
+    const act = built ? `<p class="bpgot">🏆 Built!</p>`
+      : short.length ? `<p class="note bpshort">Need ${short.map(([id, k]) => `${k} more ${esc(blockById(id).name)}`).join(', ')}</p>`
+      : cur && !going ? `<p class="note">Finish your ${esc(cur.name)} first</p>`
+      : `<button class="btn ${going ? 'grass big' : 'grass'}" data-act="bpgo" data-id="${b.id}">${going ? 'Keep building' : 'Build it'}</button>`;
+    return `<div class="card bpcard${built ? ' built' : ''}${going ? ' going' : ''}"><div class="bpart">${bpSVG(b, n)}</div><h3>${esc(b.name)}</h3>
+      <p class="bpsub">${going ? `${P.bp.cur.n} of ${bpTotal(b)} blocks placed` : `${bpTotal(b)} blocks from your bag`}</p>${needRow}${act}</div>`;
+  };
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="card bptop"><div class="bptrophy">${trophySVG(64, done < BLUEPRINTS.length)}</div><div>
+      <h2>📐 Blueprints</h2><p><b>${done} of ${BLUEPRINTS.length}</b> built. Type words to build with the blocks in your bag. A clean word places 2 blocks! Each new build puts a trophy on your shelf and gives <b>${BP_COINS} coins</b>.</p>
+      <p class="note">Blueprints use blocks from your bag. Your block world stays just as it is.</p></div>
+      <button class="btn" data-act="bpback">🧱 Block Builder</button></div>
+    <div class="bpgrid">${BLUEPRINTS.map(card).join('')}</div></div>`;
+  SCR.bpgo = b => go('blueprint', b.dataset.id);
+  SCR.bpback = () => go('build');
+  say(done ? `${done} of ${BLUEPRINTS.length} blueprints built! Pick one to build.` : 'Blueprints! Type words to build with the blocks in your bag.');
+};
+
+SCREENS.blueprint = id => {
+  const b = bpById(id);
+  if(!b || P.bp.done[id] || (P.bp.cur.id && P.bp.cur.id !== id)) return go('blueprints');
+  if(!P.bp.cur.id){ if(bpShort(b).length) return go('blueprints'); P.bp.cur = {id, n:0}; save(); }
+  currentScreen = 'blueprint';
+  const total = bpTotal(b), cells = bpCells(b), words = practiceWords(total + 6);
+  let wi = 0, typer = null, keys = 0, chars = 0, firstOK = 0, start = Date.now(), placedNow = 0, stopped = false;
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="bpwrap"><div class="card bpbig" id="bpbig"></div>
+      <div class="card bpside"><h3>📐 ${esc(b.name)}</h3><div class="mdep"><b id="bpn"></b></div><div class="mmeter"><i id="bpbar"></i></div>
+        <p class="mmsg" id="bpmsg">A clean word places 2 blocks!</p><button class="btn small" data-act="bpleave">Save and stop</button></div></div>
+    <div class="card wordbox"><div class="lbl">Type the word to build!</div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  const msg = t => { const m = $('#bpmsg'); if(m) m.textContent = t; };
+  const draw = () => { $('#bpbig').innerHTML = bpSVG(b, P.bp.cur.n, 'bpsvg big'); $('#bpn').textContent = `${P.bp.cur.n} of ${total} blocks`; $('#bpbar').style.width = Math.round(P.bp.cur.n/total*100)+'%'; };
+  const place = k => {
+    for(let i = 0; i < k && P.bp.cur.n < total; i++){
+      const ch = cells[P.bp.cur.n][2];
+      if(!(P.blocks[ch] > 0)){ stopped = true; return false; }
+      P.blocks[ch]--; P.bp.cur.n++; placedNow++;
+    }
+    return true;
+  };
+  const finish = () => {
+    keyHandler = null; kbHighlight(null);
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    const acc = chars ? firstOK / chars : 1, complete = P.bp.cur.n >= total;
+    let coins = 0;
+    if(complete){ P.bp.done[id] = Date.now(); P.bp.cur = {id:'', n:0}; coins = BP_COINS; addCoins(coins); confetti(); sfx('win'); }
+    const goal = recordActivity(Date.now() - start); save(); const bd = checkBadges();
+    const all = bpDoneCount() === BLUEPRINTS.length;
+    say(complete ? (all ? `You built all ${BLUEPRINTS.length} blueprints! You are a master builder!` : `You built the ${b.name}! A new trophy for your shelf.`) : stopped ? `You ran out of blocks. Your ${b.name} is saved.` : `Your ${b.name} is saved. Come back to finish it!`);
+    const short = complete ? [] : bpShort(b, P.bp.cur.n);
+    openModal(`<h2>${complete ? `You built the ${esc(b.name)}!` : stopped ? 'Out of blocks!' : 'Saved!'}</h2><div class="bpart done">${bpSVG(b, complete ? total : P.bp.cur.n)}</div>
+      ${complete ? `<p class="bpgot">🏆 ${all ? `<b>Master builder!</b> All ${BLUEPRINTS.length} blueprints built.` : `Trophy ${bpDoneCount()} of ${BLUEPRINTS.length}.`} <b>+${coins} coins.</b></p>`
+        : `<p>${P.bp.cur.n} of ${total} blocks placed. Your build is saved.${short.length ? ` You need ${short.map(([sid, k]) => `${k} more ${esc(blockById(sid).name)}`).join(', ')}. Lessons and games give blocks.` : ''}</p>`}
+      <div class="stats"><div class="stat"><b>+${placedNow}</b><span>blocks placed</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div></div>
+      ${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}<div class="acts"><button class="btn" data-m="home">Home</button><button class="btn big grass" data-m="list" data-default>Blueprints</button></div>`,
+      {home:()=>go('home'), list:()=>go('blueprints')});
+    setTimeout(()=>badgeToasts(bd), 900);
+  };
+  SCR.bpleave = () => { if(keyHandler || typer) finish(); };
+  const nextWord = () => {
+    if(P.bp.cur.n >= total || stopped) return finish();
+    const w = words[wi++ % words.length];
+    typer = makeTyper($('#line'), w, {
+      onWrong: T => { if(T.errAt.size === 1) msg('A slip! This word places 1 block.'); },
+      onDone: T => {
+        keyHandler = null; keys += T.keys; chars += T.text.length; firstOK += T.firstOK;
+        const clean = T.errAt.size === 0, ok = place(clean ? 2 : 1);
+        sfx('place'); draw(); save();
+        msg(!ok ? 'Out of blocks!' : clean ? 'Clean word: 2 blocks!' : '1 block. Clean words place 2!');
+        setTimeout(()=>{ if(currentScreen === 'blueprint') nextWord(); }, 260);
+      }
+    });
+    keyHandler = (k, r) => typer.key(k, r);
+  };
+  draw();
+  say(P.bp.cur.n ? `Let's keep building your ${b.name}!` : `Let's build a ${b.name}! Clean words place 2 blocks.`);
+  setTimeout(()=>{ if(currentScreen === 'blueprint') nextWord(); }, 600);
+};
+
+// Block Builder gets a Blueprints button; learning first treats blueprints as fun
+{ const bOrig = SCREENS.build; SCREENS.build = function(){ bOrig.apply(this, arguments);
+    const h = document.querySelector('.bpanel .bhead'); if(!h) return;
+    const cur = bpById(P.bp.cur.id);
+    h.insertAdjacentHTML('afterend', `<button class="btn grape bpopen" data-act="bpopen">📐 Blueprints <small>${cur ? `${esc(cur.name)}: ${P.bp.cur.n} of ${bpTotal(cur)}` : `${bpDoneCount()} of ${BLUEPRINTS.length} built`}</small></button>`);
+    SCR.bpopen = () => go('blueprints'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('blueprints', 'blueprint'); LF_ACTS.bpopen = 'blueprints'; }
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.bptop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 18px}.bptop>div:nth-child(2){flex:1;min-width:240px}.bptop h2{margin:0 0 4px}
+.bpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.bpcard{padding:12px;text-align:center;display:grid;gap:6px;align-content:start}.bpcard h3{margin:0;font-size:20px}.bpcard.built{border-color:#F2B21B;background:linear-gradient(160deg,#FFF6D6,#fff)}
+.bpcard.going{border-color:#3FBF73}.bpart{height:150px;display:flex;align-items:center;justify-content:center}.bpart svg{height:150px;width:auto;max-width:100%}.bpart.done{height:200px}.bpart.done svg{height:200px}
+.bpsub{margin:0;font-size:14px;opacity:.8}.bpneed{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bpn{display:inline-flex;align-items:center;gap:2px;font-weight:800}
+.bpn.miss small{color:#D93C6E}.bpgot{font-weight:800;margin:4px 0}.bpshort{color:#B23A5E;margin:2px 0}
+.bpwrap{display:grid;grid-template-columns:1fr 220px;gap:12px;min-height:0;flex:1}.bpbig{display:grid;place-items:center;padding:10px;min-height:0}
+.bpsvg.big{height:100%;max-height:340px;width:100%}.bpside{padding:12px;display:grid;gap:8px;align-content:start}.bpside h3{margin:0}
+.bpopen{width:100%;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.bpopen small{font-weight:600;opacity:.9}
+@media (max-width:700px){.bpwrap{grid-template-columns:1fr;flex:none;align-content:start}.bpbig{height:250px}.bpsvg.big{height:230px}.bpside{gap:6px}}
+</style>`);
+/* ===== Critter rides (Dec 28, on Nikhil's "All three") =====
+   Twelve rides bought with coins in the Ride Stable: a racing broom and eleven big critters, drawn with the game's own clay
+   pictures. The ride the kid picks carries them on Home (it trots across the picture) and under them wherever their own
+   moving picture shows up: lessons, drills, Quick practice and Critter Catch (the one game that shows the kid). Quidditch
+   and Wizard Duel already put the kid on a broom or in a duel stance, and Dress Up needs the whole outfit, so no ride there. Saved in p.rides = {own:[ids], on:id or ''}. Our own art; names only. */
+const RIDES = [
+  {id:'broom',      name:'Racing Broom', price:150, broom:true},
+  {id:'cloudlamb',  name:'Cloudlamb',    price:180},
+  {id:'rockroo',    name:'Rockroo',      price:180},
+  {id:'frostfox',   name:'Frostfox',     price:200},
+  {id:'sunnyroo',   name:'Sunnyroo',     price:220},
+  {id:'mapleowl',   name:'Mapleowl',     price:220},
+  {id:'driftseal',  name:'Driftseal',    price:240},
+  {id:'basaltoise', name:'Basaltoise',   price:260},
+  {id:'keyvern',    name:'Keyvern',      price:300},
+  {id:'hippogriff', name:'Hippogriff',   price:320},
+  {id:'emberwyrm',  name:'Emberwyrm',    price:350},
+  {id:'geodrake',   name:'Geodrake',     price:400}
+];
+const rideById = id => RIDES.find(r => r.id === id) || null;
+const RIDE_OFF = ['quidditch', 'duel', 'studio'];   // Quidditch and the duel draw their own pose; Dress Up shows the whole outfit
+function fixRides(p){
+  try{
+    if(!p.rides || typeof p.rides !== 'object' || Array.isArray(p.rides)) p.rides = {own:[], on:''};
+    p.rides.own = Array.isArray(p.rides.own) ? [...new Set(p.rides.own.filter(id => rideById(id)))] : [];
+    if(typeof p.rides.on !== 'string' || !p.rides.own.includes(p.rides.on)) p.rides.on = '';
+  }catch(e){ p.rides = {own:[], on:''}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixRides(r); return r; }; }
+// the ride drawn in the player's own 200 x 244 picture: the kid sits up top, the ride in front of their legs
+function rideLayer(r){
+  if(r.broom) return typeof CLAY !== 'undefined' && CLAY.q_broom ? `<g class="ridebroom" transform="translate(-12,176)">${clayImg('q_broom')}</g>` : '';
+  const k = 'cr_' + r.id + '-2';
+  if(typeof CLAY !== 'undefined' && CLAY[k] && clayOk) return `<g class="ridemount" transform="translate(10,64) scale(1.5)">${clayImg(k)}</g>`;
+  const c = critterById(r.id); return c ? `<g class="ridemount" transform="translate(10,64) scale(1.5)">${critterSVG(critterForm(c, 2)).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>` : '';
+}
+function rideWrap(svg, r){
+  const a = svg.indexOf('>') + 1, z = svg.lastIndexOf('</svg>'); if(a <= 0 || z < a) return svg;
+  const open = svg.slice(0, a).replace('class="', 'class="riding ride-' + r.id + ' '), inner = svg.slice(a, z);
+  const kid = r.broom ? `<g class="ridekid">${inner}</g>` : `<g class="ridekid" transform="translate(38,0) scale(.62)">${inner}</g>`;
+  return open + kid + rideLayer(r) + '</svg>';
+}
+const rideAv0 = avatarSVG;
+avatarSVG = function(av, cls='av'){
+  const s = rideAv0(av, cls);
+  const r = P && P.rides && av === P.avatar && /\balive\b/.test(cls) && !RIDE_OFF.includes(currentScreen) ? rideById(P.rides.on) : null;
+  return r ? rideWrap(s, r) : s;
+};
+const ridePreview = (r, cls='av') => rideWrap(rideAv0(P.avatar, cls), r);
+
+SCREENS.rides = () => {
+  currentScreen = 'rides';
+  const card = r => {
+    const own = P.rides.own.includes(r.id), on = P.rides.on === r.id, can = P.coins >= r.price;
+    const act = on ? `<button class="btn" data-act="rideoff">Get off</button>`
+      : own ? `<button class="btn grass" data-act="rideon" data-id="${r.id}">Ride</button>`
+      : `<button class="btn ${can ? 'sun' : ''}" data-act="ridebuy" data-id="${r.id}"${can ? '' : ' aria-disabled="true"'}>${ICON.coin.replace('<svg','<svg width="24" height="24"')} ${r.price}</button>`;
+    return `<div class="card ridecard${on ? ' on' : ''}${own ? ' own' : ''}"><div class="ridepic" style="background:${find(BG, P.avatar.bg).css}">${ridePreview(r)}</div>
+      <h3>${esc(r.name)}</h3>${on ? '<p class="ridetag">Riding now</p>' : own ? '<p class="ridetag">Yours</p>' : !can ? `<p class="note">${r.price - P.coins} more coins</p>` : ''}${act}</div>`;
+  };
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="card ridetop"><h2>🐾 Ride Stable</h2>
+    <p>Buy a ride and it carries you on Home, in lessons and drills, and in Critter Catch. You have <b>${P.rides.own.length} of ${RIDES.length}</b>.</p></div>
+    <div class="ridegrid">${RIDES.map(card).join('')}</div></div>`;
+  SCR.ridebuy = b => { const r = rideById(b.dataset.id); if(!r || P.rides.own.includes(r.id)) return;
+    if(P.coins < r.price){ sfx('miss'); toast(`You need ${r.price - P.coins} more coins.`); return; }
+    openModal(`<h2>Buy the ${esc(r.name)}?</h2><div class="ridepic big" style="background:${find(BG, P.avatar.bg).css}">${ridePreview(r)}</div><p>It costs <b>${r.price} coins</b>. You have ${P.coins}.</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big sun" data-m="yes" data-default>Buy it</button></div>`,
+      {no:closeModal, yes:()=>{ if(P.coins < r.price || P.rides.own.includes(r.id)) return closeModal();
+        P.coins -= r.price; P.rides.own.push(r.id); P.rides.on = r.id; save(); sfx('coin'); confetti(); closeModal(); go('rides'); say(`You got the ${r.name}! Hop on!`); }}); };
+  SCR.rideon = b => { const r = rideById(b.dataset.id); if(!r || !P.rides.own.includes(r.id)) return; P.rides.on = r.id; save(); sfx('pet'); go('rides'); say(`Riding the ${r.name}!`); };
+  SCR.rideoff = () => { P.rides.on = ''; save(); go('rides'); };
+  say('The Ride Stable! Buy a ride and it carries you around.');
+};
+
+// Home: a Rides button under the picture, and the ride trots across the stage
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    const row = document.querySelector('.stage-card .row');
+    if(row) row.insertAdjacentHTML('beforeend', `<button class="btn sun" data-act="rides">${P.rides.on ? '🐾 ' + esc(rideById(P.rides.on).name) : '🐾 Rides'}</button>`);
+    const st = document.querySelector('.stage-card .stage'); if(st && P.rides.on) st.classList.add('onride');
+    SCR.rides = () => go('rides'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('rides'); LF_ACTS.rides = 'rides'; }
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ridetop{padding:14px 18px}.ridetop h2{margin:0 0 4px}.ridetop p{margin:0}
+.ridegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:14px}
+.ridecard{padding:10px;text-align:center;display:grid;gap:6px;align-content:start}.ridecard h3{margin:0;font-size:19px}.ridecard.on{border-color:#3FBF73;background:linear-gradient(160deg,#E3F8EA,#fff)}
+.ridepic{border-radius:14px;height:170px;display:grid;place-items:end center;overflow:hidden}.ridepic svg{height:100%;width:auto;max-width:100%}.ridepic.big{height:230px;max-width:260px;margin:0 auto}
+.ridetag{margin:0;font-weight:800;color:#2E9A5A}
+.stage.onride .av.riding{animation:rideTrot 10s ease-in-out infinite}
+@keyframes rideTrot{0%,100%{transform:translateX(0)}45%{transform:translateX(34%)}50%{transform:translateX(34%) translateY(-2%)}55%{transform:translateX(34%)}}
+.av.riding .ridemount,.av.riding .ridebroom{animation:rideBob 1.6s ease-in-out infinite;transform-box:fill-box}
+@keyframes rideBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){.stage.onride .av.riding,.av.riding .ridemount,.av.riding .ridebroom{animation:none}}
+</style>`);
+/* ===== Elite Four warm-up (Dec 28, on Nikhil's "All three") =====
+   A short practice before the next Elite Four battle: 8 long words, 3 of them the next coach's own move words, each judged
+   the way the battle judges a hit (clean, and speedy at the battle's speed). It is a learning screen: open before today's
+   learning is done and never on the clock. It counts as the day's one practice piece, the same slot as Finger Gym, when typed
+   to the end with 70% right on the first try. 5 or more clean words warm the kid up: their next battle with that coach today
+   starts on a 2-hit streak, so the first clean hits land a little harder. The boost is used up when that battle starts.
+   Saved in p.ewarm = {d:day, id:coach id, on:1 while a boost waits}. Coach names and move words only; no new art. */
+const EW_WORDS = 8, EW_MOVES = 3, EW_CLEAN = 5, EW_STREAK = 2;
+function fixEW(p){
+  try{ const w = p.ewarm; if(!w || typeof w !== 'object' || Array.isArray(w) || typeof w.d !== 'string') p.ewarm = {d:'', id:'', on:0};
+    else { if(typeof w.id !== 'string') w.id = ''; w.on = w.on ? 1 : 0; } }
+  catch(e){ p.ewarm = {d:'', id:'', on:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixEW(r); return r; }; }
+const ewBoost = (g, p=P) => !!(g && p.ewarm && p.ewarm.on && p.ewarm.id === g.id && p.ewarm.d === limitDay());
+const ewDoneToday = (p=P) => !!(p.ewarm && p.ewarm.d === limitDay());
+// called by playBattle as the battle starts: the warm-up's head start, used up here
+function eliteWarmStart(gym){
+  if(!gym || !gym.elite || !ewBoost(gym)) return 0;
+  P.ewarm.on = 0; save();
+  setTimeout(()=>{ const m = document.getElementById('bmsg'); if(m) m.innerHTML = `🔥 Warmed up! You start on a <b>${EW_STREAK}-hit streak</b>.`; }, 40);
+  return EW_STREAK;
+}
+
+SCREENS.elitewarm = () => {
+  const g = eliteNext(); if(!g) return go('gyms');
+  currentScreen = 'elitewarm';
+  const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a,b)=>a+b,0)/P.stats.recentWpm.length : 8;
+  const fastWpm = Math.max(6, rec*1.25);
+  const plain = practiceWords(EW_WORDS, 6), moves = [];
+  if(typeof pokeOn === 'function' && pokeOn()) for(let i = 0; i < 20 && moves.length < EW_MOVES; i++){ const w = pokeWord(g.type); if(w && !moves.includes(w)) moves.push(w); }
+  const words = plain.slice(0, EW_WORDS - moves.length);
+  moves.forEach((w, i) => words.splice(Math.min(words.length, 1 + i*3), 0, w));
+  const res = [];
+  let wi = 0, typer = null, keys = 0, chars = 0, firstOK = 0, start = Date.now();
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="card ewtop" style="--tc:${TYPES[g.type].c}"><div class="ewcoach">${g.id==='champ' ? trophySVG(54) : gymBadgeSVG(g, 54)}</div>
+      <div><h2>🎯 Warm up for ${esc(g.name)}</h2><p>${EW_WORDS} long words${moves.length ? `, with ${moves.length} of ${esc(g.name)}'s ${esc(TYPES[g.type].name)} moves` : ''}. Clean words hit in battle. Speedy clean words hit hardest!</p></div>
+      <div class="ewrow" id="ewrow">${words.map(()=>'<i></i>').join('')}</div></div>
+    <div class="card wordbox"><div class="lbl" id="ewlbl">Word 1 of ${words.length}</div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  const finish = () => {
+    keyHandler = null; kbHighlight(null);
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    const acc = chars ? firstOK / chars : 0, clean = res.filter(r => r !== 'miss').length, fast = res.filter(r => r === 'fast').length;
+    const warm = clean >= EW_CLEAN;
+    P.ewarm = {d:limitDay(), id:g.id, on: warm ? 1 : (ewBoost(g) ? 1 : 0)};
+    const lr = acc >= LEARN_MIN_ACC ? learnAdd('gym') : {on:false};
+    const goal = recordActivity(Date.now() - start); save(); const bd = checkBadges();
+    if(warm){ sfx('win'); confetti(); } else sfx('line');
+    say(warm ? `Warmed up! Your next battle with ${g.name} today starts on a ${EW_STREAK}-hit streak.` : `${clean} clean words. Get ${EW_CLEAN} clean to warm up. Try again!`);
+    openModal(`<h2>${warm ? '🔥 Warmed up!' : 'Good practice!'}</h2>
+      <div class="stats"><div class="stat"><b>${clean} of ${words.length}</b><span>clean words</span></div><div class="stat"><b>${fast}</b><span>speedy</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div></div>
+      <p>${warm ? `Your next battle with <b>${esc(g.name)}</b> today starts on a <b>${EW_STREAK}-hit streak</b>, so your first clean hits land harder.` : `Get <b>${EW_CLEAN} clean words</b> to warm up for ${esc(g.name)}. Slow down and aim for each key!`}</p>
+      ${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}
+      <div class="acts"><button class="btn" data-m="home">Home</button><button class="btn" data-m="again">Warm up again</button><button class="btn big grass" data-m="gyms" data-default>${esc(g.name)}</button></div>`,
+      {home:()=>go('home'), again:()=>go('elitewarm'), gyms:()=>go('gyms')});
+    setTimeout(()=>{ lfNote(lr); badgeToasts(bd); }, 0);
+  };
+  const nextWord = () => {
+    if(wi >= words.length) return finish();
+    const w = words[wi], isMove = moves.includes(w);
+    $('#ewlbl').textContent = `Word ${wi+1} of ${words.length}${isMove ? ` · ${g.name}'s move!` : ''}`;
+    typer = makeTyper($('#line'), w, {
+      onDone: T => {
+        keyHandler = null; keys += T.keys; chars += T.text.length; firstOK += T.firstOK;
+        const wpm = T.activeMs > 0 ? (T.text.length/5)/(T.activeMs/60000) : 0;
+        const r = T.errAt.size ? 'miss' : wpm >= fastWpm ? 'fast' : 'clean';
+        res.push(r);
+        const dot = $('#ewrow').children[wi]; if(dot){ dot.className = r; dot.textContent = r === 'fast' ? '🔥' : r === 'clean' ? '✓' : '✗'; }
+        wi++;
+        setTimeout(()=>{ if(currentScreen === 'elitewarm') nextWord(); }, 320);
+      }
+    });
+    keyHandler = (k, raw) => typer.key(k, raw);
+  };
+  say(`Warm up for ${g.name}! Type each word with no mistakes.`);
+  setTimeout(()=>{ if(currentScreen === 'elitewarm') nextWord(); }, 500);
+};
+
+// Gym Leaders: a warm-up button on the next Elite card, and a note when a boost is waiting
+{ const gOrig = SCREENS.gyms; SCREENS.gyms = function(){ gOrig.apply(this, arguments);
+    const g = eliteNext(); if(!g) return;
+    const card = document.querySelector('.elitebox .nextgym'); if(!card) return;
+    const btn = card.querySelector('[data-act="gch"]');
+    const html = ewBoost(g) ? `<p class="ewready">🔥 Warmed up: start on a ${EW_STREAK}-hit streak</p>` : `<button class="btn ewbtn" data-act="ewgo">🎯 Warm up first</button>`;
+    if(btn) btn.insertAdjacentHTML('beforebegin', html); else card.insertAdjacentHTML('beforeend', html);
+    SCR.ewgo = () => go('elitewarm'); }; }
+// Home: a small card while an Elite Four battle is next and today's warm-up isn't done
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    const g = eliteNext(), tiles = document.querySelector('.tiles'); if(!g || !tiles || ewDoneToday()) return;
+    const html = `<div class="card ewhome" style="--tc:${TYPES[g.type].c}"><span class="ewic">🎯</span><div><b>Warm up for ${esc(g.name)}</b><small>${EW_WORDS} words with ${esc(g.name)}'s ${esc(TYPES[g.type].name)} moves.${learnOn() ? ' Counts as practice, no game time.' : ''}</small></div><button class="btn grass" data-act="ewgo">Warm up</button></div>`;
+    const lf = tiles.querySelector('.learnfirst');
+    if(lf) lf.insertAdjacentHTML('afterend', html); else tiles.insertAdjacentHTML('afterbegin', html);
+    SCR.ewgo = () => go('elitewarm'); }; }
+// the practice line now names both kinds of practice
+{ const l0 = learnLineHTML; learnLineHTML = function(r){ return l0(r).replace('One Finger Gym practice counts each day.', 'One practice counts each day: Finger Gym or an Elite warm-up.'); }; }
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.ewtop{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-color:var(--tc)}.ewtop>div:nth-child(2){flex:1;min-width:220px}.ewtop h2{margin:0 0 2px;font-size:22px}.ewtop p{margin:0}
+.ewrow{display:flex;gap:6px;flex-wrap:wrap}.ewrow i{width:30px;height:30px;border-radius:50%;border:3px solid #22305A;display:grid;place-items:center;font-style:normal;font-weight:900;background:#fff;font-size:15px}
+.ewrow i.clean{background:#BDEFCB}.ewrow i.fast{background:#FFD27A}.ewrow i.miss{background:#FFC9D6;color:#B23A5E}
+.ewbtn{margin-bottom:6px}.ewready{font-weight:800;color:#C2570C;margin:2px 0 6px}
+.ewhome{display:flex;gap:12px;align-items:center;padding:10px 14px;border-color:var(--tc);grid-column:1/-1}.ewhome>div{flex:1;display:grid}.ewhome small{opacity:.8}.ewic{font-size:30px}
 </style>`);
 /* ---------- boot ---------- */
 loadDB();
