@@ -123,29 +123,39 @@ function lessonsLine(w){
   return s.join(' and ') + `, on ${n_(w.days, 'day')}` + (w.wasDays && w.wasDays !== w.days ? ` (${w.wasDays} the week before)` : '');
 }
 
+// where the next lesson stands: not tried yet, short on accuracy, short on speed, or tried with a goal that has since come down to meet it
+function nextTry(w){
+  const i = w.next, p = w.p; if(i === undefined) return {state:'done'};
+  const tries = w.fresh.filter(x => x.i === i), need = target(p, i), acc = needAcc(p, i); if(!tries.length) return {i, state:'new', n:0};
+  const right = tries.filter(x => x.acc >= acc), top = f => tries.reduce((m, x) => Math.max(m, f(x)), 0);
+  if(!right.length) return {i, state:'accuracy', n:tries.length, best:top(x => x.acc), need:acc};
+  const best = right.reduce((m, x) => Math.max(m, x.wpm), 0);
+  return {i, state: best >= need ? 'met' : 'speed', n:tries.length, best, need};
+}
 function nextLine(w){
-  const i = w.next, p = w.p;
-  if(i === undefined) return 'every lesson is finished';
-  const t = target(p, i), a = needAcc(p, i), tries = w.fresh.filter(x => x.i === i);
-  if(!tries.length) return title(i);
-  const right = tries.filter(x => x.acc >= a), best = (right.length ? right : tries).reduce((m, x) => right.length ? (x.wpm > m.wpm ? x : m) : (x.acc > m.acc ? x : m));
-  if(!right.length) return `${title(i)} again. Best so far is ${best.acc}% right, and it needs ${a}%.`;
-  if(best.wpm >= t) return `${title(i)} again. The goal is now ${t} words a minute, a speed already reached once.`;
-  return `${title(i)} again. Best so far is ${best.wpm} words a minute, and it needs ${t}.`;
+  const t = nextTry(w);
+  return t.state === 'done' ? 'every lesson is finished' : t.state === 'new' ? title(t.i)
+    : t.state === 'accuracy' ? `${title(t.i)} again. Best so far is ${t.best}% right, and it needs ${t.need}%.`
+    : t.state === 'met' ? `${title(t.i)} again. The goal is now ${t.need} words a minute, a speed already reached once.`
+    : `${title(t.i)} again. Best so far is ${t.best} words a minute, and it needs ${t.need}.`;
 }
 
-// one suggestion per kid: the first rule that fits
-export function helpLine(w){
-  const n = w.fresh.length, a = w.next === undefined ? 0 : needAcc(w.p, w.next), stuck = w.fresh.filter(x => x.i === w.next);
-  if(!w.days) return 'One short lesson would get things going again.';
-  if(w.days <= 2 && n < 4) return 'One short lesson on most days. ' + (n ? (w.acc >= 95 ? 'Accuracy is good, so practice should help more than an easier goal.' : 'There was too little practice to say more.') : 'Replays are fine, but a new lesson teaches more.');
-  if(stuck.length >= 3 && !w.p.lessons?.[w.next]?.stars) return stuck.every(x => x.acc < a) ? `Going slower on ${title(w.next)}. Speed isn't what's holding it up, accuracy is.`
-    : `${title(w.next)} is taking a while. The game lowers its speed goal by itself after close tries, so keep going.`;
-  if(w.acc !== null && w.acc < 92) return 'Slowing down a little. Getting the keys right comes before speed.';
+// One suggestion per kid: the first rule that fits. `type` and `lessons` go with it so the model's wording can be held to the same advice
+// (wording.js, ADVICE). No numbers in here: goals and scores stay in the "Next lesson" line, where they can't be mixed up with others.
+export function help(w){
+  const n = w.fresh.length, t = nextTry(w), name = t.i === undefined ? '' : title(t.i), h = (type, text, lessons = []) => ({type, text, lessons});
+  if(!w.days) return h('restart', 'One short lesson would get things going again.');
+  if(w.days <= 2 && n < 4) return h('days', 'One short lesson on most days. ' + (n ? (w.acc >= 95 ? 'Accuracy is good, so practice should help more than an easier goal.' : 'There was too little practice to say more.') : 'Replays are fine, but a new lesson teaches more.'));
+  if(t.n >= 3 && t.state === 'accuracy') return h('slowlesson', `Going slower on ${name}. Speed isn't what's holding it up, accuracy is.`, [name]);
+  if(t.n >= 3 && t.state === 'speed') return h('stuck', `${name} is taking a while. The game lowers its speed goal by itself after close tries, so keep going.`, [name]);
+  if(w.acc !== null && w.acc < 92) return h('slow', 'Slowing down a little. Getting the keys right comes before speed.');
   const redo = w.review ? arr(w.review.L).filter(x => !x[1]).map(x => title(x[0])) : [];
-  if(redo.length) return `Replaying ${list(redo)}, which didn't stick in the check-up.`;
-  if(n >= 3 && w.wasFresh.length >= 3 && w.wpmWas - w.wpm >= 3) return 'Nothing to fix yet. Speed often dips when lessons get harder.';
-  return n ? 'Nothing to change. Keep the same pace.' : 'A new lesson, since last week was only replays.';
+  if(redo.length) return h('redo', `Replaying ${list(redo)}, which didn't stick in the check-up.`, redo);
+  if(t.state === 'accuracy') return h('slowlesson', `Another go at ${name}, a little slower, to get more keys right.`, [name]);
+  if(t.state === 'speed') return h('fastlesson', `Another go at ${name}, a little faster than last time.`, [name]);
+  if(t.state === 'met') return h('met', `Another go at ${name}. Its goal has come down to a speed already reached once.`, [name]);
+  if(n >= 3 && w.wasFresh.length >= 3 && w.wpmWas - w.wpm >= 3) return h('dip', 'Nothing to fix yet. Speed often dips when lessons get harder.');
+  return n ? h('same', 'Nothing to change. Keep the same pace.') : h('new', 'A new lesson, since last week was only replays.');
 }
 
 export function kidLines(w){
@@ -162,7 +172,7 @@ export function kidLines(w){
   }
   if(w.weak.keys.length) L.push([`Tricky in ${w.weak.where}`, list(w.weak.keys.map(keyName))]);
   L.push(['Next lesson', nextLine(w)]);
-  L.push(['What would help', helpLine(w)]);
+  L.push(['What would help', help(w).text]);
   return L;
 }
 
@@ -176,7 +186,7 @@ function topLine(ws){
 export function makeFacts(kids, mon){
   const ws = kids.filter(k => k.p).map(k => weekOf(k.p, mon, k.before)), gone = kids.length - ws.length;
   return {week: mon, subject: `Paws & Keys weekly recap: ${rangeText(mon)}`, top: topLine(ws),
-    kids: ws.map(w => ({name: w.name, lines: kidLines(w), speed: w.wpm === null || w.wpmWas === null ? null : [w.wpmWas, w.wpm], acc: w.acc === null || w.accWas === null ? null : [w.accWas, w.acc], days: [w.wasDays, w.days]})),
+    kids: ws.map(w => { const {type, lessons} = help(w); return {name: w.name, lines: kidLines(w), advice: {type, lessons}}; }),
     foot: 'Speed and accuracy leave out replays of old lessons.' + (gone ? ` ${n_(gone, 'save')} could not be read.` : '')};
 }
 const dot = s => /[.!?]$/.test(s) ? s : s + '.';

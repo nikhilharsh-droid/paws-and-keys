@@ -31,11 +31,24 @@ sending. An address that failed is tried again by the next firing (10 minutes, t
 - "Tricky in lessons" uses the learning-first key counts (this week and last) once there are 100 key presses; before that, "Tricky in games"
   uses keys under 85% right in games. The lifetime `keyMiss` count is not used, because it never fades.
 - Anything typed after Sunday night belongs to next week.
-- "What would help" is the first rule that fits, in `helpLine`.
+- "What would help" is the first rule that fits, in `help`. It never holds a number, and each kind of advice has a `type`.
+- "Next lesson" and the advice come from the same place (`nextTry`), so they can't disagree. The goal shown is always for the next
+  lesson; a faster speed on an easier lesson doesn't count toward it.
+
+## The model's wording
+
+- The model sees only two lines per kid: what happened (the high point) and the advice. No goals, averages or other scores.
+- `checkText` in `wording.js` holds its paragraph to those two lines. Refused: vague phrases ("highest point"), praise, goals or
+  "needs to reach" unless the advice is about a goal, advice of another kind, numbers that aren't in the first line, other lessons
+  or names, "next week", and he or she.
+- A refused paragraph is tried again by the server (three tries in all). If none passes, that kid's part goes out in the plain wording.
+- Try it: `test/test.mjs` (kept out of the public repo, it holds saves) and the server's `--sample`, which uses three made-up kids. Neither sends email.
 
 ## Checking and undoing
 
 - Was it sent? `SELECT * FROM recap_sends` in the `paws-recap` database.
 - Pause it: remove the Worker's cron trigger. Undo it all: delete the `paws-recap` Worker and its database. The game and its Worker don't depend on either.
+- Undo the last code change: Cloudflare dashboard, Workers, `paws-recap`, Deployments, roll back to the version before it.
+  For the Dec 27 evening wording change that is version `31408fa2`. Rolling back code doesn't touch the database.
 - Turn off only the model's wording: remove `WORDING_HASH` and turn workers.dev off. The plain email carries on.
 - Send a test: set `TEST_KEY` and `TEST_WEEK` (see `wrangler.jsonc`) with a schedule a few minutes away, then put both back.
