@@ -7985,18 +7985,34 @@ function fixRides(p){
   }catch(e){ p.rides = {own:[], on:''}; }
 }
 { const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixRides(r); return r; }; }
-// the ride drawn in the player's own 200 x 244 picture: the kid sits up top, the ride in front of their legs
-function rideLayer(r){
-  if(r.broom) return typeof CLAY !== 'undefined' && CLAY.q_broom ? `<g class="ridebroom" transform="translate(-12,176)">${clayImg('q_broom')}</g>` : '';
-  const k = 'cr_' + r.id + '-2';
-  if(typeof CLAY !== 'undefined' && CLAY[k] && clayOk) return `<g class="ridemount" transform="translate(10,64) scale(1.5)">${clayImg(k)}</g>`;
-  const c = critterById(r.id); return c ? `<g class="ridemount" transform="translate(10,64) scale(1.5)">${critterSVG(critterForm(c, 2)).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>` : '';
-}
+// the ride drawn in the player's own 200 x 244 picture (Dec 28, second look): each critter ride is a clay picture of the
+// grown critter turned to the side, with a back, hind legs and a saddle (rd_), so the kid sits on its back. The kid is
+// drawn smaller on the saddle, cut off at the hips, and the saddle alone (rs_) goes over their lap. RIDE_SEAT is where the
+// seat is in the critter's 120 x 120 box. Made free with tools/clay/rides.py.
+if(typeof CLAY === 'object') Object.assign(CLAY, {"rd_frostfox":[6.25,19.69,105.62,98.12],"rs_frostfox":[14.69,44.38,83.75,61.56],"rd_hippogriff":[5.0,15.62,109.69,101.56],"rs_hippogriff":[58.75,28.12,30.0,40.0],"rd_keyvern":[6.56,11.88,101.25,105.94],"rs_keyvern":[15.0,43.75,86.25,62.19],"rd_basaltoise":[20.31,22.5,85.94,97.5],"rs_basaltoise":[42.19,22.5,62.19,62.19],"rd_cloudlamb":[6.88,18.44,102.5,99.38],"rs_cloudlamb":[15.62,42.19,93.75,63.75],"rd_rockroo":[6.56,11.56,107.5,106.25],"rs_rockroo":[15.0,43.44,85.62,62.5],"rd_driftseal":[22.81,43.75,81.88,72.81],"rs_driftseal":[35.62,43.75,59.06,47.19],"rd_mapleowl":[6.88,11.88,101.88,106.56],"rs_mapleowl":[15.62,42.19,93.12,63.75],"rd_emberwyrm":[6.56,11.88,106.88,105.94],"rs_emberwyrm":[15.0,43.75,86.25,62.19],"rd_sunnyroo":[6.56,4.38,101.56,113.44],"rs_sunnyroo":[15.0,43.44,85.62,62.5],"rd_geodrake":[6.56,11.88,106.88,105.94],"rs_geodrake":[15.0,43.75,86.25,62.19]});
+const RIDE_SEAT = {"frostfox":[33.64,55.29],"hippogriff":[73.52,59.64],"keyvern":[33.28,52.8],"basaltoise":[50.89,28.35],"cloudlamb":[32.68,51.56],"rockroo":[33.16,51.71],"driftseal":[56.1,50.96],"mapleowl":[32.68,51.56],"emberwyrm":[33.28,52.8],"sunnyroo":[33.16,51.81],"geodrake":[33.28,52.8]};
+const RIDE_K = .52, RIDE_HIP = 212, RIDE_SINK = 8;   // kid's size on a ride, where their hips are in their own picture, and how far into the saddle they sit
 function rideWrap(svg, r){
   const a = svg.indexOf('>') + 1, z = svg.lastIndexOf('</svg>'); if(a <= 0 || z < a) return svg;
   const open = svg.slice(0, a).replace('class="', 'class="riding ride-' + r.id + ' '), inner = svg.slice(a, z);
-  const kid = r.broom ? `<g class="ridekid">${inner}</g>` : `<g class="ridekid" transform="translate(38,0) scale(.62)">${inner}</g>`;
-  return open + kid + rideLayer(r) + '</svg>';
+  if(r.broom){   // sitting on the broom: the kid a little smaller, cut off at the hips, the broom across their lap
+    const u = ++_sid, k = .8;
+    return open + `<defs><clipPath id="rk${u}"><rect x="-60" y="-80" width="320" height="${RIDE_HIP + 80}"/></clipPath></defs><g class="ridebob">`
+      + `<g class="ridekid" transform="translate(${100 - 100*k},${(200 - RIDE_HIP*k).toFixed(1)}) scale(${k})"><g clip-path="url(#rk${u})">${inner}</g></g>`
+      + (typeof CLAY !== 'undefined' && CLAY.q_broom ? `<g transform="rotate(-8 100 200) translate(-10,180)">${clayImg('q_broom')}</g>` : '') + `</g></svg>`;
+  }
+  const seat = RIDE_SEAT[r.id];
+  if(seat && typeof CLAY !== 'undefined' && clayOk && CLAY['rd_'+r.id]){
+    const m = Math.min(1.62, (242 + RIDE_SINK - RIDE_HIP*RIDE_K) / (120 - seat[1])), tx = (200 - 120*m) / 2, ty = 244 - 120*m;
+    const sx = tx + seat[0]*m, sy = ty + seat[1]*m, u = ++_sid, mt = `translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${m.toFixed(3)})`;
+    return open + `<defs><clipPath id="rk${u}"><rect x="-60" y="-80" width="320" height="${RIDE_HIP + 80}"/></clipPath></defs><g class="ridebob">`
+      + `<g transform="${mt}">${clayImg('rd_'+r.id)}</g>`
+      + `<g class="ridekid" transform="translate(${(sx - 100*RIDE_K).toFixed(1)},${(sy + RIDE_SINK - RIDE_HIP*RIDE_K).toFixed(1)}) scale(${RIDE_K})"><g clip-path="url(#rk${u})">${inner}</g></g>`
+      + `<g transform="${mt}">${clayImg('rs_'+r.id)}</g></g></svg>`;
+  }
+  // no clay pictures (they failed to load): the drawn critter under the kid, as before
+  const c = critterById(r.id), mount = c ? `<g transform="translate(10,64) scale(1.5)">${critterSVG(critterForm(c, 2)).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>` : '';
+  return open + `<g class="ridebob"><g class="ridekid" transform="translate(38,0) scale(.62)">${inner}</g>${mount}</g></svg>`;
 }
 const rideAv0 = avatarSVG;
 avatarSVG = function(av, cls='av'){
@@ -8046,9 +8062,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ridetag{margin:0;font-weight:800;color:#2E9A5A}
 .stage.onride .av.riding{animation:rideTrot 10s ease-in-out infinite}
 @keyframes rideTrot{0%,100%{transform:translateX(0)}45%{transform:translateX(34%)}50%{transform:translateX(34%) translateY(-2%)}55%{transform:translateX(34%)}}
-.av.riding .ridemount,.av.riding .ridebroom{animation:rideBob 1.6s ease-in-out infinite;transform-box:fill-box}
+.av.riding .ridebob{animation:rideBob 1.6s ease-in-out infinite}
 @keyframes rideBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
-@media (prefers-reduced-motion:reduce){.stage.onride .av.riding,.av.riding .ridemount,.av.riding .ridebroom{animation:none}}
+@media (prefers-reduced-motion:reduce){.stage.onride .av.riding,.av.riding .ridebob{animation:none}}
 </style>`);
 /* ===== Elite Four warm-up (Dec 28, on Nikhil's "All three") =====
    A short practice before the next Elite Four battle: 8 long words, 3 of them the next coach's own move words, each judged
