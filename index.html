@@ -8172,6 +8172,206 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .ewbtn{margin-bottom:6px}.ewready{font-weight:800;color:#C2570C;margin:2px 0 6px}
 .ewhome{display:flex;gap:12px;align-items:center;padding:10px 14px;border-color:var(--tc);grid-column:1/-1}.ewhome>div{flex:1;display:grid}.ewhome small{opacity:.8}.ewic{font-size:30px}
 </style>`);
+/* ===== House Cup (Dec 29, on Nikhil's "All three") =====
+   Lessons, raids and catches earn points for the kid's Hogwarts house. Each week (Monday to Sunday) the house has a
+   goal: HC_PER points for every player in it who earned points that week. Reach it and everyone in the house who helped
+   gets that week's clay House Cup on their shelf. Zara and Samir are both in Gryffindor, so it is a team goal, not a race.
+   Points: a lesson that counts for today's learning (the game's own check: 70% right, not a 3-star replay, not the
+   same lesson again) is 10 (up to 8 lessons a day; on Nikhil's "Fix it, then all live"), a critter caught is 2, a raid played
+   is 5 and a raid won 5 more. Lessons are counted as they end; catches and raids are counted from the game's own
+   counters, from the first time this week the game sees the kid. Saved in p.hcup = {wk, base:{c, rp, rw}, lp, ld, ln,
+   cups:{week:time}}. Another kid's points are as fresh as their save on this computer. House names only; our own cup. */
+const HC_PER = 120, HC_LESSON = 10, HC_LESSON_DAY = 8, HC_CATCH = 2, HC_RAID = 5, HC_WIN = 5;
+if(typeof CLAY === 'object') Object.assign(CLAY, {hcup_G:[19.69,8.75,80.62,105.94], hcup_H:[19.69,8.75,80.62,105.94], hcup_R:[19.69,8.75,80.62,105.94], hcup_S:[19.69,8.75,80.62,105.94]});
+const hcCounters = p => ({c: (p.games && p.games.catch && p.games.catch.caught) || 0, rp: (p.games && p.games.raid && p.games.raid.plays) || 0, rw: (p.games && p.games.raid && p.games.raid.wins) || 0});
+function fixHC(p){
+  try{
+    const h = p.hcup;
+    if(!h || typeof h !== 'object' || Array.isArray(h) || typeof h.wk !== 'string') p.hcup = {wk:'', base:hcCounters(p), lp:0, ld:'', ln:0, cups:{}};
+    else {
+      if(!h.base || typeof h.base !== 'object') h.base = hcCounters(p);
+      for(const k of ['c','rp','rw']) if(typeof h.base[k] !== 'number') h.base[k] = 0;
+      if(typeof h.lp !== 'number' || !(h.lp >= 0)) h.lp = 0;
+      if(typeof h.ld !== 'string') h.ld = ''; if(typeof h.ln !== 'number') h.ln = 0;
+      if(!h.cups || typeof h.cups !== 'object' || Array.isArray(h.cups)) h.cups = {};
+    }
+  }catch(e){ p.hcup = {wk:'', base:{c:0, rp:0, rw:0}, lp:0, ld:'', ln:0, cups:{}}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixHC(r); return r; }; }
+// a new week starts from the counters as they are now
+function hcRoll(p=P){ const wk = weekKey(); if(p.hcup.wk !== wk){ p.hcup.wk = wk; p.hcup.base = hcCounters(p); p.hcup.lp = 0; } return p.hcup; }
+function hcPoints(p, wk=weekKey()){
+  if(!p || !p.hcup || p.hcup.wk !== wk) return {total:0, lesson:0, catch:0, raid:0};
+  const h = p.hcup, now = hcCounters(p), d = k => Math.max(0, now[k] - (h.base[k]||0));
+  const lesson = h.lp, ct = d('c')*HC_CATCH, raid = d('rp')*HC_RAID + d('rw')*HC_WIN;
+  return {total: lesson + ct + raid, lesson, catch: ct, raid};
+}
+const hcHouse = (p=P) => p && p.hw && p.hw.house ? houseOf(p.hw.house) : null;
+function hcTeam(p=P){
+  const h = hcHouse(p); if(!h) return null;
+  const wk = weekKey(), mates = (DB.order || []).map(id => DB.players[id]).filter(q => q && q.hw && q.hw.house === h.id);
+  if(!mates.includes(p)) mates.push(p);
+  const rows = mates.map(q => ({p:q, pts: hcPoints(q, wk).total})).filter(r => r.pts > 0 || r.p === p);
+  const helpers = rows.filter(r => r.pts > 0).length, goal = HC_PER * Math.max(1, helpers), total = rows.reduce((s, r) => s + r.pts, 0);
+  return {h, wk, rows, goal, total, won: total >= goal};
+}
+const hcCupSVG = (id, size=60) => `<svg class="hcup" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${typeof CLAY === 'object' && clayOk ? clayImg('hcup_'+id) : trophySVG(120).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+// gives this week's cup to the kid once the house reaches its goal and they helped
+function hcCheck(){
+  if(!P || !P.hcup) return false;
+  const t = hcTeam(); if(!t || !t.won || hcPoints(P).total <= 0 || P.hcup.cups[t.wk]) return false;
+  P.hcup.cups[t.wk] = Date.now(); save();
+  setTimeout(()=>{ if(currentScreen === 'home' && !MODAL){ confetti(); sfx('win');
+    openModal(`<div class="hcbig">${hcCupSVG(t.h.id, 150)}</div><h2>${esc(t.h.name)} won the House Cup!</h2><p>${t.rows.filter(r=>r.pts>0).map(r=>`<b>${esc(r.p.name)}</b> ${r.pts}`).join(' · ')} points this week. The cup is on your shelf!</p>
+      <div class="acts"><button class="btn big grass" data-m="ok" data-default>Hooray!</button></div>`, {ok:closeModal});
+    say(`${t.h.name} won the House Cup this week! The cup is on your shelf.`); } }, 700);
+  return true;
+}
+// lessons: 10 points for one that counts for today's learning, up to 8 a day
+const hcCounts = (r, acc, prev) => r && r.on ? !!r.counted : acc >= LEARN_MIN_ACC && ((prev && prev.stars) || 0) < 3;
+{ const lf0 = learnFromLesson; learnFromLesson = function(idx, acc, prev){
+    const r = lf0.apply(this, arguments);
+    try{ if(P && P.hcup && hcCounts(r, acc, prev)){ hcRoll(); const d = limitDay(); if(P.hcup.ld !== d){ P.hcup.ld = d; P.hcup.ln = 0; }
+      if(P.hcup.ln < HC_LESSON_DAY){ P.hcup.ln++; P.hcup.lp += HC_LESSON; save(); const h = hcHouse();
+        if(h) setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .hcline')) a.insertAdjacentHTML('beforebegin', `<p class="hcline">🏆 +${HC_LESSON} House Cup points for ${esc(h.name)}!</p>`); }, 0); } } }catch(e){}
+    return r; }; }
+function hcCardHTML(){
+  if(!P || !P.hcup) return '';
+  const h = hcHouse();
+  if(!h) return `<div class="card hcard"><div class="hcart">${hcCupSVG('G', 64)}</div><div class="hctx"><span class="twtag">🏆 House Cup</span><h3>Join a house to play for the House Cup</h3><p>The Sorting Hat is in Hogwarts.</p></div>
+    <div class="twacts"><button class="btn grape" data-act="hogwarts">🎩 Hogwarts</button></div></div>`;
+  hcRoll(); const t = hcTeam(), mine = hcPoints(P), cups = Object.keys(P.hcup.cups).length, pct = Math.min(100, Math.round(t.total / t.goal * 100));
+  const who = t.rows.filter(r => r.pts > 0 || r.p === P).map(r => `<span class="hcwho"><b>${esc(r.p.name)}</b> ${r.pts}</span>`).join('');
+  return `<div class="card hcard" style="--hc:${h.col};--hc2:${h.c2}" data-act="hcopen"><div class="hcart">${hcCupSVG(h.id, 64)}</div><div class="hctx"><span class="twtag">🏆 House Cup</span>
+    <h3>${t.won ? `${esc(h.name)} won this week's cup!` : `${esc(h.name)}: ${t.total} of ${t.goal} points`}</h3>
+    <div class="hcbar"><i style="width:${pct}%"></i></div><p class="hcrow">${who}</p>
+    <p class="note">Lessons that count for today ${HC_LESSON}, each critter caught ${HC_CATCH}, raids ${HC_RAID}, a raid win ${HC_RAID + HC_WIN}. New week every Monday.${cups ? ` You have <b>${cups}</b> House Cup${cups > 1 ? 's' : ''}.` : ''}</p></div></div>`;
+}
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!P || !P.hcup) return;
+    const tiles = document.querySelector('.tiles'); if(!tiles) return;
+    const html = hcCardHTML(); if(!html) return;
+    const at = tiles.querySelector('.shelf'); if(at) at.insertAdjacentHTML('beforebegin', html); else tiles.insertAdjacentHTML('beforeend', html);
+    SCR.hcopen = () => hcInfo();
+    hcCheck(); }; }
+function hcInfo(){
+  const t = hcTeam(); if(!t) return go('hogwarts');
+  const mine = hcPoints(P), wks = Object.keys(P.hcup.cups).sort();
+  openModal(`<h2>🏆 ${esc(t.h.name)} House Cup</h2><div class="hcbar big" style="--hc:${t.h.col};--hc2:${t.h.c2}"><i style="width:${Math.min(100, Math.round(t.total/t.goal*100))}%"></i></div>
+    <p><b>${t.total} of ${t.goal}</b> points this week. ${t.won ? 'You won the cup!' : `${t.goal - t.total} more to win it.`} Each player who helps adds ${HC_PER} to the goal.</p>
+    <div class="stats"><div class="stat"><b>${mine.lesson}</b><span>from lessons</span></div><div class="stat"><b>${mine.catch}</b><span>from catches</span></div><div class="stat"><b>${mine.raid}</b><span>from raids</span></div></div>
+    ${wks.length ? `<p>Your cups:</p><div class="hcshelf">${wks.map(w => `<span title="${esc(w)}">${hcCupSVG(t.h.id, 54)}<small>Week of ${new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'short', day:'numeric'})}</small></span>`).join('')}</div>` : `<p class="note">Win the cup and it goes on your shelf here.</p>`}
+    <div class="acts"><button class="btn big grass" data-m="ok" data-default>OK</button></div>`, {ok:closeModal});
+}
+document.head.insertAdjacentHTML('beforeend', `<style>
+.hcard{display:flex;gap:14px;align-items:center;padding:12px 16px;grid-column:1/-1;border-color:var(--hc,#22305A);cursor:pointer;background:linear-gradient(110deg,#FFF8E1,#fff 60%)}
+.hcard .hctx{flex:1;min-width:0}.hcard h3{margin:2px 0 6px;font-size:20px}.hcard p{margin:4px 0}.hcart{flex:none}
+.hcbar{height:14px;border-radius:9px;background:#EEF2FA;border:3px solid #22305A;overflow:hidden}.hcbar i{display:block;height:100%;background:linear-gradient(90deg,var(--hc,#A6262C),var(--hc2,#F2C14E))}
+.hcbar.big{height:18px;margin:6px 0;width:100%;box-sizing:border-box;align-self:stretch;justify-self:stretch}.hcrow{display:flex;gap:10px;flex-wrap:wrap}.hcwho{background:#fff;border:2px solid #22305A;border-radius:99px;padding:1px 10px}
+.hcshelf{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.hcshelf span{display:grid;justify-items:center;font-size:12px}.hcbig{display:grid;place-items:center}
+.hcline{font-weight:800;color:#A6262C;margin:4px 0}
+</style>`);
+/* ===== Shiny charm quest (Dec 29, on Nikhil's "All three") =====
+   Three lessons in one day that count for today's learning (the game's own check, so no 3-star replays; on Nikhil's
+   "Fix it, then all live"), each with at least 80% right, earn a Shiny Charm. For the
+   next 24 hours shiny critters are twice as likely in Critter Catch (2 in 15 instead of 1 in 15). One charm a day. The
+   lessons are ordinary lessons, so they count for learning first as usual; the charm itself only matters in Catch,
+   which stays locked until the day's learning is done. Saved in p.charm = {d:day, n:lessons that day, until:time, got:count}. */
+const CHARM_N = 3, CHARM_ACC = .8, CHARM_MS = 24*3600*1000, CHARM_ODDS = 2/15;
+function fixCharm(p){
+  try{ const c = p.charm; if(!c || typeof c !== 'object' || Array.isArray(c) || typeof c.d !== 'string') p.charm = {d:'', n:0, until:0, got:0};
+    else { if(typeof c.n !== 'number' || !(c.n >= 0)) c.n = 0; if(typeof c.until !== 'number') c.until = 0; if(typeof c.got !== 'number') c.got = 0; } }
+  catch(e){ p.charm = {d:'', n:0, until:0, got:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixCharm(r); return r; }; }
+const charmNow = () => (typeof nowTrusted === 'function' ? nowTrusted() : Date.now());
+const charmOn = (p=P) => !!(p && p.charm && p.charm.until > charmNow());
+function charmToday(p=P){ const d = limitDay(); if(p.charm.d !== d){ p.charm.d = d; p.charm.n = 0; } return p.charm; }
+const charmLeft = (p=P) => Math.max(0, p.charm.until - charmNow());
+const charmUntilText = () => { const t = new Date(P.charm.until); const today = new Date(charmNow()).toDateString() === t.toDateString();
+  return (today ? 'today at ' : 'tomorrow at ') + t.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'}); };
+const charmSVG = (size=56) => `<svg class="charmsvg" width="${size}" height="${size}" viewBox="0 0 60 60" aria-hidden="true"><defs><radialGradient id="chg${size}" cx=".38" cy=".32"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFE7A3"/><stop offset="1" stop-color="#F59F00"/></radialGradient></defs>
+  <path d="M30 4 C30 4 30 12 30 14" stroke="#22305A" stroke-width="3" fill="none"/><circle cx="30" cy="5" r="3.5" fill="#fff" stroke="#22305A" stroke-width="2.5"/>
+  ${STAR(30,35,21,'url(#chg'+size+')','#22305A')}<circle cx="23" cy="28" r="3" fill="#fff" opacity=".85"/>
+  <path d="M8 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M51 42 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#FFD43B" stroke="#22305A" stroke-width="1.5"/></svg>`;
+// lessons: count each one that counts for today with 80% right; the third earns the charm
+const charmCounts = (r, acc, prev) => acc >= CHARM_ACC && (r && r.on ? !!r.counted : ((prev && prev.stars) || 0) < 3);
+{ const lf0 = learnFromLesson; learnFromLesson = function(idx, acc, prev){
+    const r = lf0.apply(this, arguments);
+    try{ if(P && P.charm && charmCounts(r, acc, prev)){ const c = charmToday();
+      if(c.n < CHARM_N){ c.n++; let line;
+        if(c.n >= CHARM_N){ c.until = charmNow() + CHARM_MS; c.got++; line = `<p class="charmline won">✨ <b>You earned the Shiny Charm!</b> Shiny critters are twice as likely in Critter Catch until ${charmUntilText()}.</p>`; setTimeout(()=>{ sfx('badge'); }, 600); }
+        else line = `<p class="charmline">✨ Shiny charm quest: <b>${c.n} of ${CHARM_N}</b> lessons today.</p>`;
+        save(); setTimeout(()=>{ const a = document.querySelector('.modal .acts'); if(a && !document.querySelector('.modal .charmline')) a.insertAdjacentHTML('beforebegin', line); }, 0); } } }catch(e){}
+    return r; }; }
+// Critter Catch: double the shiny chance while the charm is on
+{ const c0 = SCREENS.catch; SCREENS.catch = function(){ SHINY_ODDS = charmOn() ? CHARM_ODDS : 1/15; const r = c0.apply(this, arguments);
+    if(charmOn()){ const top = document.querySelector('.game-area'); if(top) top.insertAdjacentHTML('beforeend', `<div class="charmtag">${charmSVG(26)} Shiny Charm on</div>`); }
+    return r; }; }
+function charmCardHTML(){
+  if(!P || !P.charm) return '';
+  const c = charmToday();
+  if(charmOn()) return `<div class="card charmcard on"><div class="chart">${charmSVG(60)}</div><div class="chtx"><span class="twtag">✨ Shiny Charm</span><h3>Your Shiny Charm is on!</h3>
+    <p>Shiny critters are <b>twice as likely</b> in Critter Catch until ${charmUntilText()}.</p></div><div class="twacts"><button class="btn big grape" data-act="catch">🫧 Critter Catch</button></div></div>`;
+  if(c.n >= CHARM_N) return '';
+  const shinies = Object.keys(P.shiny || {}).length;
+  const dots = Array.from({length:CHARM_N}, (_, i) => `<i class="${i < c.n ? 'on' : ''}"></i>`).join('');
+  return `<div class="card charmcard"><div class="chart">${charmSVG(60)}</div><div class="chtx"><span class="twtag">✨ Shiny charm quest</span><h3>Do ${CHARM_N} lessons today with 80% right</h3>
+    <p>Only lessons that count for today. Earn a Shiny Charm: shiny critters twice as likely in Critter Catch for a whole day.${shinies ? '' : ' You haven\'t found a shiny yet!'}</p><div class="lfdots">${dots}</div></div>
+    <div class="twacts"><button class="btn big grass" data-act="chgo">📚 ${c.n ? 'Next lesson' : 'Start a lesson'}</button></div></div>`;
+}
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!P || !P.charm) return;
+    const tiles = document.querySelector('.tiles'); if(!tiles) return;
+    const html = charmCardHTML(); if(!html) return;
+    const at = tiles.querySelector('.shelf'); if(at) at.insertAdjacentHTML('beforebegin', html); else tiles.insertAdjacentHTML('beforeend', html);
+    SCR.chgo = () => { const s = typeof learnNextStep === 'function' ? learnNextStep() : {kind:'map'}; s.kind === 'lesson' ? go('lesson', s.idx) : go('map'); }; }; }
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.charmcard{display:flex;gap:14px;align-items:center;padding:12px 16px;grid-column:1/-1;border-color:#F59F00;background:linear-gradient(110deg,#FFF4D6,#fff 60%);flex-wrap:wrap}
+.charmcard.on{background:linear-gradient(110deg,#FFE7A3,#FFF8E1 60%)}.charmcard .chtx{flex:1;min-width:200px}.charmcard h3{margin:2px 0 6px;font-size:20px}.charmcard p{margin:4px 0}
+.charmline{font-weight:700;margin:4px 0}.charmline.won{color:#B35C00}
+.charmtag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #22305A;border-radius:99px;padding:2px 12px 2px 6px;font-weight:800;z-index:3}
+</style>`);
+/* ===== Dream Room starter card (Dec 29, on Nikhil's "All three") =====
+   A Home card for a kid whose Dream Room is still empty and who has enough coins for a bed: it shows a starter set they
+   can afford (a bed, a lamp, a rug and a poster, the cheapest of each) with prices and what would be left, and a button
+   to the Dream Room. Nothing is bought from the card; buying happens in the room as before. "Not now" hides it until
+   tomorrow. The Wizard Tower already has a card like this (Dec 26), so this one is only for the Dream Room. The room is
+   a fun thing, so its button waits for the day's learning like the room tile. Saved: p.roomSnooze (a day). */
+const RC_SLOTS = ['bed', 'lamp', 'rug', 'poster'];
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); try{ if(r && typeof r.roomSnooze !== 'string') r.roomSnooze = ''; }catch(e){} return r; }; }
+const rcBought = () => ROOM_ITEMS.filter(it => it.price > 0 && P.room.own.includes(it.id)).length;
+function rcSet(){
+  const set = RC_SLOTS.map(s => ROOM_ITEMS.filter(it => it.slot === s && it.price > 0).sort((a, b) => a.price - b.price)[0]).filter(Boolean);
+  const out = []; let left = P.coins;
+  for(const it of set) if(it.price <= left){ out.push(it); left -= it.price; }
+  return {items: out, cost: P.coins - left, left};
+}
+function roomCardHTML(){
+  if(!P || !P.room || rcBought() || P.roomSnooze === dayStr()) return '';
+  const bed = ROOM_ITEMS.filter(it => it.slot === 'bed' && it.price > 0).sort((a, b) => a.price - b.price)[0];
+  if(!bed || P.coins < bed.price) return '';
+  const s = rcSet(), all = s.items.length === RC_SLOTS.length;
+  return `<div class="card towersign roomsign"><div class="twthumbs">${s.items.map(it => `<span>${roomThumb(it)}<small>${ICON.coin.replace('<svg','<svg width="16" height="16"')} ${it.price}</small></span>`).join('')}</div>
+    <div class="twtx"><span class="twtag">🛏️ Dream Room</span><h3>Your room is empty!</h3>
+    <p>You have <b>${P.coins.toLocaleString()} coins</b>. ${all ? 'A bed, a lamp, a rug and a poster' : s.items.map(it => 'the ' + esc(it.name)).join(', ')} would cost <b>${s.cost}</b>, and you'd still have <b>${s.left.toLocaleString()}</b> left.</p></div>
+    <div class="twacts"><button class="btn big grape" data-act="rcgo">🛏️ Fix up my room</button><button class="btn small" data-act="rcno">Not now</button></div></div>`;
+}
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!P || !P.room) return;
+    const tiles = document.querySelector('.tiles'); if(!tiles) return;
+    const html = roomCardHTML(); if(!html) return;
+    const tw = tiles.querySelector('.towersign:not(.roomsign)'), at = tiles.querySelector('.shelf');
+    if(tw) tw.insertAdjacentHTML('afterend', html); else if(at) at.insertAdjacentHTML('beforebegin', html); else tiles.insertAdjacentHTML('beforeend', html);
+    SCR.rcgo = () => go('room'); SCR.rcno = () => { P.roomSnooze = dayStr(); save(); go('home'); };
+    try{ learnPaint(); }catch(e){} }; }
+if(typeof LF_ACTS !== 'undefined') LF_ACTS.rcgo = 'room';
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.roomsign .twthumbs span{display:grid;justify-items:center;gap:2px}.roomsign .twthumbs small{display:flex;align-items:center;gap:3px;font-weight:800}
+.roomsign .rthumb{width:64px;height:56px}
+</style>`);
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();
