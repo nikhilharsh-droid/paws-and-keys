@@ -8372,6 +8372,292 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .roomsign .twthumbs span{display:grid;justify-items:center;gap:2px}.roomsign .twthumbs small{display:flex;align-items:center;gap:3px;font-weight:800}
 .roomsign .rthumb{width:64px;height:56px}
 </style>`);
+/* ===== Safari Zone (Dec 30, on Nikhil's "All three") =====
+   A new habitat with eight water and sky critters, met only in the Safari Zone. It plays like Critter Catch, but every word
+   has at least SF_MIN letters (fewer when a kid's word list has too few long words), so it is the harder catch for a kid
+   who has met most critters. Clean words throw friend bubbles, as in Catch; a visit counts as a Catch game (coins, the
+   House Cup's caught critters, shinies and the shiny charm all work the same). It is fun, so it waits for the day's
+   learning and uses the play clock. The habitat uses the Beach Day photo the game already has; the critters are our own
+   clay pictures (tools/clay/safari.py). Nothing new is saved: met critters go in p.critters like any other, so if this is
+   taken out again the old game just ignores the eight ids. Pokémon only as a place name. */
+const SF_MIN = 6;
+const SF_HAB = HABITATS.length;
+if(typeof CLAY === 'object') Object.assign(CLAY, {"cr_glideray-0":[13.12,50.0,105.94,62.81],"cr_glideray-1":[12.5,49.38,107.19,63.44],"cr_glideray-2":[12.5,49.06,107.19,63.75],"cr_gustling-0":[17.81,33.75,84.38,78.75],"cr_gustling-1":[14.69,27.5,90.62,84.69],"cr_gustling-2":[7.81,22.19,104.38,89.69],"cr_mistotter-0":[23.12,62.19,96.56,56.25],"cr_mistotter-1":[22.81,62.19,96.88,56.25],"cr_mistotter-2":[22.81,49.69,96.88,68.75],"cr_reedwader-0":[23.75,20.62,72.19,97.5],"cr_reedwader-1":[21.25,13.44,77.5,104.69],"cr_reedwader-2":[15.0,7.5,90.0,110.62],"cr_skimfin-0":[13.12,50.0,100.94,62.81],"cr_skimfin-1":[9.38,45.31,108.75,67.19],"cr_skimfin-2":[7.81,43.12,111.88,69.38],"cr_skyswift-0":[17.81,26.88,84.38,91.25],"cr_skyswift-1":[14.69,20.0,90.62,98.12],"cr_skyswift-2":[7.81,14.38,104.38,103.75],"cr_splashpup-0":[21.88,45.62,83.44,72.5],"cr_splashpup-1":[18.75,40.62,90.0,77.81],"cr_splashpup-2":[17.19,25.0,86.88,93.44],"cr_tempestwing-0":[23.75,22.19,74.69,95.94],"cr_tempestwing-1":[21.25,15.0,80.31,103.44],"cr_tempestwing-2":[15.0,9.06,90.0,109.38]});
+HABITATS.push({name:'Safari Zone', col:'#C9F0E4', bg:photoBg('beach-day.jpg', 'radial-gradient(circle at 80% 16%,#FFF3B0 0 6%,transparent 6.5%),linear-gradient(#9ED8FF,#E4F6FF 46%,#4FC1D9 46%,#2E9BC4 70%,#F4DDA0 70%)')});
+const SF_CRITTERS = [
+  {id:'splashpup',  name:'Splashpup',  hab:SF_HAB, lesson:-1, rare:1, fact:'A puppy that shakes off water and makes little rainbows.', a:{shape:'round',c:'#5AB0F0',b:'#DDF0FF',ears:'long',tail:'fish',feet:1,mouth:'w'}},
+  {id:'reedwader',  name:'Reedwader',  hab:SF_HAB, lesson:-1, rare:1, fact:'Stands on one leg in the reeds and counts the fish going by.', a:{shape:'tall',c:'#7FD1C9',b:'#E6F8F5',ears:'crest',wings:'feather',feet:1,mouth:'beak'}},
+  {id:'gustling',   name:'Gustling',   hab:SF_HAB, lesson:5,  rare:1, fact:'A puff of breeze that giggles when the wind tickles it.', a:{shape:'round',c:'#E8F1FF',b:'#FFFFFF',wings:'feather',fuzz:1,eyes:'sparkle'}},
+  {id:'skimfin',    name:'Skimfin',    hab:SF_HAB, lesson:10, rare:2, fact:'A flying fish that skips over the waves like a stone.', a:{shape:'long',c:'#6C9BFF',b:'#E2ECFF',ears:'fin',tail:'fish',wings:'feather'}},
+  {id:'mistotter',  name:'Mistotter',  hab:SF_HAB, lesson:15, rare:2, fact:'Floats on the lagoon in the morning fog, fast asleep.', a:{shape:'long',c:'#7E8FB8',b:'#E8ECF7',ears:'round',tail:'fish',feet:1,eyes:'sleepy'}},
+  {id:'skyswift',   name:'Skyswift',   hab:SF_HAB, lesson:20, rare:2, fact:'The fastest flyer in the Safari Zone. It races the clouds.', a:{shape:'pear',c:'#FF9F6B',b:'#FFE6D6',ears:'crest',wings:'feather',feet:1,mouth:'beak'}},
+  {id:'glideray',   name:'Glideray',   hab:SF_HAB, lesson:26, rare:3, fact:'Glides under the water like a kite in the sky.', a:{shape:'long',c:'#24A89A',b:'#D6F5EF',ears:'fin',tail:'spike',pat:'spots',pc:'#E8FFF9'}},
+  {id:'tempestwing',name:'Tempestwing',hab:SF_HAB, lesson:34, rare:4, fact:'The guardian of the Safari Zone. Its wings bring the rain and then the rainbow.', a:{shape:'tall',c:'#4FC3E8',b:'#E0F7FF',ears:'horns',wings:'feather',tail:'fish',feet:1,claws:1,mouth:'fang',gem:'#FFFFFF'}}
+];
+const SF_EVO = {
+  splashpup:  [['Wavehound',{pat:'spots',pc:'#FFFFFF'}],['Tidalhound',{shape:'tall',gem:'#9AE6FF',eyes:'sparkle'}]],
+  reedwader:  [['Reedstrider',{pat:'stripes',pc:'#4FA89E'}],['Marsh Monarch',{crown:1,eyes:'sparkle',gem:'#FFD43B'}]],
+  gustling:   [['Gustcloud',{pat:'stars',pc:'#B8C2FF'}],['Galefluff',{c:'#C9D6FF',crown:1,eyes:'sparkle'}]],
+  skimfin:    [['Glidefin',{pat:'stripes',pc:'#FFFFFF'}],['Skyfin',{c:'#4D7CF0',gem:'#FFD43B',eyes:'sparkle'}]],
+  mistotter:  [['Fogotter',{pat:'spots',pc:'#FFFFFF',eyes:'open'}],['Rainotter',{gem:'#9AE6FF',crown:1,eyes:'sparkle'}]],
+  skyswift:   [['Sunswift',{pat:'stars',pc:'#FFE27A'}],['Stormswift',{c:'#5C6B9E',gem:'#FFD43B',eyes:'sparkle'}]],
+  glideray:   [['Tideray',{gem:'#FFFFFF'}],['Starray',{pat:'stars',pc:'#FFE27A',crown:1,eyes:'sparkle'}]],
+  tempestwing:[['Stormwing',{eyes:'sparkle'}],['Skytide Dragon',{c:'#2E9BD6',crown:1,eyes:'sparkle',pat:'stars',pc:'#FFFFFF'}]]
+};
+const SF_TYPE = {splashpup:'water', reedwader:'water', gustling:'flying', skimfin:'flying', mistotter:'water', skyswift:'flying', glideray:'water', tempestwing:'flying'};
+SF_CRITTERS.forEach(c => { c.evo = SF_EVO[c.id]; CRITTERS.push(c); if(typeof CRITTER_TYPE === 'object') CRITTER_TYPE[c.id] = SF_TYPE[c.id]; });
+const SF_IDS = SF_CRITTERS.map(c => c.id);
+let SAFARI_ON = false, SAFARI_RUN = false;
+// Critter Catch and every other picker leave the eight out; the Safari Zone picks only them
+{ const p0 = pickCritter; pickCritter = function(avoid=[]){
+    if(!SAFARI_ON) return p0(avoid.concat(SF_IDS));
+    let pool = SF_CRITTERS.filter(c => critterOpen(c) && !avoid.includes(c.id)); if(!pool.length) pool = SF_CRITTERS.filter(critterOpen);
+    const w = c => (P.critters[c.id] ? 1 : 3) * [0,1,.7,.5,.35][c.rare];
+    const tot = pool.reduce((s,c) => s + w(c), 0); let r = Math.random() * tot;
+    for(const c of pool){ r -= w(c); if(r <= 0) return c; }
+    return pool[pool.length-1]; }; }
+// longer words while a Safari visit is being set up
+// the game's word list has only two words of 6 letters or more, so the Safari Zone brings its own water and sky words;
+// it keeps the ones the kid's keys can make, then dresses them up with capitals and marks the same way the games do
+const SF_WORDS = ('splash ripple puddle bubble island lagoon breeze feather rainbow thunder cloudy seashell sailboat dolphin turtle ' +
+  'flying glider sunset shower drizzle wetland pebble floating paddle anchor harbor sailor pelican seagull parrot falcon feathers ' +
+  'raindrop stormy ocean river beach waves water otter heron swift wings storm cloud marsh reeds sandy eagle windy').split(' ');
+function sfWords(n){
+  const L = gameLetters(), ok = x => [...x].every(c => L.includes(c));
+  let base = [], m = SF_MIN;
+  for(m of [SF_MIN, SF_MIN-1, 4]){ base = [...new Set(SF_WORDS.concat(WORDS).filter(x => x.length >= m && ok(x)))]; if(base.length >= 8) break; }
+  if(base.length < 8) return null;
+  let w = levelUpWords(base).filter(x => x.replace(/[^A-Za-z]/g, '').length >= m); if(w.length < 8) w = base;
+  const out = [];
+  for(let i = 0; i < n; i++){ let x = rnd(w); if(out.length && out[out.length-1] === x) x = rnd(w); out.push(x); }
+  return out;
+}
+{ const w0 = practiceWords; practiceWords = function(n, minLen=2){
+    if(!SAFARI_ON) return w0(n, minLen);
+    return sfWords(n) || w0(n, minLen); }; }
+// no short Pokémon words dropped into a Safari visit
+if(typeof pokeWord === 'function'){ const k0 = pokeWord; pokeWord = function(){ const w = k0.apply(this, arguments); return SAFARI_RUN && currentScreen === 'catch' && w && w.replace(/[^A-Za-z]/g, '').length < SF_MIN ? null : w; }; }
+SCREENS.safari = function(){
+  SAFARI_ON = true;
+  try{ SCREENS.catch(); } finally { SAFARI_ON = false; }
+  SAFARI_RUN = true;
+  const hud = document.querySelector('.catch-area .hud'); if(hud) hud.insertAdjacentHTML('afterbegin', `<span class="chip sfchip">🌴 Safari</span>`);
+  const lbl = document.querySelector('#wlbl'); if(lbl) lbl.textContent = lbl.textContent.replace('Type words', 'Type the long words');
+};
+// "Find more" after a Safari visit goes back to the Safari Zone
+{ const m0 = openModal; openModal = function(html, handlers={}){
+    if(SAFARI_RUN && currentScreen === 'catch' && handlers && handlers.again){ handlers = Object.assign({}, handlers, {again: () => go('safari')}); html = String(html).replace('>Find more<', '>Safari again<'); }
+    return m0.call(this, html, handlers); }; }
+{ const g0 = go; go = function(name){ if(name !== 'safari') SAFARI_RUN = false; return g0.apply(this, arguments); }; }
+const sfMet = (p=P) => SF_IDS.filter(id => p.critters && p.critters[id]).length;
+// Home: a Safari Zone tile next to Critter Catch
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!P) return;
+    const ct = document.querySelector('.tile.catcht'); if(!ct || document.querySelector('.tile.safarit')) return;
+    const n = sfMet();
+    ct.insertAdjacentHTML('afterend', `<button class="tile safarit" data-act="safari"><h3>Safari Zone</h3><p>${n ? `${n} of ${SF_IDS.length} Safari friends` : 'Long words, sea and sky critters'}</p>${tileCritterArt(critterById('splashpup'))}</button>`);
+    SCR.safari = () => go('safari'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('safari'); LF_ACTS.safari = 'safari'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.tile.safarit{background:linear-gradient(160deg,#C9F0E4,#9ED8FF)}
+.sfchip{background:#2E9BC4;color:#fff;font-weight:800}
+</style>`);
+/* ===== Dash Time Trials (Dec 30, on Nikhil's "All three") =====
+   Six tracks to race against a ghost of your own best time, so a kid who beats Shelly the snail most races (Samir has won
+   14 of 16 Pet Dash races) gets a race that keeps up with them. Each track is a fixed list of words for that kid, picked from
+   the words their keys can make (the same list on every run while their lessons stay the same), and the tracks get longer and use
+   longer words. The first run sets a time; after that a see-through copy of the pet runs the best run word by word. A run
+   with at least DT_ACC right on the first try counts as a time, so mashing keys can't set a record. The next track opens when
+   the one before it has a time. It is fun, so it waits for the day's learning and uses the play clock.
+   Saved in p.dtt = {best:{track:{ms, sp:[ms at the end of each word]}}, plays}. Pet Dash itself is unchanged. */
+const DT_ACC = .8;
+const DT_TRACKS = [
+  {id:'meadow', name:'Meadow Mile',   hab:0, n:8,  min:2, max:4},
+  {id:'woods',  name:'Woodland Way',  hab:1, n:8,  min:3, max:5},
+  {id:'cove',   name:'Splash Sprint', hab:2, n:10, min:3, max:6},
+  {id:'dunes',  name:'Dune Dash',     hab:4, n:10, min:4, max:7},
+  {id:'peaks',  name:'Cloud Climb',   hab:3, n:12, min:4, max:9},
+  {id:'castle', name:'Castle Circuit',hab:7, n:12, min:5, max:12}
+];
+function fixDTT(p){
+  try{ const d = p.dtt;
+    if(!d || typeof d !== 'object' || Array.isArray(d) || !d.best || typeof d.best !== 'object' || Array.isArray(d.best)) p.dtt = {best:{}, plays:0};
+    else { if(typeof d.plays !== 'number' || !(d.plays >= 0)) d.plays = 0;
+      for(const k of Object.keys(d.best)){ const b = d.best[k]; if(!b || typeof b.ms !== 'number' || !(b.ms > 0) || !Array.isArray(b.sp)) delete d.best[k]; } } }
+  catch(e){ p.dtt = {best:{}, plays:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixDTT(r); return r; }; }
+const dtById = id => DT_TRACKS.find(t => t.id === id);
+const dtBest = t => P.dtt.best[t.id] || null;
+const dtOpen = t => { const i = DT_TRACKS.indexOf(t); return i <= 0 || !!dtBest(DT_TRACKS[i-1]); };
+const dtTime = ms => (ms/1000).toFixed(1) + 's';
+// the same words every run for this kid and track: a seeded shuffle of their own game words in the track's length range
+function dtWords(t){
+  let h = 2166136261; for(const ch of (P.id + ':' + t.id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const L = gameLetters(), all = [...new Set(WORDS.filter(x => [...x].every(c => L.includes(c))))].sort();
+  let pool = all.filter(w => w.length >= t.min && w.length <= t.max);
+  if(pool.length < 6) pool = all.filter(w => w.length >= Math.min(t.min, 3));
+  if(pool.length < 6) pool = all;
+  for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = []; for(let i = 0; i < t.n; i++){ let w = pool[i % pool.length]; if(out.length && out[out.length-1] === w) w = pool[(i+1) % pool.length]; out.push(w); }
+  // capitals and marks the way the games add them, but from the same seed, so the track stays the same
+  const r0 = Math.random; Math.random = rand; try{ return out.map(w => levelUpWords([w])[0] || w); } finally { Math.random = r0; }
+}
+const dtGhostSVG = pet => petSVG(pet).replace('<svg', '<svg style="opacity:.6;filter:brightness(1.25) drop-shadow(0 0 4px #fff) drop-shadow(0 0 2px #fff)"');
+SCREENS.trials = () => {
+  currentScreen = 'trials';
+  const pet = activePet(), done = DT_TRACKS.filter(dtBest).length;
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="dthead"><h2>⏱️ Dash Time Trials</h2><p>Race a ghost of your own best time. Beat it to set a new record!</p><span class="chip">${done} of ${DT_TRACKS.length} tracks</span></div>
+    <div class="dtlist">${DT_TRACKS.map((t, i) => { const b = dtBest(t), open = dtOpen(t);
+      return `<button class="card dttrack${open ? '' : ' shut'}" ${open ? `data-act="dtgo" data-id="${t.id}"` : 'disabled'} style="background:${HABITATS[t.hab].bg}">
+        <span class="dtnum">${i+1}</span><b>${esc(t.name)}</b><small>${t.n} words</small>
+        <span class="dtbest">${b ? `🏁 Best ${dtTime(b.ms)}` : open ? 'Set your first time' : `🔒 Finish ${esc(DT_TRACKS[i-1].name)}`}</span></button>`; }).join('')}</div>
+    <p class="note" style="text-align:center">${esc(pet.name)} races the see-through ghost. Times count when you get at least ${Math.round(DT_ACC*100)}% right on the first try.</p></div>`;
+  SCR.dtgo = b => go('trial', b.dataset.id);
+};
+SCREENS.trial = (id) => {
+  currentScreen = 'trial';
+  const t = dtById(id) || DT_TRACKS[0]; if(!dtOpen(t)) return go('trials');
+  const pet = activePet(), words = dtWords(t), N = words.length, best = dtBest(t);
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="track-wrap">
+    <div class="track dtrack" style="background:${HABITATS[t.hab].bg}"><div class="lane" style="top:56%"></div><div class="flag">${ICON.flag}</div>
+      <div class="runner" id="rPet" style="left:7%;top:2px;width:66px">${petSVG(pet)}</div>
+      ${best ? `<div class="runner dtghost" id="rGhost" style="left:7%;top:62px;width:62px;transition:none">${dtGhostSVG(pet)}<span class="dtglbl">Best ${dtTime(best.ms)}</span></div>` : ''}
+</div>
+    <div class="card wordbox dtwb"><div class="dtclock" id="dtClock">⏱️ 0.0s</div><div class="lbl" id="wcount">${esc(t.name)}: word 1 of ${N}</div><div class="line" id="line"></div>
+      <div class="note" id="talk">${best ? `Beat your best time of ${dtTime(best.ms)}! The ghost runs your best race.` : 'Type the words to set your first time on this track.'}</div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  let wi = 0, typer = null, started = 0, raf = 0, keys = 0, firstOK = 0, chars = 0, ghostDone = false;
+  const sp = [], rPet = $('#rPet'), rGhost = $('#rGhost'), clock = $('#dtClock'), talk = $('#talk');
+  const pos = p => (7 + Math.min(1, p) * 80) + '%';
+  const ghostAt = ms => { if(!best) return 0; let k = 0; while(k < best.sp.length && best.sp[k] <= ms) k++;
+    const a = k ? best.sp[k-1] : 0, b = best.sp[k] || best.ms; return Math.min(N, k + (b > a ? (ms - a) / (b - a) : 0)) / N; };
+  const loop = () => { const ms = Date.now() - started; clock.textContent = '⏱️ ' + dtTime(ms);
+    if(rGhost){ const g = ghostAt(ms); rGhost.style.left = pos(g); if(g >= 1 && !ghostDone){ ghostDone = true; talk.textContent = 'The ghost finished! Keep going, you can still finish strong!'; } }
+    raf = requestAnimationFrame(loop); };
+  cleanups.push(() => cancelAnimationFrame(raf));
+  const nextWord = () => {
+    $('#wcount').textContent = `${t.name}: word ${wi+1} of ${N}`;
+    say(words[wi]);
+    typer = makeTyper($('#line'), words[wi], {
+      onCorrect: () => { if(!started){ started = Date.now(); loop(); } },
+      onDone: T => {
+        keys += T.keys; firstOK += T.firstOK; chars += T.text.length;
+        if(!started) started = Date.now();
+        sp.push(Date.now() - started); wi++;
+        rPet.style.left = pos(wi / N); rPet.classList.remove('hop'); void rPet.offsetWidth; rPet.classList.add('hop'); sfx('hop');
+        if(wi >= N) return finish();
+        keyHandler = null; setTimeout(() => { if(currentScreen === 'trial'){ nextWord(); keyHandler = (k, r) => typer.key(k, r); } }, 300);
+      }
+    });
+  };
+  const finish = () => {
+    keyHandler = null; cancelAnimationFrame(raf);
+    const ms = Math.max(1, sp[sp.length-1] || (Date.now() - started)), acc = chars ? firstOK / chars : 1, counts = acc >= DT_ACC;
+    const first = !best, record = counts && (!best || ms < best.ms);
+    if(record) P.dtt.best[t.id] = {ms, sp: sp.slice()};
+    P.dtt.plays++; P.stats.keys += keys; P.stats.correct += firstOK;
+    const coins = !counts ? 4 : record ? (first ? 8 : 12) : 6;
+    addCoins(coins); const goal = recordActivity(ms); const bd = checkBadges();
+    const nextT = DT_TRACKS[DT_TRACKS.indexOf(t) + 1], opened = record && first && nextT;
+    sfx('win'); if(record) confetti();
+    const head = !counts ? 'Nice try!' : record ? (first ? 'Time set!' : 'New record!') : 'So close!';
+    const line = !counts ? `Times count when you get at least ${Math.round(DT_ACC*100)}% right on the first try. Slow down a little and aim for each key!`
+      : record ? (first ? `Your time on ${esc(t.name)} is <b>${dtTime(ms)}</b>. Next time the ghost runs it!` : `You beat your ghost by <b>${dtTime(best.ms - ms)}</b>!`)
+      : `The ghost was <b>${dtTime(ms - best.ms)}</b> faster this time. Race it again!`;
+    say(!counts ? 'Nice try! Aim for each key to set a time.' : record ? (first ? `Time set! ${(ms/1000).toFixed(1)} seconds.` : 'New record! You beat your ghost!') : 'So close! Race your ghost again!');
+    const pr = practiceResult(acc);
+    openModal(`<h2>${head}</h2><div style="width:120px">${petSVG(pet)}</div><p>${line}</p>
+      <div class="stats"><div class="stat"><b>${dtTime(ms)}</b><span>this run</span></div><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${opened ? `<p>🔓 <b>${esc(nextT.name)}</b> is open!</p>` : ''}${pr.note}${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}${gameActs(pr, 'trial', 'Race again', '<button class="btn" data-m="tracks">All tracks</button>')}`,
+      {tracks: () => go('trials'), again: () => go('trial', t.id), step: () => goStep(pr.after)});
+    setTimeout(() => badgeToasts(bd), 900);
+  };
+  nextWord(); keyHandler = (k, r) => typer.key(k, r);
+};
+// Home: a Time Trials tile next to Pet Dash
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!P || !P.dtt) return;
+    const dt = document.querySelector('.tile.dash'); if(!dt || document.querySelector('.tile.dttile')) return;
+    const n = DT_TRACKS.filter(dtBest).length;
+    dt.insertAdjacentHTML('afterend', `<button class="tile dttile" data-act="trials"><h3>Time Trials</h3><p>${n ? `${n} of ${DT_TRACKS.length} tracks done` : 'Race a ghost of your best time'}</p><span class="art dtart"><span class="dtart1">${petSVG(activePet())}</span><span class="dtart2">${dtGhostSVG(activePet())}</span></span></button>`);
+    SCR.trials = () => go('trials'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('trials', 'trial'); LF_ACTS.trials = 'trials'; LF_ACTS.dtgo = 'trial'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.dthead{text-align:center;margin:6px 0 12px}.dthead h2{font-size:34px;margin:0}.dthead p{margin:6px 0}
+.dtlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dttrack{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:118px;padding:12px 14px;text-align:left;cursor:pointer;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6);background-size:cover!important}
+.dttrack b{font-size:22px}.dttrack small{font-weight:700}.dttrack.shut{filter:grayscale(.8) brightness(.85);cursor:default}
+.dtnum{position:absolute;right:12px;top:10px;font-family:var(--display);font-size:30px;font-weight:800;opacity:.9}
+.dtbest{margin-top:auto;background:rgba(20,26,50,.72);border-radius:999px;padding:4px 12px;font-weight:800;text-shadow:none}
+.dtrack{background-size:cover!important}.dtghost{transition:none}.dtglbl{position:absolute;left:50%;top:-6px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;background:rgba(255,255,255,.85);border-radius:999px;padding:1px 8px;color:#22305A}
+.dtwb{position:relative}.dtclock{position:absolute;right:12px;top:8px;font-family:var(--display);font-size:22px;font-weight:800;background:#FFF4D6;border:2px solid var(--line);border-radius:12px;padding:0 10px;color:#22305A}
+.tile.dttile{background:linear-gradient(160deg,#FFE8A3,#FFC46B)}
+.tile .art.dtart,.play .tile .art.dtart,.worlds .tile .art.dtart{position:relative;display:block;overflow:hidden}.dtart1,.dtart2{position:absolute;bottom:0;width:66%;height:66%}.dtart1 svg,.dtart2 svg{width:100%;height:100%;display:block}.dtart1{right:0}.dtart2{left:0;top:0}
+</style>`);
+/* ===== What's new tour (Dec 30, on Nikhil's "All three") =====
+   One screen, the first time a kid opens Home after new things went live, that shows only what is really in this game and
+   that this kid hasn't tried yet: blueprint builds, critter rides, the House Cup and the shiny charm quest, plus the Safari
+   Zone and Time Trials if those are in the game too. Each thing is shown once per kid (p.seen.wn_<id>, saved when the kid taps a button on the
+   tour), so the tour never comes back on its own; a thing that goes live later gets its own short tour once. A brand-new player (fewer than 3
+   lessons played) gets no tour. It waits until any other pop-up on Home (a gift, the House Cup win) is closed. The tour
+   only points the way: the games still open after the day's learning, and its button starts today's lessons when
+   they aren't done yet. Nothing else is saved. */
+const WN_ITEMS = [
+  {id:'blueprints', live: () => typeof BLUEPRINTS !== 'undefined' && !!P.bp, used: p => Object.keys(p.bp.done).length > 0 || !!p.bp.cur.id,
+    name:'Blueprint builds', line: () => `Build a rocket, a lighthouse and more with the blocks in your bag.`, where:'Block Builder, then 📐 Blueprints',
+    art: () => typeof blockIcon === 'function' ? blockIcon('b', 54) : '🧱'},
+  {id:'rides', live: () => typeof RIDES !== 'undefined' && !!P.rides, used: p => p.rides.own.length > 0,
+    name:'Critter rides', line: () => `Ride a big critter or a racing broom around Home.`, where:'🐾 Rides, under your picture on Home',
+    art: () => typeof critterSVG === 'function' ? critterSVG(critterForm(critterById('cloudlamb'), 2), 'cr') : '🐾'},
+  {id:'housecup', live: () => typeof hcPoints === 'function' && !!P.hcup && !!hcHouse(), used: p => hcPoints(p).total > 0 || Object.keys(p.hcup.cups).length > 0,
+    name:'The House Cup', line: () => `Lessons, catches and raids earn points for ${esc(hcHouse().name)}. Reach the goal and win the week's cup!`, where:'the House Cup card on Home',
+    art: () => hcCupSVG(hcHouse().id, 58)},
+  {id:'charm', live: () => typeof charmCardHTML === 'function' && !!P.charm, used: p => p.charm.got > 0 || p.charm.n > 0,
+    name:'Shiny charm quest', line: () => `Do ${CHARM_N} lessons in a day with 80% right and shiny critters are twice as likely for a whole day.`, where:'the Shiny charm card on Home',
+    art: () => charmSVG(58)},
+  {id:'safari', live: () => typeof SF_IDS !== 'undefined', used: p => SF_IDS.some(id => p.critters && p.critters[id]),
+    name:'Safari Zone', line: () => `${SF_IDS.length} new water and sky critters. Type the long words to make friends.`, where:'next to Critter Catch',
+    art: () => critterSVG(myCritter(critterById('splashpup')), 'cr')},
+  {id:'trials', live: () => typeof DT_TRACKS !== 'undefined' && !!P.dtt, used: p => p.dtt.plays > 0,
+    name:'Dash Time Trials', line: () => `${DT_TRACKS.length} tracks where your pet races a ghost of your own best time.`, where:'next to Pet Dash',
+    art: () => petSVG(activePet())}
+];
+function wnList(){
+  if(!P || !P.seen || Object.keys(P.lessons || {}).length < 3) return [];
+  return WN_ITEMS.filter(it => { try{ return !P.seen['wn_' + it.id] && it.live() && !it.used(P); }catch(e){ return false; } });
+}
+function wnShow(list){
+  const seen = () => { list.forEach(it => { P.seen['wn_' + it.id] = 1; }); P.updated = Date.now(); save(); };
+  const learnLeft = typeof learnOn === 'function' && learnOn() && !learnDone();
+  const rows = list.map(it => { let art = ''; try{ art = it.art(); }catch(e){}
+    return `<div class="wnrow"><span class="wnart">${art}</span><span class="wntx"><b>${esc(it.name)}</b><span>${it.line()}</span><small>Find it: ${esc(it.where)}</small></span></div>`; }).join('');
+  openModal(`<h2>✨ New since you last played!</h2><div class="wnlist">${rows}</div>
+    ${learnLeft ? `<p class="note">These open after today's lessons. Lessons first, then play!</p>` : ''}
+    <div class="acts">${learnLeft ? `<button class="btn" data-m="ok">Later</button><button class="btn big grass" data-m="learn" data-default>📚 Start today's lessons</button>`
+      : `<button class="btn big grass" data-m="ok" data-default>Let's play!</button>`}</div>`,
+    {ok: () => { seen(); closeModal(); }, learn: () => { seen(); closeModal(); learnGo(learnNextStep()); }});
+  say(list.length > 1 ? `There are ${list.length} new things to try!` : `There's something new to try: ${list[0].name}!`);
+}
+// on Home, once any other pop-up is closed
+{ const hOrig = SCREENS.home; SCREENS.home = function(){ hOrig.apply(this, arguments);
+    if(!wnList().length) return;
+    let tries = 0; const who = P;
+    const t = setInterval(() => {
+      if(P !== who || currentScreen !== 'home' || ++tries > 60){ clearInterval(t); return; }
+      if(tries < 3) return;   // let Home's own pop-ups (a gift, the House Cup win) come first
+      if(document.querySelector('.modal')) return;
+      clearInterval(t); const list = wnList(); if(list.length) wnShow(list);
+    }, 500);
+    cleanups.push(() => clearInterval(t)); }; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.wnlist{display:flex;flex-direction:column;gap:10px;text-align:left;margin:8px 0}
+.wnrow{display:flex;gap:12px;align-items:center;background:#F3F7FF;border:2px solid var(--line);border-radius:16px;padding:8px 12px}
+.wnart{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:40px}.wnart svg{width:58px;height:58px}
+.wntx{display:flex;flex-direction:column;gap:2px;min-width:0}.wntx b{font-size:19px}.wntx small{color:#5B6787;font-weight:700}
+</style>`);
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();
