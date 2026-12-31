@@ -8661,6 +8661,366 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .wnart{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-size:40px}.wnart svg{width:58px;height:58px}
 .wntx{display:flex;flex-direction:column;gap:2px;min-width:0}.wntx b{font-size:19px}.wntx small{color:#5B6787;font-weight:700}
 </style>`);
+/* ===== Potions class (Dec 31, on Nikhil's "All three") =====
+   A Hogwarts game: pick a potion, then type each ingredient on the recipe card in order to drop it in the cauldron.
+   The ingredients are our own words, and only ones the kid can type with the keys their lessons have taught (letters, then
+   capitals, then marks), so Samir and Zara get recipes at their own level. Finishing the recipe with at least PO_ACC
+   right on the first try brews the potion; below that it fizzles and the kid can stir it again. The first potion brewed
+   each day gives a boost: the coins from the kid's next game are doubled (once). Later brews that day pay a few coins.
+   Potion names are from Harry Potter; the cauldron, bottles and recipes are our own. It is fun, so it waits for the day's
+   learning and uses the play clock. Saved in p.potion = {day, brews, boost:'' or 'coins2', name, used}. */
+const PO_ACC = .7, PO_COINS = 3;
+const PO_GAMES = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch','minerun','fireworks','online','raid','trial','sibrace'];
+const POTIONS = [
+  {id:'felix',  name:'Felix Felicis',      col:'#FFC83D', col2:'#FFF3BF', bottle:'Liquid luck',
+   ing:['golden honey','four leaf clover','lucky star dust','sunflower seeds','a happy wish','a drop of sunshine','shiny gold flakes','rainbow water']},
+  {id:'pepper', name:'Pepperup Potion',    col:'#FF6B5E', col2:'#FFD6CF', bottle:'Warm and fizzy',
+   ing:['red pepper','hot ginger','dragon spark','fire flower','warm cocoa','cinnamon stick','chili flakes','ember salt']},
+  {id:'peace',  name:'Draught of Peace',   col:'#5AB0F0', col2:'#D6ECFF', bottle:'Calm and cool',
+   ing:['moon water','soft feather','lavender','sleepy snail','blue petals','quiet bubbles','cloud fluff','mint leaf']},
+  {id:'wit',    name:'Wit-Sharpening Potion', col:'#7BD88F', col2:'#DDF7E3', bottle:'Clever and quick',
+   ing:['owl feather','green apple','beetle eyes','fresh rosemary','wise old leaf','spell book dust','pine needles','frog spawn']}
+];
+function fixPotion(p){
+  try{ const q = p.potion;
+    if(!q || typeof q !== 'object' || Array.isArray(q) || typeof q.day !== 'string') p.potion = {day:'', brews:0, boost:'', name:'', used:0};
+    else { if(typeof q.brews !== 'number' || !(q.brews >= 0)) q.brews = 0; if(q.boost !== 'coins2') q.boost = ''; if(typeof q.name !== 'string') q.name = ''; if(typeof q.used !== 'number') q.used = 0; } }
+  catch(e){ p.potion = {day:'', brews:0, boost:'', name:'', used:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixPotion(r); return r; }; }
+const poToday = (p=P) => { const d = limitDay(); if(p.potion.day !== d){ p.potion.day = d; p.potion.brews = 0; } return p.potion; };
+const poById = id => POTIONS.find(x => x.id === id);
+// ingredients this kid can type: every character must be a key their lessons have taught (space always counts)
+function poIngredients(po, n){
+  const L = gameLetters(), ok = w => [...w].every(c => c === ' ' || L.includes(c));
+  let list = shuffle(po.ing.filter(ok));
+  if(list.length < n) list = list.concat(shuffle(POTIONS.filter(x => x !== po).flatMap(x => x.ing).filter(ok)));   // borrow from the other recipes
+  if(list.length < n) list = list.concat(shuffle(gameWords().filter(w => w.length >= 3)));
+  // dressed the same way as other games for kids past the letter lessons (a capital or a mark), but only if it is still
+  // the same ingredient (same letters) and has no number
+  const same = (a, b) => a.toLowerCase().replace(/[^a-z ]/g, '') === b;
+  return list.slice(0, n).map(w => { const d = levelUpWords([w])[0] || w; return !/\d/.test(d) && same(d, w) ? d : w; });
+}
+function cauldronSVG(fill='#5C6B9E', bubbles=true){
+  return `<svg class="cauldron" viewBox="0 0 200 170" aria-hidden="true">
+    <ellipse cx="100" cy="160" rx="70" ry="9" fill="#22305A" opacity=".18"/>
+    <path d="M40 150 l-8 14 M160 150 l8 14 M100 154 v12" stroke="#22305A" stroke-width="7" stroke-linecap="round"/>
+    <path d="M28 62 Q28 156 100 156 Q172 156 172 62 Z" fill="#3D3D4E" stroke="#22305A" stroke-width="5"/>
+    <path d="M44 80 Q50 132 92 140" stroke="#6B6B82" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+    <ellipse cx="100" cy="62" rx="74" ry="18" fill="#2A2A38" stroke="#22305A" stroke-width="5"/>
+    <ellipse class="brew" cx="100" cy="64" rx="64" ry="12" fill="${fill}"/>
+    ${bubbles ? `<circle class="bub b1" cx="78" cy="58" r="7" fill="${fill}" stroke="#fff" stroke-width="2" opacity=".85"/><circle class="bub b2" cx="114" cy="54" r="5" fill="${fill}" stroke="#fff" stroke-width="2" opacity=".85"/><circle class="bub b3" cx="96" cy="50" r="4" fill="${fill}" stroke="#fff" stroke-width="2" opacity=".85"/>` : ''}
+  </svg>`;
+}
+function bottleSVG(po, size=70){
+  return `<svg class="pbottle" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">
+    <rect x="31" y="6" width="18" height="12" rx="3" fill="#A0703E" stroke="#22305A" stroke-width="3"/>
+    <path d="M33 18 h14 v10 q18 8 18 26 q0 20 -25 20 q-25 0 -25 -20 q0 -18 18 -26 z" fill="#EAF3FF" stroke="#22305A" stroke-width="3"/>
+    <path d="M19 54 q0 -6 4 -10 h34 q4 4 4 10 q0 16 -21 16 q-21 0 -21 -16 z" fill="${po.col}"/>
+    <circle cx="31" cy="52" r="4" fill="#fff" opacity=".7"/><circle cx="48" cy="60" r="2.5" fill="#fff" opacity=".6"/>
+  </svg>`;
+}
+const poBoostOn = (p=P) => !!(p && p.potion && p.potion.boost === 'coins2');
+SCREENS.potions = () => {
+  currentScreen = 'potions';
+  const t = poToday(), on = poBoostOn();
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="pohead"><h2>🧪 Potions class</h2><p>Pick a potion. Type each ingredient on the recipe to drop it in the cauldron.</p>
+    ${on ? `<p class="poboost">✨ Your <b>${esc(P.potion.name)}</b> is ready: the coins from your next game are doubled!</p>`
+      : t.brews ? `<p class="note">You brewed today's potion. Brew more for fun: each one pays ${PO_COINS} coins.</p>`
+      : `<p class="note">Your first potion today doubles the coins from your next game.</p>`}</div>
+    <div class="polist">${POTIONS.map(po => `<button class="card popick" data-act="pobrew" data-id="${po.id}" style="--pc:${po.col};--pc2:${po.col2}">${bottleSVG(po, 74)}<b>${esc(po.name)}</b><small>${esc(po.bottle)}</small></button>`).join('')}</div></div>`;
+  SCR.pobrew = b => go('brew', b.dataset.id);
+  say('Welcome to Potions class! Pick a potion to brew.');
+};
+SCREENS.brew = (id) => {
+  currentScreen = 'brew';
+  const po = poById(id) || POTIONS[0], N = new Set(gameLetters()).size >= 20 ? 6 : 4;
+  const ing = poIngredients(po, N);
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="card game-area brewarea" style="--pc:${po.col};--pc2:${po.col2}">
+      <div class="porecipe"><b>${esc(po.name)}</b><ol>${ing.map((w, i) => `<li id="ing${i}">${esc(w)}</li>`).join('')}</ol></div>
+      <div class="caul" id="caul">${cauldronSVG('#5C6B9E')}</div>
+    </div>
+    <div class="card wordbox"><div class="lbl" id="wlbl">Ingredient 1 of ${N}: type it to drop it in!</div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  let wi = 0, typer = null, keys = 0, firstOK = 0, chars = 0; const start = Date.now();
+  // keep each ingredient on one line: the typing line puts each letter in its own box, so a long ingredient on a phone
+  // could break inside a word ("seed" / "s"). Shrink the letters until the whole ingredient fits on one line.
+  const poFit = () => { const L = $('#line'); if(!L) return; L.style.fontSize = ''; let f = parseFloat(getComputedStyle(L).fontSize) || 40;
+    const one = () => { const c = L.children; return !c.length || c[0].offsetTop === c[c.length-1].offsetTop; };
+    while(!one() && f > 16){ f -= 2; L.style.fontSize = f + 'px'; } };
+  const mix = (a, b, t) => { const A = [1,3,5].map(i => parseInt(a.slice(i, i+2), 16)), B = [1,3,5].map(i => parseInt(b.slice(i, i+2), 16)); return '#' + A.map((x, i) => Math.round(x + (B[i]-x)*t).toString(16).padStart(2, '0')).join(''); };
+  const tint = () => { const c = mix('#5C6B9E', po.col, wi / N); $$('#caul .brew, #caul .bub').forEach(e => e.setAttribute('fill', c)); };
+  const next = () => {
+    $$('.porecipe li').forEach((li, i) => { li.classList.toggle('cur', i === wi); li.classList.toggle('done', i < wi); });
+    $('#wlbl').textContent = `Ingredient ${wi+1} of ${N}: type it to drop it in!`;
+    say(ing[wi]);
+    typer = makeTyper($('#line'), ing[wi], {
+      onWrong: T => { if(T.errAt.size === 1) $('#wlbl').textContent = 'Careful! The cauldron fizzes. Finish the ingredient.'; },
+      onDone: T => {
+        keys += T.keys; firstOK += T.firstOK; chars += T.text.length; wi++;
+        const c = $('#caul'); c.classList.remove('plop'); void c.offsetWidth; c.classList.add('plop'); sfx(T.errAt.size ? 'miss' : 'pop'); tint();
+        if(wi >= N) return finish();
+        keyHandler = null; setTimeout(() => { if(currentScreen === 'brew'){ next(); keyHandler = (k, r) => typer.key(k, r); } }, 400);
+      }
+    });
+    poFit();
+  };
+  const finish = () => {
+    keyHandler = null;
+    $$('.porecipe li').forEach(li => { li.classList.remove('cur'); li.classList.add('done'); });
+    const acc = chars ? firstOK / chars : 1, ok = acc >= PO_ACC, t = poToday();
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    let coins = 0, boost = false;
+    if(ok){ t.brews++; if(t.brews === 1 && !poBoostOn()){ P.potion.boost = 'coins2'; P.potion.name = po.name; boost = true; } else coins = PO_COINS; }
+    if(coins) addCoins(coins);
+    const goal = recordActivity(Date.now() - start); const bd = checkBadges(); P.updated = Date.now(); save();
+    if(ok){ sfx('win'); confetti(); $('#caul').classList.add('brewed'); } else sfx('line');
+    say(ok ? (boost ? `You brewed ${po.name}! Your next game pays double coins!` : `You brewed ${po.name}!`) : 'The potion fizzled! Stir it again, and aim for each key.');
+    const pr = practiceResult(acc);
+    setTimeout(() => openModal(`<h2>${ok ? `${esc(po.name)} brewed!` : 'It fizzled!'}</h2><div class="pobig">${ok ? bottleSVG(po, 120) : cauldronSVG('#8A8A99', false)}</div>
+      <p>${ok ? (boost ? `<b>Your next game pays double coins!</b> ${esc(po.bottle)}.` : coins ? `+${coins} coins. You already have a potion boost waiting, or used today's.` : '')
+        : `A potion brews when you get at least ${Math.round(PO_ACC*100)}% of the keys right. Slow down and aim for each key!`}</p>
+      <div class="stats"><div class="stat"><b>${Math.round(acc*100)}%</b><span>right on first try</span></div><div class="stat"><b>${N}</b><span>ingredients</span></div></div>
+      ${pr.note}${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}${gameActs(pr, 'brew', ok ? 'Brew another' : 'Stir again', '<button class="btn" data-m="list">All potions</button>')}`,
+      {list: () => go('potions'), again: () => go(ok ? 'potions' : 'brew', po.id), step: () => goStep(pr.after)}), 700);
+    setTimeout(() => badgeToasts(bd), 1500);
+  };
+  next(); keyHandler = (k, r) => typer.key(k, r);
+  say(`Let's brew ${po.name}!`);
+};
+// the boost: the next game's coins are doubled, once
+{ const a0 = addCoins; addCoins = function(n){
+    const r = a0.apply(this, arguments);
+    try{ if(n > 0 && poBoostOn() && PO_GAMES.includes(currentScreen)){
+      const name = P.potion.name; P.potion.boost = ''; P.potion.used++; a0(n);
+      setTimeout(() => { const a = document.querySelector('.modal .acts'); const line = `<p class="potline">🧪 Your <b>${esc(name)}</b> doubled your coins: <b>+${n} more!</b></p>`;
+        if(a && !document.querySelector('.modal .potline')) a.insertAdjacentHTML('beforebegin', line); else toast(`🧪 ${esc(name)} doubled your coins: +${n} more!`); }, 1200);
+    } }catch(e){}
+    return r; }; }
+// Hogwarts: a Potions class tile
+{ const h0 = SCREENS.hogwarts; SCREENS.hogwarts = function(){ h0.apply(this, arguments);
+    const tiles = document.querySelector('.hogtiles'); if(!tiles || tiles.querySelector('.potionst')) return;
+    const at = tiles.querySelector('.quidt');
+    const html = `<button class="tile potionst" data-act="potions"><h3>Potions class</h3><p>${poBoostOn() ? '✨ Potion ready: double coins next game' : 'Type the ingredients to brew a potion'}</p><span class="art">${cauldronSVG('#FFC83D')}</span></button>`;
+    if(at) at.insertAdjacentHTML('afterend', html); else tiles.insertAdjacentHTML('beforeend', html);
+    SCR.potions = () => go('potions'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('potions', 'brew'); LF_ACTS.potions = 'potions'; LF_ACTS.pobrew = 'brew'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pohead{text-align:center;margin:6px 0 12px}.pohead h2{font-size:34px;margin:0}.pohead p{margin:6px 0}
+.poboost{display:inline-block;background:#FFF3BF;border:2px solid var(--line);border-radius:14px;padding:6px 14px}
+.polist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.popick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px;cursor:pointer;text-align:center;background:linear-gradient(160deg,var(--pc2),#fff)}
+.popick b{font-size:20px}.popick small{color:#5B6787;font-weight:700}
+.brewarea{display:flex;align-items:center;justify-content:space-around;gap:16px;background:linear-gradient(#2B2440,#4A3E6B)!important;min-height:220px;padding:14px}
+.porecipe{background:#FFF8E7;border:3px solid var(--line);border-radius:14px;padding:10px 16px;min-width:200px;max-width:46%;transform:rotate(-2deg)}
+.porecipe b{display:block;font-family:var(--display);font-size:20px}.porecipe ol{margin:6px 0 0;padding-left:22px}.porecipe li{font-size:18px;margin:2px 0;color:#22305A}
+.porecipe li.cur{font-weight:800;color:#C2255C}.porecipe li.done{text-decoration:line-through;opacity:.55}
+.caul{width:min(260px,44%)}.caul svg{width:100%;display:block}.caul.plop{animation:poplop .4s}.caul.brewed .brew{filter:drop-shadow(0 0 10px #fff)}
+@keyframes poplop{40%{transform:scale(1.06,.94)}}
+.cauldron .bub{animation:bubup 1.6s infinite}.cauldron .b2{animation-delay:.5s}.cauldron .b3{animation-delay:1s}
+@keyframes bubup{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-26px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cauldron .bub,.caul.plop{animation:none}}
+.pobig{width:130px;margin:0 auto}.pobig svg{width:100%;height:auto}
+.potline{background:#FFF3BF;border-radius:12px;padding:6px 10px}
+.tile.potionst{background:linear-gradient(160deg,#E2D6FF,#FFE8A3)}
+@media (max-width:640px){.brewarea{flex:none!important;gap:8px;padding:16px 10px;min-height:0;align-items:center}.porecipe{min-width:0;max-width:64%;padding:8px 10px;transform:rotate(-1deg)}.porecipe b{font-size:17px}.porecipe li{font-size:15px}.caul{width:34%}}
+</style>`);
+/* ===== Sibling Dash race (Dec 31, on Nikhil's "All three") =====
+   Two kids race their pets live on two Chromebooks. It uses the Online Battle server exactly as it is, the way Team Raid
+   does: each kid joins the lobby with the fighter id "dr_<pet kind>", so race players only see each other (Online Battle
+   and Team Raid hide them, see multiplayer.js). The server hands each kid words and relays each finished word to both
+   computers as a "hit"; words go to the server as "not clean", so nobody is ever hurt. Both computers count the hits, so
+   both see the same race.
+   Head start: each kid's fighter "max" carries their own typing speed (30 + wpm, from their recent lessons). Both
+   computers work out the same two word counts from the two speeds, so the faster typist types more words and either kid
+   can win. The faster kid types up to DR_BASE words; the race is sized to finish well inside the server's 2.5 minutes.
+   If a kid leaves or the internet drops, the other kid is told and the race ends with no winner. */
+const DR_PRE = 'dr_', DR_BASE = 20, DR_MIN = 6, DR_MAX_S = 85;
+const DR_LIVE = !/github\.io$/.test(location.hostname) && location.protocol !== 'file:';
+const drSpeed = () => { const r = (P.stats && Array.isArray(P.stats.recentWpm)) ? P.stats.recentWpm.filter(x => x > 0) : []; return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 6; };
+// seconds a word takes: the server's words are about 4 letters, plus the server's pause and the trip to it
+const drSecs = wpm => .8 * 60 / Math.max(3, wpm) + .6;
+function drTargets(myW, foeW){
+  const a = drSecs(myW), b = drSecs(foeW), fast = Math.min(a, b);
+  const top = Math.max(DR_MIN, Math.min(DR_BASE, Math.floor(DR_MAX_S / fast)));
+  const n = s => Math.max(DR_MIN, Math.round(top * fast / s));
+  return {me: n(a), foe: n(b)};
+}
+const drIsRacer = f => !!(f && f.kind === 'critter' && typeof f.id === 'string' && f.id.indexOf(DR_PRE) === 0);
+function drFighter(){
+  const pet = activePet(), k = /^[a-z0-9_-]{1,20}$/.test(pet.kind || '') ? pet.kind : 'kitten';
+  return {kind:'critter', id:DR_PRE + k, name:P.name, max:30 + Math.max(1, Math.min(120, Math.round(drSpeed()))), power:1};
+}
+const drPetArt = f => { const k = drIsRacer(f) ? f.id.slice(DR_PRE.length) : 'kitten'; try{ return petSVG({kind:k, color:'natural', acc:'none'}); }catch(e){ return ''; } };
+const drWsUrl = () => (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/live';
+window.__drTest = {drTargets, drSecs, drFighter};
+let drWs = null, drMyId = null, drLobby = [], drRace = null, drPending = null, drRetry = null, drStatus = '';
+const drOn = () => currentScreen === 'sibrace' || currentScreen === 'drrace';
+const drSend = o => { if(drWs && drWs.readyState === 1) drWs.send(JSON.stringify(o)); };
+function drConnect(){
+  if(!DR_LIVE || drWs) return;
+  const WS = window.__drWS || WebSocket;
+  let me; try{ me = drWs = new WS(drWsUrl()); }catch(e){ drWs = null; return; }
+  me.onopen = () => { if(drWs === me) drSend({t:'hello', name:P.name, fighter:drFighter()}); };
+  me.onmessage = e => { if(drWs !== me) return; let m; try{ m = JSON.parse(e.data); }catch(err){ return; } drMsg(m); };
+  me.onclose = () => {
+    if(drWs !== me) return;
+    drWs = null; drMyId = null; drLobby = [];
+    if(drRace && !drRace.over) drFinish('dropped');
+    if(currentScreen === 'sibrace'){ drLobbyRender('Reconnecting...'); clearTimeout(drRetry); drRetry = setTimeout(drConnect, 3000); }
+  };
+}
+function drDisconnect(){ clearTimeout(drRetry); if(drWs){ const w = drWs; drWs = null; try{ w.close(); }catch(e){} } }
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden && currentScreen === 'sibrace' && !drRace) drDisconnect();
+  else if(!document.hidden && currentScreen === 'sibrace' && !drWs) drConnect();
+});
+function drMsg(m){
+  if(m.t === 'welcome') drMyId = m.id;
+  else if(m.t === 'lobby'){ drLobby = Array.isArray(m.players) ? m.players : []; if(/^(Finding|Reconnecting)/.test(drStatus)) drStatus = ''; if(currentScreen === 'sibrace' && !MODAL) drLobbyRender(); }
+  else if(m.t === 'challenged'){
+    if(drRace || currentScreen !== 'sibrace' || !drIsRacer(m.fighter)){ drSend({t:'decline', from:m.from}); return; }
+    sfx('pet'); say(`${m.name} wants to race!`);
+    openModal(`<h2>Race?</h2><div class="caughtrow"><div class="cc"><div class="drmini">${drPetArt(m.fighter)}</div><b>${esc(m.name)}</b></div></div><p><b>${esc(m.name)}</b> wants to race you!</p>
+      <div class="acts"><button class="btn" data-m="no">Not now</button><button class="btn big grass" data-m="yes" data-default>Let's race!</button></div>`,
+      {no:() => { closeModal(); drSend({t:'decline', from:m.from}); drLobbyRender(); }, yes:() => { closeModal(); drSend({t:'accept', from:m.from}); drLobbyRender('Starting...'); }});
+  }
+  else if(m.t === 'declined'){ drPending = null; if(currentScreen === 'sibrace' && !drRace){ closeModal(); drLobbyRender(`${esc(m.name || 'They')} said not right now.`); } }
+  else if(m.t === 'busy'){ drPending = null; if(currentScreen === 'sibrace' && !drRace){ closeModal(); drLobbyRender('They are busy right now. Try again in a moment!'); } }
+  else if(m.t === 'start'){ drPending = null; closeModal(); if(drIsRacer(m.you && m.you.fighter) && currentScreen === 'sibrace') drStart(m); else drSend({t:'forfeit'}); }
+  else if(m.t === 'word' && drRace) drWord(m.word);
+  else if(m.t === 'hit' && drRace) drHit(m);
+  else if(m.t === 'end' && drRace && !drRace.over) drFinish(m.result === 'foe-left' ? 'left' : m.result === 'dropped' ? 'dropped' : 'time');
+}
+SCREENS.sibrace = () => {
+  currentScreen = 'sibrace';
+  drRace = null;
+  if(!DR_LIVE){
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="card" style="max-width:620px;margin:20px auto;padding:22px;text-align:center"><h2>Dash Race</h2><p>Live races work at <b>play.nikhilharsh.com</b>.</p></div></div>`;
+    return;
+  }
+  drLobbyRender('Finding racers...');
+  drConnect();
+  if(drWs && drWs.readyState === 1) drSend({t:'hello', name:P.name, fighter:drFighter()});
+  cleanups.push(() => { if(!drRace) drDisconnect(); });
+};
+function drLobbyRender(status){
+  if(currentScreen !== 'sibrace') return;
+  if(status !== undefined) drStatus = status;
+  const others = drLobby.filter(p => p.id !== drMyId && drIsRacer(p.fighter)), pet = activePet(), R = P.games.sibrace || {plays:0, wins:0};
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="drlobby">
+    <div class="card drhead"><div class="drpets"><div class="drp1">${petSVG(pet)}</div><div class="drp2">${petSVG({kind:'puppy', color:'natural', acc:'none'})}</div></div><div>
+      <h2>🏁 Dash Race</h2><p>Race a brother or sister on another Chromebook! The faster typist types more words, so either of you can win.</p>
+      ${R.plays ? `<p class="note">${R.wins} win${R.wins === 1 ? '' : 's'} in ${R.plays} race${R.plays === 1 ? '' : 's'}</p>` : ''}
+      ${drStatus ? `<p class="note">${drStatus}</p>` : ''}</div></div>
+    <div class="card" style="padding:14px 18px"><h3 style="font-family:var(--display);font-size:22px;margin:0 0 8px">Ready to race ${others.length ? `(${others.length})` : ''}</h3>
+      ${others.length ? `<div class="pickpartner" style="justify-content:flex-start">${others.map(p => `<button class="pp" data-act="drask" data-id="${esc(p.id)}" ${p.busy ? 'disabled style="opacity:.5"' : ''}><div class="drmini">${drPetArt(p.fighter)}</div><b>${esc(p.name)}</b><small>${p.busy ? 'Racing' : 'Tap to race'}</small></button>`).join('')}</div>`
+        : `<p class="note" style="margin:0">Nobody is here yet. Ask your brother or sister to open <b>Dash Race</b> on their Chromebook too.</p>`}
+    </div></div></div>`;
+  SCR.drask = b => {
+    const p = drLobby.find(x => x.id === b.dataset.id); if(!p || p.busy) return;
+    drPending = p.id; drSend({t:'challenge', to:p.id}); sfx('key');
+    openModal(`<h2>Waiting...</h2><div class="caughtrow"><div class="cc"><div class="drmini">${drPetArt(p.fighter)}</div><b>${esc(p.name)}</b></div></div><p>Asking <b>${esc(p.name)}</b> to race.</p><div class="acts"><button class="btn" data-m="cancel" data-default>Cancel</button></div>`,
+      {cancel:() => { closeModal(); drSend({t:'cancel', to:p.id}); drPending = null; drLobbyRender(); }});
+  };
+}
+function drStart(m){
+  const me = m.you, foe = m.foe, T = drTargets(me.max - 30, foe.max - 30), pet = activePet();
+  drRace = {foe, T, mine:0, theirs:0, over:false, keys:0, firstOK:0, chars:0, start:Date.now(), typer:null};
+  currentScreen = 'drrace';
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="card game-area drtrack" style="background:${HABITATS[0] ? HABITATS[0].bg : '#BDEFC9'}">
+      <div class="drlane l1"><span class="drname">You</span><span class="drcount" id="drMeN">0 / ${T.me}</span><div class="runner" id="drMe" style="left:6%">${petSVG(pet)}</div></div>
+      <div class="drlane l2"><span class="drname">${esc(foe.name)}</span><span class="drcount" id="drFoeN">0 / ${T.foe}</span><div class="runner" id="drFoe" style="left:6%">${drPetArt(foe.fighter)}</div></div>
+      <div class="drflag">${typeof ICON !== 'undefined' && ICON.flag ? ICON.flag : '🏁'}</div>
+    </div>
+    <div class="card wordbox"><div class="lbl" id="wlbl">Get ready...</div><div class="line" id="line"></div>
+      <div class="note" id="drTalk">You type <b>${T.me}</b> words and ${esc(foe.name)} types <b>${T.foe}</b>. First to the flag wins!</div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  say(`Race with ${foe.name}! You type ${T.me} words. Ready, set, go!`);
+  cleanups.push(() => { if(drRace && !drRace.over){ drRace.over = true; drSend({t:'forfeit'}); } drRace = null; drDisconnect(); });
+}
+const drPos = f => (6 + Math.min(1, f) * 80) + '%';
+function drWord(word){
+  const r = drRace; if(!r || r.over || !$('#line')) return;
+  $('#wlbl').textContent = `Word ${r.mine + 1} of ${r.T.me}`;
+  r.typer = makeTyper($('#line'), String(word), {
+    onWrong: T => { if(T.errAt.size === 1) $('#drTalk').textContent = 'Oops! Fix it and finish the word.'; },
+    onDone: T => {
+      keyHandler = null;
+      r.keys += T.keys; r.firstOK += T.firstOK; r.chars += T.text.length;
+      drSend({t:'done', word:T.text, clean:false});   // never "clean", so the server never takes health; both computers count it
+    }
+  });
+  keyHandler = (k, x) => r.typer && r.typer.key(k, x);
+}
+function drHit(m){
+  const r = drRace; if(!r || r.over) return;
+  const mine = m.by === drMyId;
+  if(mine){ r.mine++; const e = $('#drMe'); if(e){ e.style.left = drPos(r.mine / r.T.me); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } sfx('hop'); }
+  else { r.theirs++; const e = $('#drFoe'); if(e){ e.style.left = drPos(r.theirs / r.T.foe); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); } }
+  const a = $('#drMeN'), b = $('#drFoeN'); if(a) a.textContent = `${r.mine} / ${r.T.me}`; if(b) b.textContent = `${r.theirs} / ${r.T.foe}`;
+  if(r.mine >= r.T.me) return drFinish('win');
+  if(r.theirs >= r.T.foe) return drFinish('lose');
+  const t = $('#drTalk'); if(t && mine) t.textContent = r.mine / r.T.me > r.theirs / r.T.foe ? 'You are ahead! Keep going!' : 'Keep going, you can catch up!';
+}
+function drFinish(how){
+  const r = drRace; if(!r || r.over) return;
+  r.over = true; keyHandler = null; try{ kbHighlight(null); }catch(e){}
+  const timed = how === 'time';
+  if(timed) how = r.mine / r.T.me >= r.theirs / r.T.foe ? 'win' : 'lose';   // the server's 2.5 minutes ran out: farther along wins
+  if(how === 'win') drSend({t:'forfeit'});   // ends the match on the server so both kids are back in the lobby
+  P.games.sibrace = P.games.sibrace || {plays:0, wins:0};
+  if(how === 'win' || how === 'lose'){ P.games.sibrace.plays++; if(how === 'win') P.games.sibrace.wins++; }
+  P.stats.keys += r.keys; P.stats.correct += r.firstOK;
+  const coins = how === 'win' ? 12 : how === 'lose' ? 8 : how === 'left' ? 4 : 0;
+  if(coins) addCoins(coins);
+  const goal = how === 'dropped' ? null : recordActivity(Date.now() - r.start);
+  const bd = checkBadges(); save();
+  if(how === 'win'){ confetti(); sfx('win'); } else sfx('line');
+  const acc = r.chars ? Math.round(r.firstOK / r.chars * 100) : 100, fn = esc(r.foe.name);
+  const title = how === 'win' ? 'You won the race!' : how === 'lose' ? `${fn} won this one!` : how === 'left' ? `${fn} left the race` : 'Connection lost';
+  const text = how === 'win' ? (timed ? 'Time ran out, and you were farther along! Great typing.' : 'You reached the flag first! Great typing.')
+    : how === 'lose' ? `${timed ? `Time ran out, and ${fn} was farther along. ` : ''}You typed <b>${r.mine}</b> of your ${r.T.me} words. Race again!`
+    : how === 'left' ? `${fn} left before the finish, so nobody wins this race.` : 'The internet dropped, so the race stopped. Try again in a moment.';
+  say(how === 'win' ? 'You won the race!' : how === 'lose' ? `${r.foe.name} won this time. Race again!` : '');
+  const R = drRace;
+  setTimeout(() => {
+    if(currentScreen !== 'drrace' || drRace !== R) return;
+    openModal(`<h2>${title}</h2><p>${text}</p>
+      <div class="stats"><div class="stat"><b>${r.mine}/${r.T.me}</b><span>your words</span></div><div class="stat"><b>${acc}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${goal ? `<p><b>${goal}</b></p>` : ''}
+      <div class="acts"><button class="btn" data-m="home">Home</button><button class="btn big grass" data-m="again" data-default>Race again</button></div>`,
+      {home:() => go('home'), again:() => go('sibrace')});
+    setTimeout(() => badgeToasts(bd), 900);
+  }, how === 'win' ? 900 : 500);
+}
+// Home: a Dash Race tile right after Time Trials (or Pet Dash)
+{ const h0 = SCREENS.home; SCREENS.home = function(){ h0.apply(this, arguments);
+    if(!P || document.querySelector('.tile.drtile')) return;
+    const at = document.querySelector('.tile.dttile') || document.querySelector('.tile.dash'); if(!at) return;
+    at.insertAdjacentHTML('afterend', `<button class="tile drtile" data-act="sibrace"><h3>Dash Race</h3><p>Race your brother or sister live</p><span class="art drart"><span class="dra1">${petSVG(activePet())}</span><span class="dra2">${petSVG({kind:'puppy', color:'natural', acc:'none'})}</span></span></button>`);
+    SCR.sibrace = () => go('sibrace'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('sibrace', 'drrace'); LF_ACTS.sibrace = 'sibrace'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.drlobby{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.drhead{display:flex;align-items:center;gap:18px;padding:16px 18px}.drhead h2{font-size:34px;margin:0}.drhead p{margin:6px 0}
+.drpets{display:flex;flex:0 0 auto}.drpets>div{width:86px}.drp2{margin-left:-18px;transform:scaleX(-1)}
+.drmini{width:72px;margin:0 auto}
+.drtrack{position:relative;min-height:230px;padding:0!important;overflow:hidden}
+.drlane{position:absolute;left:0;right:0;height:50%;border-bottom:4px dashed rgba(34,48,90,.25)}.drlane.l1{top:0}.drlane.l2{top:50%;border-bottom:0}
+.drlane .runner{position:absolute;bottom:6px;width:78px;transition:left .35s ease}
+.drname{position:absolute;left:10px;top:6px;font:800 15px var(--display,system-ui);background:rgba(255,255,255,.85);border-radius:10px;padding:2px 8px}
+.drcount{position:absolute;right:62px;top:6px;font:800 15px system-ui;background:rgba(255,255,255,.85);border-radius:10px;padding:2px 8px}
+.drflag{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;font-size:36px}.drflag svg{width:100%;height:auto}
+.tile .art.drart,.play .tile .art.drart,.worlds .tile .art.drart{position:relative;display:block;overflow:hidden}
+.drart .dra1,.drart .dra2{position:absolute;bottom:0;width:58%}.drart .dra1{left:0}.drart .dra2{right:0;transform:scaleX(-1)}
+.tile.drtile{background:linear-gradient(135deg,#C9F0FF,#FFE3A3)}
+@media (max-width:640px){.drhead{flex-direction:column;text-align:center}.drlane .runner{width:60px}.drcount{right:52px}}
+</style>`);
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();

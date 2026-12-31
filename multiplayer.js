@@ -75,8 +75,8 @@
     if(m.t === 'welcome'){ myId = m.id; }
     else if(m.t === 'lobby'){ lobby = Array.isArray(m.players) ? m.players : []; if(onLive() && !battle && !MODAL) lobbyRender(); }
     else if(m.t === 'challenged'){
-      const raidAsk = !!(m.fighter && m.fighter.id === RAID_ID);
-      if(battle || !onLive() || raidAsk !== raidMode){ send({t:'decline', from:m.from}); return; }
+      const raidAsk = !!(m.fighter && m.fighter.id === RAID_ID), raceAsk = !!(m.fighter && typeof m.fighter.id === 'string' && m.fighter.id.indexOf('dr_') === 0);   // Dash Race asks (dashrace.js) are never battles
+      if(battle || !onLive() || raceAsk || raidAsk !== raidMode){ send({t:'decline', from:m.from}); return; }
       if(raidAsk){ raidAsked(m); return; }
       sfx('pet'); say(`${m.name} wants to battle!`);
       openModal(`<h2>Battle?</h2><div class="caughtrow"><div class="cc">${fighterArt(m.fighter)}<b>${esc(m.name)}</b></div></div><p><b>${esc(m.name)}</b> wants to battle you!</p>
@@ -106,7 +106,7 @@
   };
   function renderLobby(status){
     if(currentScreen !== 'online') return;
-    const others = lobby.filter(p => p.id !== myId && !(p.fighter && p.fighter.id === RAID_ID));
+    const others = lobby.filter(p => p.id !== myId && !(p.fighter && (p.fighter.id === RAID_ID || String(p.fighter.id || '').indexOf('dr_') === 0)));   // raid and Dash Race players
     const mine = CRITTERS.filter(c => P.critters && P.critters[c.id]);
     const pet = activePet();
     const pick = (id, art, name) => `<button class="pp ${fighterChoice===id?'on':''}" data-act="ofight" data-id="${esc(id)}" style="${fighterChoice===id?'background:#D6F8E1;outline:4px solid var(--grass);outline-offset:2px':''}">${art}<b>${esc(name)}</b></button>`;
