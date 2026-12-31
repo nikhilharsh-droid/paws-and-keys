@@ -7384,7 +7384,7 @@ function playQuidditch(){
    Today's count is p.learnDay, which starts over at midnight Eastern by the server's clock, like the play limit.
    Also here: quick practice after a lesson that doesn't pass (SCREENS.redo) and the weekly check-up (SCREENS.review). */
 
-const LEARN_DEFAULT = {pmwrtx9nos6duq: 2, pmwr20nrjljzr1: 3};   // Samir 2, Zara 3 (changeable in Grown-ups)
+const LEARN_DEFAULT = {pmwrtx9nos6duq: 1, pmwr20nrjljzr1: 1};   // 1 each since Dec 31 (was Samir 2, Zara 3); changeable in Grown-ups
 const LEARN_CHOICES = [0, 1, 2, 3, 4];
 const LEARN_MIN_ACC = .7, LEARN_SAME_LESSON = 2;
 const LF_FUN = ['bubble','dash','dig','catch','battle','gyms','gymfight','duel','quidditch','minerun','fireworks',
@@ -7406,6 +7406,9 @@ function learnDone(p=P){ if(!learnOn(p)) return true; const t = learnToday(p); r
 const lfFun = name => LF_FUN.includes(name);
 function fixLearn(p){
   if(typeof p.limit.learn !== 'number' || !LEARN_CHOICES.includes(p.limit.learn)) p.limit.learn = LEARN_DEFAULT[p.id] || 0;
+  // Dec 31, Nikhil: "let's just make it 1 lesson". Once per save, a kid set to 2 or more goes to 1. learnV marks that it
+  // was done, so a later change in Grown-ups sticks, and an older copy on another Chromebook is moved the same way when it loads.
+  if(p.limit.learnV !== 1){ if(p.limit.learn > 1) p.limit.learn = 1; p.limit.learnV = 1; }
   const t = p.learnDay;
   if(!lfObj(t) || typeof t.day !== 'string') p.learnDay = {day:'', n:0, per:{}, gym:0, open:0};
   else { if(typeof t.n!=='number' || !(t.n>=0)) t.n = 0; if(!lfObj(t.per)) t.per = {}; if(typeof t.gym!=='number') t.gym = 0; t.open = t.open ? 1 : 0; }
