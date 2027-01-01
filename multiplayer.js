@@ -25,21 +25,28 @@
     f.max = Math.min(150, Math.round(f.max*h)); f.power = Math.min(2.2, Math.round(f.power*Math.sqrt(h)*100)/100);
     return f;
   }
+  /* Fair battles (Jan 1): like Dash Race, health is matched to each kid's own typing speed, so both kids need about the
+     same time to win. A clean word always does the same damage (power 1 for everyone), and health is the seconds a word
+     takes this kid times FAIR_K, so a slower typist has more health in step with typing fewer words a second. Kids who type 25+ words a minute also get the server's speedy-hit bonus (1.3x), so their health is
+     divided by that. The server clamps health to 30-150, which covers about 6 to 45 words a minute.
+     Pet level and critter rarity no longer change online battles. Older pages (Dec 16 head start) still work against this. */
+  const FAIR_K = 17;
+  const fairSecs = w => .8 * 60 / Math.max(3, w) + .6;
+  function fairMax(){ const w = typingSpeed(); return Math.max(30, Math.min(150, Math.round(FAIR_K * fairSecs(w) / (w >= 25 ? 1.3 : 1)))); }
+  const fairHits = max => Math.max(1, Math.ceil(max / 9));   // about how many clean words knock out this much health
   function myFighter(){
     const st = typeof playerStage === 'function' ? playerStage(P) : 0;
     if(fighterChoice !== 'pet' && P.critters && P.critters[fighterChoice] && critterById(fighterChoice)){
       const c = critterById(fighterChoice);
-      return boost({kind:'critter', id:c.id, name:c.name, max:46 + 8*c.rare, power:1 + .12*c.rare});
+      return {kind:'critter', id:c.id, name:c.name, max:fairMax(), power:1};
     }
     const pet = activePet();
-    return boost({kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:50 + 8*(Math.min(st,4)+Math.max(0,st-4)*.5), power:1 + .15*(Math.min(st,4)+Math.max(0,st-4)*.5)});
+    return {kind:'pet', pet:{kind:pet.kind, color:pet.color||'natural', acc:pet.acc||'none'}, stage:st, name:pet.name, max:fairMax(), power:1};
   }
   function headStartNote(){
-    const h = headStart(), pct = Math.round((h-1)*100);
-    return pct > 0 ? `<p class="note hsnote" style="margin:8px 0 0">⚡ <b>Head start: +${pct}% health</b>, matched to your typing speed (about ${Math.round(typingSpeed())} words a minute). It gets smaller as you get faster.</p>`
-                   : `<p class="note hsnote" style="margin:8px 0 0">⚡ You type fast, so you battle with no head start.</p>`;
+    return `<p class="note hsnote" style="margin:8px 0 0">⚖️ <b>Fair battles:</b> health is matched to each player's typing speed (yours is about ${Math.round(typingSpeed())} words a minute), so a faster typist has to land more clean hits. Either of you can win!</p>`;
   }
-  window.__mpTest = {myFighter, headStart, typingSpeed};
+  window.__mpTest = {myFighter, headStart, typingSpeed, fairMax};
   // Draw another player's fighter from a small description, never from their raw markup.
   function fighterArt(f){
     if(!f) return '';
@@ -138,7 +145,7 @@
     app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing"><div class="card game-area arena"></div></div></div>`;
     const area = $('.arena');
     area.innerHTML = `<div class="fighter me" id="fMe"><div class="hpbox"><b>${esc(me.name)}</b><div class="hp"><i id="hpMe"></i></div></div><div class="fart">${fighterArt(me.fighter)}</div></div>
-      <div class="bmsg" id="bmsg">Battle with <b>${esc(foe.name)}</b>! Type clean words to hit.</div>
+      <div class="bmsg" id="bmsg">Battle with <b>${esc(foe.name)}</b>! You need about <b>${fairHits(foe.max)}</b> clean hits and ${esc(foe.name)} needs about <b>${fairHits(me.max)}</b>.</div>
       <div class="fighter foe" id="fFoe"><div class="hpbox"><b>${esc(foe.name)}</b><div class="hp"><i id="hpFoe"></i></div></div><div class="fart">${fighterArt(foe.fighter)}</div></div>`;
     $('.typing').insertAdjacentHTML('beforeend', `<div class="card wordbox"><div class="lbl" id="wlbl">Get ready...</div><div class="line" id="line"></div></div>${keyboardHTML('abcdefghijklmnopqrstuvwxyz ', false)}`);
     requestAnimationFrame(() => layoutDots());

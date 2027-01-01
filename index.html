@@ -9021,6 +9021,379 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tile.drtile{background:linear-gradient(135deg,#C9F0FF,#FFE3A3)}
 @media (max-width:640px){.drhead{flex-direction:column;text-align:center}.drlane .runner{width:60px}.drcount{right:52px}}
 </style>`);
+/* ===== Critter Cards (Jan 1, on Nikhil's "All three") =====
+   Every critter friend a kid has made becomes a card with HP, a type and two moves. The kid builds a deck of CC_DECK cards,
+   then plays a card battle against a trainer: 3 cards a side, one out at a time. On each turn both moves are shown; the
+   kid types the move they want (the first letter picks it): the short move is quick, the long move hits harder. A clean
+   move does full damage, with the usual type bonus; a move with mistakes does half. Then the trainer's card hits back.
+   A kid with fewer than CC_DECK friends fills the deck with Loaner cards (common critters they haven't met yet), so anyone
+   can play from day one; catching more friends replaces them. Move names are Pokémon move words fitted to the kid's keys
+   (like other games); card art is our own critters. It is fun, so it waits for the day's learning and uses the play clock.
+   Saved in p.cc = {deck:[critter ids], plays, wins}. */
+const CC_DECK = 10, CC_HAND = 3, CC_MAX_TURNS = 40;
+function fixCC(p){
+  try{ const q = p.cc;
+    if(!q || typeof q !== 'object' || Array.isArray(q)) p.cc = {deck:[], plays:0, wins:0};
+    else { if(!Array.isArray(q.deck)) q.deck = []; q.deck = q.deck.filter(x => typeof x === 'string').slice(0, CC_DECK);
+      if(typeof q.plays !== 'number') q.plays = 0; if(typeof q.wins !== 'number') q.wins = 0; } }
+  catch(e){ p.cc = {deck:[], plays:0, wins:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixCC(r); return r; }; }
+const ccHash = s => { let h = 2166136261; for(const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const ccOwned = () => CRITTERS.filter(c => P.critters && P.critters[c.id]);
+// a move word the kid can type: Pokémon move names fitted to their keys, else a plain word of about the right length
+function ccMoveWord(type, i, c, long, avoid=''){
+  const pool = (POKE_MOVES[type] || POKE_MOVES.normal).slice().sort((a, b) => a.length - b.length);
+  const half = long ? pool.slice(Math.floor(pool.length / 2)) : pool.slice(0, Math.ceil(pool.length / 2));
+  for(let k = 0; k < half.length; k++){
+    const w = half[(ccHash(c.id + i) + k) % half.length];
+    const fit = (typeof pokeOn === 'function' && pokeOn()) ? pokeFit(w) : (/^[a-z ]+$/i.test(w) && [...w.toLowerCase()].every(ch => ch === ' ' || gameLetters().includes(ch)) ? w.toLowerCase() : null);
+    if(fit && fit[0].toLowerCase() !== avoid) return fit;
+  }
+  const words = gameWords().filter(w => (long ? w.length >= 5 : w.length <= 4 && w.length >= 3) && w[0].toLowerCase() !== avoid);
+  return words.length ? words[ccHash(c.id + i) % words.length] : (long ? 'pounce' : 'tap');
+}
+function ccCard(c, loan=false){
+  const f = loan ? critterForm(c, 0) : myCritter(c), st = f.stage || 0, t = critterType(c), m0 = ccMoveWord(t, 'a', c, false);   // the two moves start with different letters, so the first key picks one
+  return {id:c.id, c, f, loan, name:f.name, type:t, rare:c.rare, stage:st,
+    hp:40 + 10 * c.rare + 8 * st,
+    moves:[{word:m0, pow:10 + 2 * c.rare + 2 * st}, {word:ccMoveWord(t, 'b', c, true, m0[0].toLowerCase()), pow:16 + 3 * c.rare + 3 * st}]};
+}
+// the deck: the kid's picks that they still have, topped up with their best other friends, then Loaner cards
+function ccDeck(){
+  const own = ccOwned(), ids = new Set(own.map(c => c.id));
+  let deck = P.cc.deck.filter(id => ids.has(id));
+  const score = c => c.rare * 10 + (critterStage(c) || 0) * 4;
+  for(const c of own.slice().sort((a, b) => score(b) - score(a))){ if(deck.length >= CC_DECK) break; if(!deck.includes(c.id)) deck.push(c.id); }
+  const cards = deck.map(id => ccCard(critterById(id)));
+  if(cards.length < CC_DECK){
+    const loaners = CRITTERS.filter(c => c.rare === 1 && !ids.has(c.id) && (typeof SF_IDS === 'undefined' || !SF_IDS.includes(c.id)));
+    for(let k = 0; cards.length < CC_DECK && k < loaners.length; k++) cards.push(ccCard(loaners[(ccHash(P.id) + k) % loaners.length], true));
+  }
+  return cards;
+}
+function cardHTML(k, extra=''){
+  const T = TYPES[k.type];
+  return `<div class="ccard${k.loan ? ' loan' : ''}" style="--tc:${T.c}" ${extra}>
+    <div class="cctop"><b>${esc(k.name)}</b><span class="cchp">HP ${k.hp}</span></div>
+    <div class="ccart">${critterSVG(k.f)}</div>
+    <div class="ccmeta">${typeChip(k.type)}${k.loan ? '<span class="rare ccloan">Loaner</span>' : `<span class="rare" style="background:${RARE_COL[k.rare]}">${RARE_NAME[k.rare]}</span>`}</div>
+    <div class="ccmoves"><div><span>${esc(k.moves[0].word)}</span><b>${k.moves[0].pow}</b></div><div><span>${esc(k.moves[1].word)}</span><b>${k.moves[1].pow}</b></div></div>
+  </div>`;
+}
+SCREENS.cards = () => {
+  currentScreen = 'cards';
+  const deck = ccDeck(), own = ccOwned(), loans = deck.filter(k => k.loan).length, R = P.cc;
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="cchead"><h2>🃏 Critter Cards</h2>
+    <p>Your critter friends are cards! Pick ${CC_DECK} for your deck, then battle a trainer. Type a move to use it: short moves are quick, long moves hit harder.</p>
+    ${loans ? `<p class="note">You have ${own.length} critter friend${own.length === 1 ? '' : 's'}, so ${loans} Loaner card${loans === 1 ? '' : 's'} fill${loans === 1 ? 's' : ''} your deck. Make friends in Critter Catch to swap them for your own!</p>` : ''}
+    ${R.plays ? `<p class="note">${R.wins} win${R.wins === 1 ? '' : 's'} in ${R.plays} card battle${R.plays === 1 ? '' : 's'}</p>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn big grass" data-act="ccgo">⚔️ Card battle</button><button class="btn" data-act="ccedit">Change my deck</button></div></div>
+    <h3 class="cch3">My deck (${CC_DECK})</h3><div class="ccgrid">${deck.map(k => cardHTML(k)).join('')}</div></div>`;
+  SCR.ccgo = () => go('ccbattle');
+  SCR.ccedit = () => go('ccdeck');
+  say('Critter Cards! Build your deck, then battle a trainer.');
+};
+SCREENS.ccdeck = () => {
+  currentScreen = 'ccdeck';
+  const own = ccOwned();
+  if(!P.cc.deck.length) P.cc.deck = ccDeck().filter(k => !k.loan).map(k => k.id);
+  const sel = new Set(P.cc.deck.filter(id => P.critters[id]));
+  const draw = () => {
+    app.innerHTML = topbar() + `<div class="main wrap"><div class="cchead"><h2>Change my deck</h2>
+      <p>Tap cards to put them in or take them out. <b>${sel.size} of ${CC_DECK}</b> picked${sel.size < CC_DECK ? (own.length > sel.size ? '. Pick more, or Loaner cards fill the rest.' : '. Loaner cards fill the rest.') : '!'}</p>
+      <div class="row" style="justify-content:center"><button class="btn big grass" data-act="ccsave">Done</button><button class="btn" data-act="ccbest">Pick my strongest</button></div></div>
+      ${own.length ? `<div class="ccgrid">${own.map(c => cardHTML(ccCard(c), `data-act="cctog" data-id="${c.id}" role="button" aria-pressed="${sel.has(c.id)}"`)).join('')}</div>`
+        : `<p class="note" style="text-align:center">No critter friends yet. Make friends in Critter Catch, and Loaner cards play for you until then.</p>`}</div>`;
+    $$('.ccgrid .ccard').forEach(e => e.classList.toggle('picked', sel.has(e.dataset.id)));
+  };
+  SCR.cctog = b => { const id = b.dataset.id; if(sel.has(id)) sel.delete(id); else if(sel.size < CC_DECK) sel.add(id); else { toast(`Your deck is full. Take one out first.`); return; } sfx('key'); draw(); };
+  SCR.ccbest = () => { sel.clear(); const score = c => c.rare * 10 + (critterStage(c) || 0) * 4; own.slice().sort((a, b) => score(b) - score(a)).slice(0, CC_DECK).forEach(c => sel.add(c.id)); sfx('pet'); draw(); };
+  SCR.ccsave = () => { P.cc.deck = [...sel]; P.updated = Date.now(); save(); go('cards'); };
+  draw();
+};
+SCREENS.ccbattle = () => {
+  currentScreen = 'ccbattle';
+  const deck = ccDeck(), mine = shuffle(deck).slice(0, CC_HAND);
+  const avgR = mine.reduce((a, k) => a + k.rare, 0) / mine.length;
+  const foes = []; const used = new Set(mine.map(k => k.id));
+  for(let g = 0; foes.length < CC_HAND && g < 60; g++){ const c = pickCritter([...used]); if(!c || used.has(c.id)) continue; if(Math.abs(c.rare - avgR) > 1.2 && g < 40) continue; used.add(c.id); foes.push(ccCard(c, true)); }
+  // the trainer's cards are as grown-up as the kid's (same average form), so evolved decks don't win by size alone
+  const avgSt = Math.round(mine.reduce((a, k) => a + k.stage, 0) / mine.length);
+  foes.forEach((k, i) => { const c = k.c, st = Math.min(avgSt, c.evo ? c.evo.length : 0); Object.assign(foes[i], ccCard(c, true), {loan:false}); const f = critterForm(c, st); Object.assign(foes[i], {f, name:f.name, stage:st, hp:40 + 10 * c.rare + 8 * st}); });
+  const trainer = ['Trainer Pip', 'Trainer Juniper', 'Trainer Rowan', 'Trainer Maple', 'Trainer Sky'][ccHash(P.id + dayStr()) % 5];
+  // the trainer hits back so a card lasts about 4 of the kid's moves, and a bit harder against a kid on a winning streak
+  const rec = P.stats.recentWpm.length ? P.stats.recentWpm.reduce((a, b) => a + b, 0) / P.stats.recentWpm.length : 8;
+  let mi = 0, fi = 0, turn = 0, typer = null, keys = 0, firstOK = 0, chars = 0, clean = 0, moves = 0, pick = -1; const start = Date.now();
+  mine.forEach(k => k.cur = k.hp); foes.forEach(k => k.cur = k.hp);
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="card game-area ccarena">
+      <div class="ccside me"><div class="ccbench" id="ccBenchMe"></div><div class="ccslot" id="ccMe"></div></div>
+      <div class="bmsg" id="bmsg">${esc(trainer)} wants a card battle!</div>
+      <div class="ccside foe"><div class="ccslot" id="ccFoe"></div><div class="ccbench" id="ccBenchFoe"></div></div>
+    </div>
+    <div class="card wordbox"><div class="lbl" id="wlbl">Type a move</div><div class="ccpick" id="ccPick"></div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  const msg = t => { $('#bmsg').innerHTML = t; };
+  const hpBar = k => `<div class="hp"><i style="width:${Math.max(0, k.cur / k.hp * 100)}%" class="${k.cur / k.hp < .3 ? 'low' : ''}"></i></div>`;
+  const slot = (k, side) => `${cardHTML(k)}${hpBar(k)}<div class="cchpn">${Math.max(0, k.cur)} / ${k.hp}</div>`;
+  const bench = (arr, at) => arr.map((k, i) => `<span class="ccdot${i < at ? ' out' : i === at ? ' on' : ''}" title="${esc(k.name)}">${critterSVG(k.f)}</span>`).join('');
+  const paint = () => {
+    $('#ccMe').innerHTML = mine[mi] ? slot(mine[mi], 'me') : ''; $('#ccFoe').innerHTML = foes[fi] ? slot(foes[fi], 'foe') : '';
+    $('#ccBenchMe').innerHTML = bench(mine, mi); $('#ccBenchFoe').innerHTML = bench(foes, fi);
+  };
+  const anim = (sel, cls) => { const el = $(sel); if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const T0 = sleeper();
+  // choosing a move: both shown, the first letter typed picks one, then the rest is typed as usual
+  const choose = () => {
+    const k = mine[mi], A = k.moves[0], B = k.moves[1];
+    let a = A.word, b = B.word;
+    $('#wlbl').textContent = `${k.name}: type a move`;
+    $('#ccPick').innerHTML = `<button class="ccmv" data-i="0"><span>${esc(a)}</span><small>quick · ${A.pow}</small></button><button class="ccmv" data-i="1"><span>${esc(b)}</span><small>strong · ${B.pow}</small></button>`;
+    $('#line').innerHTML = '';
+    const same = a[0].toLowerCase() === b[0].toLowerCase();
+    const start = i => {
+      pick = i; $$('.ccmv').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
+      const mv = k.moves[i];
+      typer = makeTyper($('#line'), mv.word, {
+        onWrong: T => { if(T.errAt.size === 1) msg('Oops! A mistake makes the move half as strong. Finish it!'); },
+        onDone: T => { keyHandler = null; keys += T.keys; firstOK += T.firstOK; chars += T.text.length; moves++; if(!T.errAt.size) clean++; hit(mv, !T.errAt.size); }
+      });
+      keyHandler = (key, raw) => typer.key(key, raw);
+      return typer;
+    };
+    $$('.ccmv').forEach(e => e.onclick = () => { if(pick < 0) start(+e.dataset.i); });
+    pick = -1;
+    if(same){ keyHandler = null; msg(`Tap a move to use it, then type it.`); return; }
+    keyHandler = (key, raw) => {
+      const ch = (raw != null ? raw : key).toLowerCase();
+      const i = ch === a[0].toLowerCase() ? 0 : ch === b[0].toLowerCase() ? 1 : -1;
+      if(i < 0){ sfx('miss'); return; }
+      start(i).key(key, raw);
+    };
+  };
+  const hit = async (mv, ok) => {
+    try{
+      const me = mine[mi], foe = foes[fi], x = typeMult(me.type, foe.type);
+      const dmg = Math.max(1, Math.round(mv.pow * x * (ok ? 1 : .5)));
+      anim('#ccMe', 'lunge'); sfx(ok ? 'hit' : 'miss'); await T0.wait(260); anim('#ccFoe', 'hurt');
+      foe.cur -= dmg; paint();
+      msg(`${esc(me.name)} used <b>${esc(mv.word)}</b>! <b>${dmg}</b>${ok ? '' : ' (half, there was a mistake)'}${x > 1 ? ' It\'s super effective!' : x < 1 ? ' It\'s not very effective...' : ''}`);
+      await T0.wait(850);
+      if(foe.cur <= 0){ fi++; msg(`${esc(foe.name)} is out!${fi < foes.length ? ` ${esc(trainer)} plays ${esc(foes[fi].name)}!` : ''}`); sfx('catch'); paint(); await T0.wait(900); if(fi >= foes.length) return end('win'); }
+      else {
+        const bx = typeMult(foe.type, me.type), fm = foe.moves[Math.random() < .6 ? 0 : 1];
+        const fd = Math.max(3, Math.round(me.hp * (.24 + Math.random() * .1) * bx));
+        anim('#ccFoe', 'lunge-r'); await T0.wait(260); anim('#ccMe', 'hurt'); sfx('dig');
+        me.cur -= fd; paint();
+        msg(`${esc(foe.name)} used <b>${esc(fm.word)}</b>! <b>${fd}</b>${bx > 1 ? ' It\'s super effective!' : bx < 1 ? ' It\'s not very effective...' : ''}`);
+        await T0.wait(850);
+        if(me.cur <= 0){ mi++; msg(`${esc(me.name)} needs a rest.${mi < mine.length ? ` Go, ${esc(mine[mi].name)}!` : ''}`); paint(); await T0.wait(900); if(mi >= mine.length) return end('lose'); }
+      }
+      if(++turn >= CC_MAX_TURNS) return end(fi > mi ? 'win' : 'lose');
+      choose();
+    }catch(e){}
+  };
+  const end = result => {
+    keyHandler = null; try{ kbHighlight(null); }catch(e){}
+    const acc = chars ? firstOK / chars : 1, win = result === 'win';
+    P.cc.plays++; if(win) P.cc.wins++;
+    P.stats.keys += keys; P.stats.correct += firstOK;
+    const coins = win ? 12 : 5; addCoins(coins);
+    const goal = recordActivity(Date.now() - start); const bd = checkBadges(); save();
+    if(win){ confetti(); sfx('win'); } else sfx('line');
+    say(win ? `You beat ${trainer}!` : `${trainer} won this time. Try a new deck!`);
+    const pr = practiceResult(acc);
+    openModal(`<h2>${win ? 'You won the card battle!' : `${esc(trainer)} won this one`}</h2>
+      <div class="ccwin">${mine.map(k => `<div class="ccmini${k.cur <= 0 ? ' out' : ''}">${critterSVG(k.f)}<b>${esc(k.name)}</b></div>`).join('')}</div>
+      <div class="stats"><div class="stat"><b>${clean}/${moves}</b><span>clean moves</span></div><div class="stat"><b>${Math.round(acc * 100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+      ${pr.note}${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}${gameActs(pr, 'ccbattle', 'Battle again', '<button class="btn" data-m="deck">My deck</button>')}`,
+      {deck:() => go('cards'), again:() => go('ccbattle'), step:() => goStep(pr.after)});
+    setTimeout(() => badgeToasts(bd), 900);
+  };
+  paint(); say(`${trainer} wants a card battle! Type a move to use it.`);
+  setTimeout(() => { if(T0.alive()) choose(); }, 900);
+};
+// Home: a Critter Cards tile after Critter Battle
+{ const h0 = SCREENS.home; SCREENS.home = function(){ h0.apply(this, arguments);
+    if(!P || !P.cc || document.querySelector('.tile.cctile')) return;
+    const at = document.querySelector('.tile.battlet:not(.onlinet)'); if(!at) return;
+    const top = ccDeck()[0];
+    at.insertAdjacentHTML('afterend', `<button class="tile cctile" data-act="cards"><h3>Critter Cards</h3><p>${P.cc.plays ? `${P.cc.wins} card battle win${P.cc.wins === 1 ? '' : 's'}` : 'Build a deck, battle a trainer'}</p><span class="art ccart2"><span class="cct c1">${critterSVG(top.f)}</span><span class="cct c2"></span></span></button>`);
+    SCR.cards = () => go('cards'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('cards', 'ccdeck', 'ccbattle'); LF_ACTS.cards = 'cards'; LF_ACTS.ccgo = 'ccbattle'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cchead{text-align:center;margin:6px 0 12px}.cchead h2{font-size:34px;margin:0}.cchead p{margin:6px 0}.cch3{font-family:var(--display);margin:8px 0}
+.ccgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ccard{background:linear-gradient(160deg,#fff 0%,#fff 55%,color-mix(in srgb,var(--tc) 35%,#fff));border:4px solid var(--tc);border-radius:16px;padding:8px;box-shadow:0 4px 0 rgba(34,48,90,.18);display:flex;flex-direction:column;gap:4px;position:relative;cursor:default}
+.ccard[data-act]{cursor:pointer}.ccard.picked{outline:5px solid var(--grass);outline-offset:2px}.ccard.picked::after{content:"✓";position:absolute;top:-10px;right:-10px;background:var(--grass);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:900}
+.ccard.loan{filter:saturate(.55);border-style:dashed}
+.cctop{display:flex;justify-content:space-between;align-items:center;gap:4px}.cctop b{font-size:15px;line-height:1.1;overflow-wrap:anywhere}.cchp{font:800 13px system-ui;color:#C2255C;white-space:nowrap}
+.ccart{height:88px;display:grid;place-items:center;background:rgba(255,255,255,.7);border-radius:10px}.ccart svg,.ccart img{max-height:84px;width:auto;max-width:100%}
+.ccmeta{display:flex;gap:4px;flex-wrap:wrap}.ccmeta .tchip,.ccmeta .rare{font-size:11px}
+.ccloan{background:#8C98B8}
+.ccmoves{display:grid;gap:2px}.ccmoves div{display:flex;justify-content:space-between;gap:6px;background:rgba(255,255,255,.8);border-radius:8px;padding:2px 6px;font-size:13px}.ccmoves span{overflow-wrap:anywhere}
+.ccarena{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px!important;background:linear-gradient(#E8F6FF,#CDEFD8)!important}
+.ccside{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(210px,34%)}.ccslot{width:100%}.ccslot .ccard{cursor:default}
+.ccslot .hp{margin-top:6px}.cchpn{text-align:center;font:800 13px system-ui}
+.ccslot .ccmoves{display:none}.ccslot .ccart{height:50px}.ccslot .ccart svg,.ccslot .ccart img{max-height:46px}.ccarena{min-height:0}
+.ccbench .ccdot{width:28px;height:28px}.ccbench .ccdot svg,.ccbench .ccdot img{width:24px;height:24px}
+.ccbench{display:flex;gap:4px}.ccdot{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--line);overflow:hidden;display:grid;place-items:center}.ccdot svg,.ccdot img{width:30px;height:30px}.ccdot.out{opacity:.35;filter:grayscale(1)}.ccdot.on{outline:3px solid var(--sun)}
+.ccarena .bmsg{flex:1;text-align:center;font-weight:700}
+.ccpick{display:flex;gap:10px;justify-content:center;margin:4px 0}.ccmv{border:3px solid var(--line);border-radius:12px;background:#fff;padding:6px 12px;font:700 18px var(--kid,system-ui);cursor:pointer;display:flex;flex-direction:column;align-items:center}.ccmv small{font:600 12px system-ui;color:#5B6787}.ccmv.on{background:var(--sun)}
+.ccwin{display:flex;gap:10px;justify-content:center}.ccmini{width:80px;text-align:center}.ccmini svg,.ccmini img{width:70px;height:auto}.ccmini.out{opacity:.45}
+.tile.cctile{background:linear-gradient(135deg,#FFE0EC,#D6ECFF)}
+.tile .art.ccart2,.play .tile .art.ccart2,.worlds .tile .art.ccart2{position:relative;display:block;overflow:hidden}
+.ccart2 .cct{position:absolute;bottom:4px;width:52%;aspect-ratio:3/4;border:3px solid #22305A;border-radius:10px;background:#fff;display:grid;place-items:center}.ccart2 .c1{right:8%;transform:rotate(6deg);z-index:2}.ccart2 .c2{right:30%;transform:rotate(-8deg);background:linear-gradient(135deg,#8C6BF2,#5AB0F0)}
+.ccart2 .cct svg,.ccart2 .cct img{width:86%;height:auto}
+@media (max-width:640px){.ccgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ccarena{flex-wrap:wrap;flex:none!important}.ccside{width:46%}.ccslot .ccmeta{display:none}.ccarena .bmsg{order:3;flex-basis:100%}.ccart{height:64px}.ccart svg,.ccart img{max-height:60px}}
+</style>`);
+/* ===== Pick-a-path stories (Jan 1, on Nikhil's "All three") =====
+   Short Hogwarts mysteries. Each page is read aloud and shows two choices; the kid types the one they want (the first
+   letter picks it, then they type the rest) and the story goes that way. Every story has several endings, and each ending
+   found is kept, so there is a reason to read it again and choose differently. The stories and their words are our own,
+   set at Hogwarts (places and houses only, no book text). A finished story pays coins: more for an ending not found
+   before. It is fun, so it waits for the day's learning and uses the play clock. Saved in p.paths = {found:{story:[ending ids]}, reads}. */
+const PS_NEW_COINS = 10, PS_AGAIN_COINS = 4;
+const PS_STORIES = [
+  {id:'owl', title:'The Missing Owl', icon:'🦉', col:'#8C6BF2', pages:{
+    start:{t:'At breakfast in the Great Hall, every owl swoops in with letters except yours. One grey feather drifts down onto your plate.', c:[['follow the feather','stairs'],['ask a prefect','prefect']]},
+    stairs:{t:'The feather leads you to the winding Owlery stairs. You hear a soft hoot from the top, and a scratching sound from under the steps.', c:[['climb up','top'],['look underneath','under']]},
+    prefect:{t:'A kind prefect says that owls sometimes rest in the warm greenhouses on cold mornings.', c:[['visit the greenhouse','green'],['try the owlery','stairs']]},
+    top:{end:'hero', good:true, t:'At the very top, your owl is sitting beside a tiny lost owlet, keeping it warm! You carry the owlet to its nest, and your owl hoots a proud thank you.'},
+    under:{t:'Under the steps there is a dusty sack, and something inside it is wriggling!', c:[['open the sack','cat'],['wait quietly','wait']]},
+    cat:{end:'cat', t:'Out pops a grumpy castle cat holding a feather duster! It stomps away. A moment later your owl flies in with your letter, right on time.'},
+    wait:{end:'wait', good:true, t:'You wait and listen. The sack rolls over and out tumbles your owl, tangled in string after chasing a mouse. You untangle it gently, and it nuzzles your hand.'},
+    green:{t:'In the steamy greenhouse, a curly plant has wrapped its vines around something feathery.', c:[['sing a soft song','sing'],['pull the vines','pull']]},
+    sing:{end:'sing', good:true, t:'You sing a soft song. The plant sways, gets sleepy and lets go. Your owl shakes out its feathers and drops your letter in your lap!'},
+    pull:{end:'pull', t:'You pull, and the plant squeezes tighter! The Herbology teacher hurries over, tickles the plant, and your owl pops free. Lesson learned: plants do not like pulling.'}
+  }},
+  {id:'stairs', title:'The Moving Staircase', icon:'🪜', col:'#FF9F43', pages:{
+    start:{t:'You step onto a staircase just as it starts to swing! It stops at a corridor you have never seen, lit by floating candles.', c:[['walk along it','hall'],['hop back on','back']]},
+    back:{t:'The staircase swings again and stops by a tall painting of a knight. The knight waves you over.', c:[['talk to the knight','knight'],['keep climbing','climb']]},
+    hall:{t:'At the end of the corridor there are two doors: a small red one that is humming, and a big blue one that is icy cold.', c:[['red door','red'],['blue door','blue']]},
+    knight:{end:'knight', good:true, t:'The knight tells you a secret password for a shortcut to your common room. You will never be late for class again!'},
+    climb:{end:'climb', t:'You climb and climb until you reach the top of a tower. The view of the lake is amazing, but you are very late for lunch.'},
+    red:{t:'Behind the red door is a room full of humming musical instruments. A harp is playing all by itself.', c:[['play along','play'],['tiptoe out','tiptoe']]},
+    blue:{end:'snow', good:true, t:'Behind the blue door it is snowing indoors! You build a snow owl, and it flaps its wings and flies away. Magic!'},
+    play:{end:'band', good:true, t:'You tap a drum and the instruments cheer. They play a whole song with you, and a crowd of ghosts drifts in to dance.'},
+    tiptoe:{end:'tiptoe', t:'You tiptoe out and close the door softly. Nobody will believe you found a room of singing instruments, so you will have to show them tomorrow.'}
+  }},
+  {id:'library', title:'The Whispering Book', icon:'📖', col:'#3FBF73', pages:{
+    start:{t:'In the library, a big old book on a high shelf is whispering your name. The librarian is busy at her desk.', c:[['reach for it','reach'],['tell the librarian','tell']]},
+    tell:{t:'The librarian smiles. She says the book is a puzzle book, and it only opens for someone who is kind or someone who is clever.', c:[['thank the book','kind'],['solve the puzzle','clever']]},
+    reach:{t:'You climb a ladder and pull the book down. It opens by itself to a page with a map and a riddle.', c:[['read the riddle','riddle'],['follow the map','map']]},
+    kind:{end:'kind', good:true, t:'You say thank you to the book and dust its cover. It purrs like a cat and shows you a page of secret spells for helping friends.'},
+    clever:{t:'The book asks: what has keys but cannot open a lock? You know this one!', c:[['keyboard','keyboard'],['door','door']]},
+    keyboard:{end:'keyboard', good:true, t:'Right, a keyboard! The book laughs and gives you a golden bookmark that always finds the page you need.'},
+    door:{end:'door', t:'The book giggles and says to try again another day. It snaps shut, but you can hear it humming happily.'},
+    riddle:{end:'riddle', t:'The riddle is so long that you fall asleep in a comfy chair. You wake up with a new idea for your homework, so it was not a waste at all.'},
+    map:{end:'map', good:true, t:'The map leads to a hidden reading nook behind the shelves, full of cushions and snacks. It becomes your secret spot.'}
+  }}
+];
+const psStory = id => PS_STORIES.find(s => s.id === id);
+const psEnds = s => Object.values(s.pages).filter(p => p.end).map(p => p.end);
+function fixPaths(p){
+  try{ const q = p.paths;
+    if(!q || typeof q !== 'object' || Array.isArray(q)) p.paths = {found:{}, reads:0};
+    else { if(!q.found || typeof q.found !== 'object' || Array.isArray(q.found)) q.found = {};
+      for(const k of Object.keys(q.found)) if(!Array.isArray(q.found[k])) q.found[k] = [];
+      if(typeof q.reads !== 'number') q.reads = 0; } }
+  catch(e){ p.paths = {found:{}, reads:0}; }
+}
+{ const f0 = fixPlayer; fixPlayer = function(p){ const r = f0(p); if(r) fixPaths(r); return r; }; }
+const psFound = s => (P.paths.found[s.id] || []).filter(e => psEnds(s).includes(e));
+const psTotal = () => PS_STORIES.reduce((a, s) => a + psFound(s).length, 0), psAll = () => PS_STORIES.reduce((a, s) => a + psEnds(s).length, 0);
+SCREENS.paths = () => {
+  currentScreen = 'paths';
+  app.innerHTML = topbar() + `<div class="main wrap"><div class="pshead"><h2>📜 Pick-a-path stories</h2>
+    <p>Hogwarts mysteries where <b>you</b> decide what happens. Type a choice to turn the page. Every story has different endings to find!</p>
+    <p class="note">Endings found: <b>${psTotal()} of ${psAll()}</b></p></div>
+    <div class="pslist">${PS_STORIES.map(s => { const f = psFound(s).length, n = psEnds(s).length;
+      return `<button class="card psbook" data-act="psgo" data-id="${s.id}" style="--pc:${s.col}"><span class="psicon">${s.icon}</span><b>${esc(s.title)}</b><small>${f ? `${f} of ${n} endings found` : `${n} endings to find`}</small><span class="psstars">${psEnds(s).map(e => `<i class="${psFound(s).includes(e) ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
+  SCR.psgo = b => go('psread', b.dataset.id);
+  say('Pick a story. You decide what happens next!');
+};
+SCREENS.psread = (id) => {
+  currentScreen = 'psread';
+  const s = psStory(id) || PS_STORIES[0];
+  let keys = 0, firstOK = 0, chars = 0, typer = null, steps = 0; const start = Date.now();
+  app.innerHTML = topbar() + `<div class="main wrap fit"><div class="typing">
+    <div class="card game-area psbookview" style="--pc:${s.col}"><div class="pspage"><div class="pstitle">${s.icon} ${esc(s.title)}</div><p id="psText"></p></div></div>
+    <div class="card wordbox"><div class="lbl" id="wlbl">What do you do?</div><div class="ccpick" id="psPick"></div><div class="line" id="line"></div></div>
+    ${keyboardHTML(gameKeysStr(), false)}
+  </div></div>`;
+  const show = key => {
+    const pg = s.pages[key]; steps++;
+    $('#psText').textContent = pg.t; $('#line').innerHTML = ''; keyHandler = null;
+    const tx = $('.pspage'); tx.classList.remove('turn'); void tx.offsetWidth; tx.classList.add('turn');
+    say(pg.t);
+    if(pg.end) return finish(pg);
+    const [A, B] = pg.c;
+    $('#wlbl').textContent = 'What do you do? Type a choice.';
+    $('#psPick').innerHTML = pg.c.map((c, i) => `<button class="ccmv" data-i="${i}"><span>${esc(c[0])}</span></button>`).join('');
+    let picked = -1;
+    const begin = i => {
+      picked = i; $$('#psPick .ccmv').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
+      typer = makeTyper($('#line'), pg.c[i][0], {
+        onDone: T => { keyHandler = null; keys += T.keys; firstOK += T.firstOK; chars += T.text.length; sfx('pop'); setTimeout(() => { if(currentScreen === 'psread') show(pg.c[i][1]); }, 350); }
+      });
+      keyHandler = (k, r) => typer.key(k, r);
+      return typer;
+    };
+    $$('#psPick .ccmv').forEach(e => e.onclick = () => { if(picked < 0) begin(+e.dataset.i); });
+    keyHandler = (k, r) => {
+      const ch = (r != null ? r : k).toLowerCase();
+      const i = ch === A[0][0] ? 0 : ch === B[0][0] ? 1 : -1;
+      if(i < 0){ sfx('miss'); return; }
+      begin(i).key(k, r);
+    };
+  };
+  const finish = pg => {
+    $('#psPick').innerHTML = ''; $('#wlbl').textContent = 'The end!';
+    const had = psFound(s), isNew = !had.includes(pg.end);
+    if(isNew) (P.paths.found[s.id] = P.paths.found[s.id] || []).push(pg.end);
+    P.paths.reads++; P.stats.keys += keys; P.stats.correct += firstOK;
+    const coins = isNew ? PS_NEW_COINS : PS_AGAIN_COINS; addCoins(coins);
+    const goal = recordActivity(Date.now() - start); const bd = checkBadges(); save();
+    const acc = chars ? firstOK / chars : 1, pr = practiceResult(acc), f = psFound(s).length, n = psEnds(s).length;
+    if(isNew){ confetti(); sfx('win'); } else sfx('coin');
+    setTimeout(() => {
+      if(currentScreen !== 'psread') return;
+      openModal(`<h2>${pg.good ? 'A happy ending!' : 'The end!'}</h2><div class="psend">${s.icon}</div>
+        <p>${isNew ? `<b>New ending found!</b> ` : 'You found this ending before. '}You have found <b>${f} of ${n}</b> endings in ${esc(s.title)}.${f < n ? ' Read it again and choose differently to find the others!' : ' You found them all!'}</p>
+        <div class="stats"><div class="stat"><b>${steps - 1}</b><span>choices typed</span></div><div class="stat"><b>${Math.round(acc * 100)}%</b><span>right on first try</span></div><div class="stat"><b>+${coins}</b><span>coins</span></div></div>
+        ${pr.note}${goal ? `<p><b>${goal}</b></p>` : ''}${savedNote()}${gameActs(pr, 'psread', 'Read it again', '<button class="btn" data-m="list">All stories</button>')}`,
+        {list:() => go('paths'), again:() => go('psread', s.id), step:() => goStep(pr.after)});
+      setTimeout(() => badgeToasts(bd), 900);
+    }, 2600);
+  };
+  show('start');
+};
+// Hogwarts: a stories tile after Potions class (or Quidditch)
+{ const h0 = SCREENS.hogwarts; SCREENS.hogwarts = function(){ h0.apply(this, arguments);
+    const tiles = document.querySelector('.hogtiles'); if(!tiles || tiles.querySelector('.pathst')) return;
+    const at = tiles.querySelector('.potionst') || tiles.querySelector('.quidt');
+    const html = `<button class="tile pathst" data-act="paths"><h3>Mystery Stories</h3><p>${psTotal() ? `${psTotal()} of ${psAll()} endings found` : 'Hogwarts mysteries: you choose what happens'}</p><span class="art psart">📜</span></button>`;
+    if(at) at.insertAdjacentHTML('afterend', html); else tiles.insertAdjacentHTML('beforeend', html);
+    SCR.paths = () => go('paths'); }; }
+if(typeof LF_FUN !== 'undefined'){ LF_FUN.push('paths', 'psread'); LF_ACTS.paths = 'paths'; LF_ACTS.psgo = 'psread'; }
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pshead{text-align:center;margin:6px 0 12px}.pshead h2{font-size:34px;margin:0}.pshead p{margin:6px 0}
+.pslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.psbook{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px;cursor:pointer;text-align:center;border-left:12px solid var(--pc)!important}
+.psicon{font-size:48px}.psbook b{font-size:20px}.psbook small{color:#5B6787;font-weight:700}
+.psstars{display:flex;gap:4px}.psstars i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:#fff}.psstars i.on{background:var(--sun)}
+.psbookview{display:flex;align-items:center;justify-content:center;padding:14px!important;background:linear-gradient(135deg,#3B2F5C,#5B4A8F)!important;min-height:200px}
+.pspage{background:#FFF8E7;border:3px solid var(--line);border-radius:14px;padding:14px 20px;max-width:760px;box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--pc) 30%,#FFF8E7)}
+.pspage.turn{animation:psturn .45s}@keyframes psturn{0%{opacity:0;transform:translateX(18px)}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pspage.turn{animation:none}}
+.pstitle{font:800 16px var(--display,system-ui);color:#5B6787;margin-bottom:4px}.pspage p{font-size:clamp(17px,2.1vw,22px);line-height:1.45;margin:0;color:#22305A}
+.psend{font-size:64px;text-align:center}
+.tile.pathst{background:linear-gradient(160deg,#E2F7E8,#FFF3BF)}.psart{font-size:58px;display:grid!important;place-items:center}
+@media (max-width:640px){.pspage{padding:10px 12px}.pspage p{font-size:16px}}
+</style>`);
 /* ---------- boot ---------- */
 loadDB();
 loadVoices();
