@@ -10,6 +10,8 @@ ended. The first one goes out early, on Sunday, January 3, 2027 at 10 AM (see "T
 - `wording.js`: the prompt for the home server's model, and the check its text has to pass.
 - `lessons.js`: lesson names, order and goals. **Made by a script.** When lessons or goals change in the game, run
   `node genlessons.mjs path/to/src/data.js > lessons.js` and upload again, or new lessons show as "lesson 61".
+- `text/`: a version that runs wholly on the home server and sends a text instead (`text/INSTALL.md`). Written January 2, 2027. It uses copies of
+  `recap.js`, `wording.js` and `lessons.js`, so change both places.
 - `server/`: the home server's half, with install and undo steps in `server/INSTALL.md`.
 
 **Schedule.** `0,10 11,12 * * MON` is UTC. 11:00 UTC is 7 AM Eastern in summer and 12:00 UTC is in winter; the code does nothing

@@ -1,0 +1,9 @@
+[Unit]
+Description=Text the weekly Paws & Keys recap
+After=network-online.target
+
+[Service]
+Type=oneshot
+# one run at a time. If node is not in /usr/bin, put its full path here (command -v node)
+ExecStart=/usr/bin/flock -n %t/paws-recap-text.lock /usr/bin/node %h/services/paws-recap-text/text.mjs
+TimeoutStartSec=90min

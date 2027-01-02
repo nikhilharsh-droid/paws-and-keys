@@ -1,0 +1,16 @@
+{
+  "sending": "off",
+  "sample_to": "parent1",
+  "people": [
+    {"id": "parent1", "phone": "+1XXXXXXXXXX"},
+    {"id": "parent2", "phone": "+1XXXXXXXXXX"}
+  ],
+  "kids": ["<player id>", "<player id>"],
+  "first_week": "2027-01-04",
+  "saves_url": "https://play.nikhilharsh.com/api/cloud",
+  "webhook": "http://127.0.0.1:5678/webhook/house-msg",
+  "ollama": "http://127.0.0.1:11434",
+  "model": "qwen3:8b",
+  "model_minutes": 30,
+  "state_dir": "~/.local/state/paws-recap-text"
+}

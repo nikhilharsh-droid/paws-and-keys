@@ -1,0 +1,14 @@
+[Unit]
+Description=Sunday January 3, 2027 at 10 AM Eastern, then Mondays at 7 AM. The later times only retry a text that did not go out
+
+[Timer]
+OnCalendar=2027-01-03 10:00:00 America/New_York
+OnCalendar=2027-01-03 11:00:00 America/New_York
+OnCalendar=Mon *-*-* 07:00:00 America/New_York
+OnCalendar=Mon *-*-* 08:00:00 America/New_York
+OnCalendar=Mon *-*-* 10:00:00 America/New_York
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
