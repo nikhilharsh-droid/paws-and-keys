@@ -13,8 +13,8 @@ const md = d => MON[+d.slice(5, 7) - 1] + ' ' + +d.slice(8);
 export const rangeText = mon => { const a = md(mon), b = md(day(mon, 6)); return a.slice(0, 3) === b.slice(0, 3) ? `${a} to ${b.slice(4)}` : `${a} to ${b}`; };
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const n_ = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-const title = i => LESSONS[i] ? LESSONS[i][0] : `lesson ${i}`;
-const KEY = {'!':'the exclamation mark', '?':'the question mark', "'":'the apostrophe', ';':'the semicolon', ',':'the comma', '.':'the period', '⇧':'capital letters'};
+const title = i => LESSONS[i] ? LESSONS[i][0].replace(/ ([.,;])$/, (m, c) => ' ' + {'.':'Period', ',':'Comma', ';':'Semicolon'}[c]) : `lesson ${i}`;   // the lesson called "X and ." would read as a typo
+const KEY = {'!':'the exclamation mark', '?':'the question mark', "'":'the apostrophe', ';':'the semicolon', ',':'the comma', '.':'the period', '/':'the slash', '⇧':'capital letters'};
 const keyName = k => KEY[k] || k.toUpperCase();
 
 /* ---- the game's own goal rules (app.js: lessonBase, lessonAcc, lessonTarget) ---- */
@@ -65,33 +65,41 @@ function weakKeys(p, mon, before){
   return {where:'games', keys: g.sort((a, b) => share(b[1]) - share(a[1])).slice(0, 3).map(e => e[0])};
 }
 
-/* What to remember for next week: the game key counts, so an old weak spot in a key nobody pressed isn't repeated. */
-export function snapshot(p){
+/* What to remember for next week: the game key counts, so an old weak spot in a key nobody pressed isn't repeated.
+   When a recap goes out before its week is over, `cut` says what that last day already held, so the rest of it is counted next time. */
+export function snapshot(p, cutDay){
   const g = {}; for(const [k, x] of Object.entries(obj(p.gameKeys))) if(Array.isArray(x)) g[k] = x[0] + '/' + x[1];
-  return {keys: g};
+  if(!cutDay) return {keys: g};
+  const on = ms => +ms > 0 && etDay(+ms) === cutDay, badge = obj(p.badges);
+  return {keys: g, cut: {d: cutDay, n: speedLog(p).filter(e => e[0] === cutDay).length, seen: [...Object.values(obj(obj(p.gyms).b)), badge.elite4, badge.champion].filter(on).map(Number),
+    rev: arr(obj(p.prac).rev).filter(r => r && r.d === cutDay).length}};
 }
+const speedLog = p => arr(p.wpmLog).filter(e => Array.isArray(e) && e.length === 4 && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2]));
 
 export function weekOf(save, mon, before){
   const p = {...save, notYet: new Set()};
-  const full = arr(p.wpmLog).filter(e => Array.isArray(e) && e.length === 4 && typeof e[0] === 'string' && Number.isFinite(e[1]) && Number.isFinite(e[2]));
-  const sun = day(mon, 6), pMon = day(mon, -7), pSun = day(mon, -1);
+  const full = speedLog(p), sun = day(mon, 6), pMon = day(mon, -7), pSun = day(mon, -1);
+  // if last week's recap went out early on its Sunday, what came after it that day counts here instead
+  const cut = before && before.cut && before.cut.d === pSun ? before.cut : null;
   const pass = {}; for(const e of full) if(!(e[3] in pass)) pass[e[3]] = passIndex(p, full, e[3]);
   // as of Sunday night: anything typed after that, like a lesson on Monday before breakfast, belongs to next week
   for(const i of Object.keys(pass)) if(pass[i] >= 0 && full[pass[i]][0] > sun){ p.notYet.add(+i); pass[i] = -1; }
   const log = full.filter(e => e[0] <= sun);
-  const span = (a, b) => log.map((e, k) => ({d:e[0], wpm:e[1], acc:e[2], i:e[3], k, replay: pass[e[3]] >= 0 && k > pass[e[3]]})).filter(x => x.d >= a && x.d <= b && x.d);
-  const now = span(mon, sun), was = span(pMon, pSun), fresh = now.filter(x => !x.replay), wasFresh = was.filter(x => !x.replay);
+  let seen = 0; const late = new Set(); if(cut) log.forEach((e, k) => { if(e[0] === cut.d && ++seen > cut.n) late.add(k); });
+  const all = log.map((e, k) => ({d:e[0], wpm:e[1], acc:e[2], i:e[3], k, replay: pass[e[3]] >= 0 && k > pass[e[3]]}));
+  const now = all.filter(x => x.d >= mon || late.has(x.k)), was = all.filter(x => x.d >= pMon && x.d <= pSun && !late.has(x.k)), fresh = now.filter(x => !x.replay), wasFresh = was.filter(x => !x.replay);
   const mean = (xs, f) => xs.length ? Math.round(avg(xs.map(f))) : null;
   const passed = fresh.filter(x => x.k === pass[x.i]), tried = [...new Set(fresh.filter(x => !stars(p, x.i)).map(x => x.i))];
-  const inWeek = ms => { if(!(+ms > 0)) return false; const d = etDay(+ms); return d >= mon && d <= sun; };
+  const inWeek = ms => { if(!(+ms > 0)) return false; const d = etDay(+ms); return d >= mon && d <= sun || !!cut && d === cut.d && !cut.seen.includes(+ms); };
   const gymB = Object.values(obj(obj(p.gyms).b)).filter(ms => +ms > 0 && etDay(+ms) <= sun), badge = obj(p.badges);
   return {name: cap(String(p.name || 'Player')), now, was, fresh, wasFresh, passed, tried,
     days: new Set(now.map(x => x.d)).size, wasDays: new Set(was.map(x => x.d)).size,
     wpm: mean(fresh, x => x.wpm), wpmWas: mean(wasFresh, x => x.wpm), acc: mean(fresh, x => x.acc), accWas: mean(wasFresh, x => x.acc),
     triesBefore: x => log.filter((e, k) => e[3] === x.i && k < x.k).length,
-    bestBefore: Math.max(0, ...log.filter((e, k) => e[0] < mon).map(e => e[1])),
+    bestBefore: Math.max(0, ...log.filter((e, k) => e[0] < mon && !late.has(k)).map(e => e[1])),
     gyms: gymB.filter(inWeek).length, gymsAll: gymB.length, elite: inWeek(badge.elite4), champion: inWeek(badge.champion),
-    review: arr(obj(p.prac).rev).filter(r => r && r.d >= mon && r.d <= sun).slice(-1)[0] || null,
+    review: [...(cut ? arr(obj(p.prac).rev).filter(r => r && r.d === cut.d).slice(cut.rev) : []), ...arr(obj(p.prac).rev).filter(r => r && r.d >= mon && r.d <= sun)].slice(-1)[0] || null,
+    late: late.size ? cut.d : '',
     weak: weakKeys(p, mon, before && before.keys), next: nextLesson(p), p};
 }
 const ET = new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric', month:'2-digit', day:'2-digit'});
@@ -155,7 +163,7 @@ export function help(w){
   if(t.state === 'speed') return h('fastlesson', `Another go at ${name}, a little faster than last time.`, [name]);
   if(t.state === 'met') return h('met', `Another go at ${name}. Its goal has come down to a speed already reached once.`, [name]);
   if(n >= 3 && w.wasFresh.length >= 3 && w.wpmWas - w.wpm >= 3) return h('dip', 'Nothing to fix yet. Speed often dips when lessons get harder.');
-  return n ? h('same', 'Nothing to change. Keep the same pace.') : h('new', 'A new lesson, since last week was only replays.');
+  return n ? h('same', 'Nothing to change. Keep the same pace.') : h('new', `A new lesson, since ${w.early ? 'this' : 'last'} week was only replays.`);
 }
 
 export function kidLines(w){
@@ -176,18 +184,18 @@ export function kidLines(w){
   return L;
 }
 
-function topLine(ws){
-  return ws.map((w, k) => w.passed.length ? `${w.name} passed ${k && ws[0].passed.length ? w.passed.length : n_(w.passed.length, 'lesson')}` : w.fresh.length ? `${w.name} tried ${n_(w.tried.length || 1, 'lesson')} without a pass yet` : w.days ? `${w.name} replayed old lessons` : `${w.name} did no lessons`).join(' and ') + ' last week.';
+function topLine(ws, early){
+  return ws.map((w, k) => w.passed.length ? `${w.name} passed ${k && ws[0].passed.length ? w.passed.length : n_(w.passed.length, 'lesson')}` : w.fresh.length ? `${w.name} tried ${n_(w.tried.length || 1, 'lesson')} without a pass yet` : w.days ? `${w.name} replayed old lessons` : `${w.name} did no lessons`).join(' and ') + (early ? ' this week, up to Sunday morning.' : ' last week.');
 }
 
 
 /* ---- the finished facts for a week: everything the email says, already in words. Stored once, so the wording is checked
-   against exactly what is sent. kids: [{p, before}] or [{missing:true}] ---- */
-export function makeFacts(kids, mon){
-  const ws = kids.filter(k => k.p).map(k => weekOf(k.p, mon, k.before)), gone = kids.length - ws.length;
-  return {week: mon, subject: `Paws & Keys weekly recap: ${rangeText(mon)}`, top: topLine(ws),
+   against exactly what is sent. kids: [{p, before}] or [{missing:true}]. early: it goes out on the week's own Sunday morning ---- */
+export function makeFacts(kids, mon, early = false){
+  const ws = kids.filter(k => k.p).map(k => ({...weekOf(k.p, mon, k.before), early})), late = (ws.find(w => w.late) || {}).late, gone = kids.length - ws.length;
+  return {week: mon, ...(early ? {early} : {}), subject: `Paws & Keys weekly recap: ${rangeText(mon)}${early ? ' (so far)' : ''}`, top: topLine(ws, early),
     kids: ws.map(w => { const {type, lessons} = help(w); return {name: w.name, lines: kidLines(w), advice: {type, lessons}}; }),
-    foot: 'Speed and accuracy leave out replays of old lessons.' + (gone ? ` ${n_(gone, 'save')} could not be read.` : '')};
+    foot: (early ? `This covers Monday to Sunday morning. Anything after that will be in the recap on Monday, ${md(day(mon, 14))}. ` : late ? `This also counts lessons from Sunday, ${md(late)}, after that morning's recap. ` : '') + 'Speed and accuracy leave out replays of old lessons.' + (gone ? ` ${n_(gone, 'save')} could not be read.` : '')};
 }
 const dot = s => /[.!?]$/.test(s) ? s : s + '.';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));

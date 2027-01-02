@@ -18,6 +18,17 @@ export function lastWeek(ms, firstWeek, fromHour){
   return mondayOf(date) === date && hour >= fromHour && hour < 12 && mon >= (firstWeek || '') ? mon : null;
 }
 
+// A one-time change Nikhil asked for: the first recap went out on Sunday, January 3, 2027 at 10 AM Eastern instead of Monday. It has its
+// own cron ("0,10 15 3 1 *"). Monday then finds that week already sent. This entry does nothing on any other day.
+const EARLY = {week:'2026-12-28', date:'2027-01-03', hour:10};
+// what there is to send (or, with words = true, to word) right now: {mon, early}, or null
+export function due(ms, firstWeek, words = false){
+  const {date, hour} = eastern(ms);
+  if(date === EARLY.date) return (words ? hour < EARLY.hour : hour >= EARLY.hour && hour < 12) ? {mon: EARLY.week, early: true} : null;
+  const mon = words && hour >= 7 ? null : lastWeek(ms, firstWeek, words ? 0 : 7);
+  return mon ? {mon, early: false} : null;
+}
+
 async function loadKids(env, mon){
   const prev = await env.LOG.prepare('SELECT state FROM recap_weeks WHERE week=?1').bind(addDays(mon, -7)).first();
   let before = {}; try{ before = JSON.parse(prev.state) || {}; }catch(e){}
@@ -43,30 +54,36 @@ const tables = env => env.LOG.batch([
   env.LOG.prepare('CREATE TABLE IF NOT EXISTS recap_sends (key TEXT NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL, tries INTEGER NOT NULL, at INTEGER NOT NULL, note TEXT, PRIMARY KEY (key, address))'),
   env.LOG.prepare('CREATE TABLE IF NOT EXISTS recap_weeks (week TEXT PRIMARY KEY, facts TEXT NOT NULL, state TEXT NOT NULL, wording TEXT, at INTEGER NOT NULL)')]);
 
-async function freshFacts(env, mon){
+async function freshFacts(env, mon, early){
   const kids = await loadKids(env, mon);
   if(!kids.some(k => k.p)) throw new Error('no save could be read');
-  return {facts: makeFacts(kids, mon), state: Object.fromEntries(kids.filter(k => k.p).map(k => [k.p.id, snapshot(k.p)]))};
+  return {facts: makeFacts(kids, mon, early), state: Object.fromEntries(kids.filter(k => k.p).map(k => [k.p.id, snapshot(k.p, early ? addDays(mon, 6) : '')]))};
 }
-// the week's facts, worked out once and then kept, so the wording is checked against exactly what is sent
-async function weekRow(env, mon, now){
+// the week's facts, worked out once and then kept, so the wording is checked against exactly what is sent.
+// A week that isn't over yet is worked out again each time until its first email is claimed.
+async function weekRow(env, {mon, early}, now){
   const get = () => env.LOG.prepare('SELECT facts, wording FROM recap_weeks WHERE week=?1').bind(mon).first();
   let r = await get();
-  if(!r){
-    const f = await freshFacts(env, mon);
-    await env.LOG.prepare('INSERT OR IGNORE INTO recap_weeks (week, facts, state, at) VALUES (?1,?2,?3,?4)').bind(mon, JSON.stringify(f.facts), JSON.stringify(f.state), now).run();
+  const again = r && (early || JSON.parse(r.facts).early) && !(await env.LOG.prepare('SELECT COUNT(*) AS c FROM recap_sends WHERE key=?1').bind(mon).first()).c;
+  if(!r || again){
+    const f = await freshFacts(env, mon, early);
+    await env.LOG.prepare('INSERT INTO recap_weeks (week, facts, state, at) VALUES (?1,?2,?3,?4) ON CONFLICT(week) DO ' + (again ? 'UPDATE SET facts=?2, state=?3, at=?4' : 'NOTHING')).bind(mon, JSON.stringify(f.facts), JSON.stringify(f.state), now).run();
     r = await get();
   }
   let w = []; try{ w = JSON.parse(r.wording) || []; }catch(e){}
   return {facts: JSON.parse(r.facts), wording: w};
 }
 
+// true once every address has this week's recap, so the home model isn't asked to word it again
+const allSent = async (env, mon) => (await env.LOG.prepare("SELECT COUNT(*) AS c FROM recap_sends WHERE key=?1 AND status='sent'").bind(mon).first()).c >= split(env.PARENT_TO).length;
+
 export async function run(env, ms){
-  const test = env.TEST_KEY, mon = test ? env.TEST_WEEK : lastWeek(ms, env.FIRST_WEEK, 7);
-  if(!mon) return 'not due';
+  const test = env.TEST_KEY, job = test ? {mon: env.TEST_WEEK, early: false} : due(ms, env.FIRST_WEEK);
+  if(!job) return 'not due';
+  const mon = job.mon;
   await tables(env);
   const key = test ? 'test:' + test : mon, to = test ? split(env.PARENT_TO).slice(0, 1) : split(env.PARENT_TO);
-  const {facts, wording} = test ? {facts: (await freshFacts(env, mon)).facts, wording: []} : await weekRow(env, mon, ms);
+  const {facts, wording} = test ? {facts: (await freshFacts(env, mon)).facts, wording: []} : await weekRow(env, job, ms);
   const mail = render(facts, facts.kids.map((k, n) => { const c = wording[n] ? checkText(facts, n, wording[n]) : null; return c && c.ok ? c.text : ''; }));
   const out = [];
   for(const addr of to){
@@ -95,8 +112,13 @@ async function allowed(request, env){
 // POST /wording {week, items:[{id, text}]} -> {ok, items:[{id, ok, why}]}; good paragraphs are kept until the 7 AM email
 export async function wording(request, env, now){
   if(new URL(request.url).pathname !== '/wording' || !await allowed(request, env)) return gone();
-  const {hour} = eastern(now), mon = hour < 7 ? lastWeek(now, env.FIRST_WEEK, 0) : null;
-  const load = async week => week === 'sample' ? {facts: SAMPLE, wording: []} : week && week === mon ? (await tables(env), await weekRow(env, mon, now)) : null;
+  const job = due(now, env.FIRST_WEEK, true), mon = job && job.mon;
+  const load = async week => {
+    if(week === 'sample') return {facts: SAMPLE, wording: []};
+    if(!week || week !== mon) return null;
+    await tables(env);
+    return await allSent(env, mon) ? null : weekRow(env, job, now);
+  };
   if(request.method === 'GET'){
     const week = new URL(request.url).searchParams.get('sample') === '1' ? 'sample' : mon, r = await load(week);
     return reply(r ? {due:true, week, items: r.facts.kids.map((k, id) => ({id, prompt: promptFor(r.facts, id)}))} : {due:false});

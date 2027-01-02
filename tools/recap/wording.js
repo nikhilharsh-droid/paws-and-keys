@@ -7,13 +7,13 @@ const line = (k, a) => (k.lines.find(l => l[0] === a) || [])[1] || '';
 const given = k => { const hp = line(k, 'High point'); return {what: hp || 'lessons: ' + line(k, 'Lessons'), hp, help: line(k, 'What would help')}; };
 
 export function promptFor(f, n){
-  const k = f.kids[n], g = given(k);
+  const k = f.kids[n], g = given(k), [was, now] = f.early ? ['This week', 'the coming week'] : ['Last week', 'this week'];   // early: sent on the week's own Sunday
   return `Write a short paragraph for an email to two parents about how ${k.name} did in a typing game.
 
-Last week, ${k.name}: ${g.what}
-Advice for this week: ${g.help}
+${was}, ${k.name}: ${g.what}
+Advice for ${now}: ${g.help}
 
-First write one sentence that says what happened last week. Then write one or two sentences with the advice. Use at most 40 words in total.
+First write one sentence that says what happened ${was.toLowerCase()}. Then write one or two sentences with the advice. Use at most 40 words in total.
 Rules:
 - Say only what is written above. Add no other advice, reason, praise or opinion.
 - Copy numbers and lesson names exactly, and put numbers only in the first sentence.
@@ -22,8 +22,8 @@ Rules:
 - Write ${k.name} or "they", never he, she, him, her or his.
 - No greeting, sign-off, list, title, emoji or dashes.
 
-An example about another kid. Last week, Kim: passed Home Words at 9 words a minute after 2 earlier tries. Advice for this week: One short lesson on most days.
-Kim passed Home Words at 9 words a minute after 2 earlier tries. One short lesson on most days would help this week.
+An example about another kid. ${was}, Kim: passed Home Words at 9 words a minute after 2 earlier tries. Advice for ${now}: One short lesson on most days.
+Kim passed Home Words at 9 words a minute after 2 earlier tries. One short lesson on most days would help ${f.early ? 'in ' : ''}${now}.
 
 Now write the paragraph about ${k.name}. Reply with the paragraph only.`;
 }
@@ -79,9 +79,12 @@ export function checkText(f, n, raw){
   for(const s of parts){
     const names = KNOWN.filter(L => has(s, L));
     if(/\bpass(ed|es|ing)?\b/i.test(s) && !(names.length && names.every(L => has(g.hp, L)))) return no('says something was passed that the facts do not');
-    if(/\bthis week\b/i.test(s) && /\b(passed|earned|beat|set a|did|typed|tried)\b/i.test(s)) return no('says last week was this week');
+    const past = /\b(passed|earned|beat|set a|did|typed|tried|remembered)\b/i.test(s);
+    if(f.early && /\bthis week\b/i.test(s) && !past) return no('says this week about the advice, but this week is nearly over');
+    if(!f.early && /\bthis week\b/i.test(s) && past) return no('says last week was this week');
   }
-  if(/\bnext week\b/i.test(t)) return no('says next week, but the email arrives on Monday, so it is this week');
+  if(f.early && /\blast week\b/i.test(t)) return no('says last week, but the email arrives on Sunday, so it is this week');
+  if(!f.early && /\bnext week\b/i.test(t)) return no('says next week, but the email arrives on Monday, so it is this week');
   const trend = (t.match(/\b(up|down) from\b|\bfrom \d+[^.]{0,30} to \d+|\b(improv\w+|climb\w*|jump\w*|rose|risen|higher|record|slower than|dropp\w+|fell|fallen|declin\w+|worse|stayed)\b/gi) || []).find(w => !facts.toLowerCase().includes(w.toLowerCase()));
   if(trend) return no(`says "${trend}", which is not in the facts`);
 

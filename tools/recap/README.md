@@ -1,7 +1,7 @@
 # Weekly learning recap (Worker `paws-recap`)
 
 Emails both grown-ups a short learning recap from paws@nikhilharsh.com, Mondays about 7 AM Eastern, for the Monday to Sunday just
-ended. First one: Monday, January 4, 2027. Free: one cron trigger, and mail to confirmed Email Routing addresses costs nothing.
+ended. The first one goes out early, on Sunday, January 3, 2027 at 10 AM (see "The early first recap"). Free: one cron trigger, and mail to confirmed Email Routing addresses costs nothing.
 
 ## How it works
 
@@ -14,6 +14,11 @@ ended. First one: Monday, January 4, 2027. Free: one cron trigger, and mail to c
 
 **Schedule.** `0,10 11,12 * * MON` is UTC. 11:00 UTC is 7 AM Eastern in summer and 12:00 UTC is in winter; the code does nothing
 before 7 AM Eastern, so clock changes need no attention.
+
+**The early first recap.** Nikhil asked for the first one on Sunday, January 3 at 10 AM Eastern instead of Monday. `EARLY` in `worker.js`
+and a second cron, `0,10 15 3 1 *`, do that once. It covers Monday to Sunday morning and says so. Monday, January 4 finds that week already
+sent and does nothing, or sends it to an address that failed. The week's row notes what Sunday already held (`cut`), so lessons after the
+email count in the January 11 recap. After that, `EARLY` and the second cron can be deleted; left in, they do nothing.
 
 **Never twice.** The Worker's own D1 database (`paws-recap`) has one row per week and address in `recap_sends`, claimed before
 sending. An address that failed is tried again by the next firing (10 minutes, then up to an hour later). One address failing doesn't stop the other.
@@ -50,5 +55,6 @@ sending. An address that failed is tried again by the next firing (10 minutes, t
 - Pause it: remove the Worker's cron trigger. Undo it all: delete the `paws-recap` Worker and its database. The game and its Worker don't depend on either.
 - Undo the last code change: Cloudflare dashboard, Workers, `paws-recap`, Deployments, roll back to the version before it.
   For the Dec 27 evening wording change that is version `31408fa2`. Rolling back code doesn't touch the database.
+- Undo the early first recap (before Sunday 10 AM): roll back to version `5369ecd0` and remove the cron `0,10 15 3 1 *`. Monday's goes out as usual.
 - Turn off only the model's wording: remove `WORDING_HASH` and turn workers.dev off. The plain email carries on.
 - Send a test: set `TEST_KEY` and `TEST_WEEK` (see `wrangler.jsonc`) with a schedule a few minutes away, then put both back.

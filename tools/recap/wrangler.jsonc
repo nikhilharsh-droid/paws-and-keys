@@ -7,7 +7,8 @@
   "workers_dev": true,         // on since 2026-12-27, with WORDING_HASH set. Turn it off whenever WORDING_HASH is removed
   "preview_urls": false,
   "observability": { "enabled": true },
-  "triggers": { "crons": ["0,10 11,12 * * MON"] },
+  // the second cron is only for the early first recap on January 3, 2027, and can go after that
+  "triggers": { "crons": ["0,10 11,12 * * MON", "0,10 15 3 1 *"] },
   "d1_databases": [
     { "binding": "SAVES", "database_name": "pawsandkeys", "database_id": "<shared D1 database id>" },   // read only: the code never writes to it
     { "binding": "LOG", "database_name": "paws-recap", "database_id": "<paws-recap D1 database id>" }
