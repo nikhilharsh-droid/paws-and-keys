@@ -8,6 +8,7 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   // the second cron is only for the early first recap on January 3, 2027, and can go after that
+  // both schedules were removed on January 2, 2027, when the recap became a text (see README.md). Live value now: []
   "triggers": { "crons": ["0,10 11,12 * * MON", "0,10 15 3 1 *"] },
   "d1_databases": [
     { "binding": "SAVES", "database_name": "pawsandkeys", "database_id": "<shared D1 database id>" },   // read only: the code never writes to it

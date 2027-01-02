@@ -1,4 +1,13 @@
-# Weekly learning recap (Worker `paws-recap`)
+# Weekly learning recap
+
+**Since January 2, 2027 the recap is a text, not an email.** It runs wholly on the home server: see [text/INSTALL.md](text/INSTALL.md).
+First text to both grown-ups: Sunday, January 3 at 10 AM Eastern, then Mondays at 7 AM from January 11.
+
+The email Worker below (`paws-recap`) is kept as the way back. Both its schedules were removed on January 2, so it sends nothing. To go back to
+email: switch texts off on the server first (`"sending": "off"`), then add the schedule `0,10 11,12 * * MON` again (`0,10 15 3 1 *` was only for January 3).
+**Never have both on**, or everyone gets two. `recap.js`, `wording.js` and `lessons.js` are used by both.
+
+# The email version (off): Worker `paws-recap`
 
 Emails both grown-ups a short learning recap from paws@nikhilharsh.com, Mondays about 7 AM Eastern, for the Monday to Sunday just
 ended. The first one goes out early, on Sunday, January 3, 2027 at 10 AM (see "The early first recap"). Free: one cron trigger, and mail to confirmed Email Routing addresses costs nothing.

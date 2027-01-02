@@ -9,6 +9,9 @@ the local model word it, check the wording, and text it through the house iMessa
 - **Never twice:** a record per week and person is made before each text. If it isn't certain that a text failed, it is not sent again.
 - **Off until told otherwise:** with `"sending": "off"`, or for weeks before `first_week`, a due week is only noted and never texted later.
 
+**Status, January 2, 2027:** installed on nvh-server and the sample reached Nikhil's phone. Nikhil chose texts to both from Sunday, January 3, so
+`first_week` is `2026-12-28` there and the email is off.
+
 ## Install (as nikhil, no root needed)
 
 1. `node --version` must say 18 or newer. If `command -v node` isn't `/usr/bin/node`, put its full path in the service file. If there is no Node, stop and say so.
